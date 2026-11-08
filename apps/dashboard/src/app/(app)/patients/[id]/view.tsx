@@ -7,17 +7,20 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BookingDialog, type BookingDefaults } from "@/components/appointments/booking-dialog";
+import { PatientAccount, usePatientLedger } from "@/components/billing/patient-account";
 import { PatientFiles } from "@/components/files/patient-files";
+import { OrthoTab } from "@/components/ortho/ortho-tab";
 import { PatientForm } from "@/components/patients/patient-form";
 import { PrescriptionEditor } from "@/components/prescriptions/prescription-editor";
+import { TreatmentTab } from "@/components/treatment/treatment-tab";
 import { Badge, Button, Card, Dialog, EmptyState, Spinner, Tabs } from "@/components/ui";
 import { VisitStatusBadge } from "@/components/visits/visit-status";
 import { apiFetch } from "@/lib/api";
-import { formatDate, formatDuration, formatTime, isoDate } from "@/lib/format";
+import { formatDate, formatDuration, formatMoney, formatTime, isoDate } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import type { Patient, Prescription, Visit } from "@/lib/types";
 
-type Tab = "overview" | "visits" | "files" | "prescriptions";
+type Tab = "overview" | "treatment" | "ortho" | "account" | "visits" | "files" | "prescriptions";
 
 export function PatientView() {
   const t = useTranslations();
@@ -44,6 +47,7 @@ export function PatientView() {
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl font-semibold">{patient.full_name}</h1>
             <Badge tone="primary">{patient.file_number}</Badge>
+            {can("billing.view") && <BalanceBadge patientId={patientId} />}
           </div>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-muted">
             {patient.age != null && <span>{t("common.years", { count: patient.age })}</span>}
@@ -82,6 +86,8 @@ export function PatientView() {
         onChange={setTab}
         tabs={[
           { id: "overview", label: t("patients.tabs.overview") },
+          ...(can("treatment.view") ? [{ id: "treatment" as const, label: t("patients.tabs.treatment") }, { id: "ortho" as const, label: t("patients.tabs.ortho") }] : []),
+          ...(can("billing.view") ? [{ id: "account" as const, label: t("patients.tabs.account") }] : []),
           { id: "visits", label: `${t("patients.tabs.visits")} (${patient.visits_count ?? 0})` },
           ...(can("files.view") ? [{ id: "files" as const, label: `${t("patients.tabs.files")} (${patient.files_count ?? 0})` }] : []),
           ...(can("prescriptions.view") ? [{ id: "prescriptions" as const, label: `${t("patients.tabs.prescriptions")} (${patient.prescriptions_count ?? 0})` }] : []),
@@ -98,6 +104,9 @@ export function PatientView() {
           <Info label={t("patients.notes")} value={patient.notes || "—"} wide />
         </Card>
       )}
+      {tab === "treatment" && <TreatmentTab patientId={patientId} />}
+      {tab === "ortho" && <OrthoTab patientId={patientId} />}
+      {tab === "account" && <PatientAccount patientId={patientId} />}
       {tab === "visits" && <PatientVisits patientId={patientId} />}
       {tab === "files" && <PatientFiles patientId={patientId} />}
       {tab === "prescriptions" && <PatientPrescriptions patientId={patientId} />}
@@ -107,6 +116,19 @@ export function PatientView() {
       </Dialog>
       <BookingDialog defaults={booking} onClose={() => setBooking(null)} />
     </>
+  );
+}
+
+/** What the patient owes (red) or has prepaid (green), from the account ledger. */
+function BalanceBadge({ patientId }: { patientId: number }) {
+  const t = useTranslations("patients");
+  const { locale } = useSession();
+  const { data } = usePatientLedger(patientId);
+  if (!data || (data.account.balance === 0 && data.account.credit === 0)) return null;
+  return data.account.balance > 0 ? (
+    <Badge tone="danger">{t("owes", { amount: formatMoney(data.account.balance, locale) })}</Badge>
+  ) : (
+    <Badge tone="success">{t("credit", { amount: formatMoney(data.account.credit, locale) })}</Badge>
   );
 }
 

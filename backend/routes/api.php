@@ -3,13 +3,17 @@
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\DirectoryController;
 use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\MedicalFileController;
+use App\Http\Controllers\Api\OrthoController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PrescriptionController;
+use App\Http\Controllers\Api\ProcedureController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\TreatmentController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VisitController;
 use Illuminate\Support\Facades\Route;
@@ -73,6 +77,33 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('prescription-templates', [PrescriptionController::class, 'storeTemplate'])->middleware('permission:catalog.manage');
         Route::patch('prescription-templates/{template}', [PrescriptionController::class, 'updateTemplate'])->middleware('permission:catalog.manage');
         Route::delete('prescription-templates/{template}', [PrescriptionController::class, 'destroyTemplate'])->middleware('permission:catalog.manage');
+
+        // M-04 procedure catalogue and treatment plan
+        Route::get('procedures', [ProcedureController::class, 'index'])->middleware('permission:treatment.view');
+        Route::get('procedures/all', [ProcedureController::class, 'all'])->middleware('permission:procedures.manage');
+        Route::post('procedures', [ProcedureController::class, 'store'])->middleware('permission:procedures.manage');
+        Route::patch('procedures/{procedure}', [ProcedureController::class, 'update'])->middleware('permission:procedures.manage');
+        Route::get('patients/{patient}/treatment', [TreatmentController::class, 'index'])->middleware('permission:treatment.view');
+        Route::post('patients/{patient}/treatment', [TreatmentController::class, 'store'])->middleware('permission:treatment.manage');
+        Route::post('patients/{patient}/treatment/reorder', [TreatmentController::class, 'reorder'])->middleware('permission:treatment.manage');
+        Route::patch('treatment-items/{item}', [TreatmentController::class, 'update'])->middleware('permission:treatment.manage');
+        Route::post('treatment-items/{item}/complete', [TreatmentController::class, 'complete'])->middleware('permission:treatment.manage');
+        Route::post('treatment-items/{item}/payment-exception', [TreatmentController::class, 'paymentException'])->middleware('permission:billing.override');
+
+        // M-05 orthodontics
+        Route::get('patients/{patient}/ortho', [OrthoController::class, 'index'])->middleware('permission:treatment.view');
+        Route::post('patients/{patient}/ortho', [OrthoController::class, 'store'])->middleware('permission:ortho.manage');
+        Route::patch('ortho-cases/{case}', [OrthoController::class, 'update'])->middleware('permission:ortho.manage');
+        Route::post('ortho-cases/{case}/records', [OrthoController::class, 'record'])->middleware('permission:ortho.manage');
+
+        // M-07 accounts and collection
+        Route::get('patients/{patient}/ledger', [BillingController::class, 'ledger'])->middleware('permission:billing.view');
+        Route::post('patients/{patient}/payments', [BillingController::class, 'payment'])->middleware('permission:billing.collect');
+        Route::post('patients/{patient}/discounts', [BillingController::class, 'discount'])->middleware('permission:billing.discount');
+        Route::post('patients/{patient}/refunds', [BillingController::class, 'refund'])->middleware('permission:billing.void');
+        Route::get('ledger/{entry}', [BillingController::class, 'show'])->middleware('permission:billing.view');
+        Route::post('ledger/{entry}/void', [BillingController::class, 'void'])->middleware('permission:billing.void');
+        Route::get('cashbox', [BillingController::class, 'cashbox'])->middleware('permission:billing.collect|billing.void');
 
         // M-02 doctor schedules and free slots
         Route::get('schedules', [ScheduleController::class, 'index'])->middleware('permission:appointments.view');

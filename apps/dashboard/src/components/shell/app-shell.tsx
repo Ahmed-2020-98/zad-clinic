@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { CalendarDays, ClipboardList, Inbox, LogOut, Menu, Moon, Settings, Stethoscope, Sun, Users, X } from "lucide-react";
+import { CalendarDays, ClipboardList, Inbox, LogOut, Menu, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -18,6 +18,7 @@ const NAV = [
   { href: "/queue", key: "queue", icon: Stethoscope, role: "doctor" },
   { href: "/appointments", key: "appointments", icon: CalendarDays, permission: "appointments.view" },
   { href: "/patients", key: "patients", icon: Users, permission: "patients.view" },
+  { href: "/cashbox", key: "cashbox", icon: Wallet, any: ["billing.collect", "billing.void"] },
   { href: "/leads", key: "leads", icon: Inbox, permission: "leads.view" },
   { href: "/settings", key: "settings", icon: Settings, any: SETTINGS_PERMISSIONS },
 ] as const;

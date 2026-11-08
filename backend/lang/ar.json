@@ -251,5 +251,20 @@
     "Two-factor authentication must be set up first.": "لازم تفعّل التحقق الثنائي الأول.",
     "You cannot change your own role.": "لا يمكنك تغيير دورك بنفسك.",
     "You cannot deactivate your own account.": "لا يمكنك إيقاف حسابك بنفسك.",
-    "You do not have access to this branch.": "ليس لديك صلاحية على هذا الفرع."
+    "You do not have access to this branch.": "ليس لديك صلاحية على هذا الفرع.",
+    "Invalid tooth number :tooth.": "رقم السن :tooth غير صحيح.",
+    "Choose at least one tooth for this procedure.": "اختر سنة واحدة على الأقل للإجراء ده.",
+    "Choose the surfaces for this procedure.": "اختر أسطح السن للإجراء ده.",
+    "Choose the arch for this procedure.": "اختر الفك للإجراء ده.",
+    "A completed or cancelled item cannot be changed.": "لا يمكن تعديل إجراء تم تنفيذه أو إلغاؤه.",
+    "The list must contain every item of this plan exactly once.": "الترتيب لازم يشمل كل بنود الخطة مرة واحدة.",
+    "This item is already completed or cancelled.": "الإجراء ده اتنفذ أو اتلغى قبل كده.",
+    "Choose the doctor who performed the procedure.": "اختر الطبيب اللي نفّذ الإجراء.",
+    "Payment is required before this procedure.": "لازم الدفع قبل الإجراء ده.",
+    "The discount is larger than what the patient owes and has planned.": "الخصم أكبر من المستحق على المريض وخطة علاجه.",
+    "The refund is larger than the patient's credit.": "المرتجع أكبر من رصيد المريض.",
+    "A charge for completed work cannot be voided.": "لا يمكن إلغاء قيمة إجراء تم تنفيذه.",
+    "This entry is already voided.": "الحركة دي ملغية بالفعل.",
+    "This patient already has an open orthodontic case.": "المريض عنده حالة تقويم مفتوحة بالفعل.",
+    "This orthodontic case is closed.": "حالة التقويم دي مقفولة."
 }

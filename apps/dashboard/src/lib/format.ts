@@ -24,3 +24,16 @@ export function isoDate(date = new Date()) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+
+/** Money arrives in piasters (ADR 0005). */
+export function formatMoney(piasters: number | null | undefined, locale: string) {
+  const egp = (piasters ?? 0) / 100;
+  const text = egp.toLocaleString(locale === "ar" ? "ar-EG" : "en-EG", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return locale === "ar" ? `${text} ج.م` : `EGP ${text}`;
+}
+
+/** "1500.5" (EGP typed by a person) → 150050 piasters; null if not a positive amount. */
+export function toPiasters(value: FormDataEntryValue | string | null): number | null {
+  const n = Number(String(value ?? "").replace(/[,\s]/g, "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))));
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
+}

@@ -488,7 +488,7 @@
                                             "type": "string",
                                             "description": "Error overview.",
                                             "examples": [
-                                                "Only a booked appointment can be checked in."
+                                                "\u064a\u0645\u0643\u0646 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u0648\u0635\u0648\u0644 \u0644\u0645\u0648\u0639\u062f \u0645\u062d\u062c\u0648\u0632 \u0641\u0642\u0637."
                                             ]
                                         }
                                     },
@@ -853,7 +853,7 @@
                                             "type": "string",
                                             "description": "Error overview.",
                                             "examples": [
-                                                "Two-factor authentication is already enabled."
+                                                "\u0627\u0644\u062a\u062d\u0642\u0642 \u0627\u0644\u062b\u0646\u0627\u0626\u064a \u0645\u0641\u0639\u0651\u0644 \u0628\u0627\u0644\u0641\u0639\u0644."
                                             ]
                                         }
                                     },
@@ -1214,6 +1214,681 @@
                                     },
                                     "required": [
                                         "user"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/ledger": {
+            "get": {
+                "operationId": "billing.ledger",
+                "summary": "Every entry with a running balance (oldest first) and the totals",
+                "tags": [
+                    "Billing"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "entries": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "account": {
+                                            "type": "object",
+                                            "properties": {
+                                                "charges": {
+                                                    "type": "integer"
+                                                },
+                                                "payments": {
+                                                    "type": "integer"
+                                                },
+                                                "discounts": {
+                                                    "type": "integer"
+                                                },
+                                                "refunds": {
+                                                    "type": "integer"
+                                                },
+                                                "balance": {
+                                                    "type": "integer",
+                                                    "description": "> 0: the patient owes; < 0: the patient has credit (paid in advance)."
+                                                },
+                                                "credit": {},
+                                                "planned": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "charges",
+                                                "payments",
+                                                "discounts",
+                                                "refunds",
+                                                "balance",
+                                                "credit",
+                                                "planned"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "entries",
+                                        "account"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/payments": {
+            "post": {
+                "operationId": "billing.payment",
+                "tags": [
+                    "Billing"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "amount": {
+                                        "type": "integer",
+                                        "minimum": 100,
+                                        "maximum": 100000000
+                                    },
+                                    "method": {
+                                        "type": "string",
+                                        "enum": [
+                                            "cash",
+                                            "card",
+                                            "instapay",
+                                            "wallet",
+                                            "transfer"
+                                        ]
+                                    },
+                                    "reference": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 100
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "amount",
+                                    "method"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "entry": {
+                                            "$ref": "#/components/schemas/LedgerEntry"
+                                        },
+                                        "account": {
+                                            "type": "object",
+                                            "properties": {
+                                                "charges": {
+                                                    "type": "integer"
+                                                },
+                                                "payments": {
+                                                    "type": "integer"
+                                                },
+                                                "discounts": {
+                                                    "type": "integer"
+                                                },
+                                                "refunds": {
+                                                    "type": "integer"
+                                                },
+                                                "balance": {
+                                                    "type": "integer",
+                                                    "description": "> 0: the patient owes; < 0: the patient has credit (paid in advance)."
+                                                },
+                                                "credit": {},
+                                                "planned": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "charges",
+                                                "payments",
+                                                "discounts",
+                                                "refunds",
+                                                "balance",
+                                                "credit",
+                                                "planned"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "entry",
+                                        "account"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/discounts": {
+            "post": {
+                "operationId": "billing.discount",
+                "summary": "A discount can only reduce what the patient owes or will owe for planned work",
+                "tags": [
+                    "Billing"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "amount": {
+                                        "type": "integer",
+                                        "minimum": 100
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 255
+                                    },
+                                    "treatment_item_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "amount",
+                                    "notes"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "entry": {
+                                            "$ref": "#/components/schemas/LedgerEntry"
+                                        },
+                                        "account": {
+                                            "type": "object",
+                                            "properties": {
+                                                "charges": {
+                                                    "type": "integer"
+                                                },
+                                                "payments": {
+                                                    "type": "integer"
+                                                },
+                                                "discounts": {
+                                                    "type": "integer"
+                                                },
+                                                "refunds": {
+                                                    "type": "integer"
+                                                },
+                                                "balance": {
+                                                    "type": "integer",
+                                                    "description": "> 0: the patient owes; < 0: the patient has credit (paid in advance)."
+                                                },
+                                                "credit": {},
+                                                "planned": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "charges",
+                                                "payments",
+                                                "discounts",
+                                                "refunds",
+                                                "balance",
+                                                "credit",
+                                                "planned"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "entry",
+                                        "account"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/refunds": {
+            "post": {
+                "operationId": "billing.refund",
+                "summary": "Returns unused credit to the patient",
+                "tags": [
+                    "Billing"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "amount": {
+                                        "type": "integer",
+                                        "minimum": 100
+                                    },
+                                    "method": {
+                                        "type": "string",
+                                        "enum": [
+                                            "cash",
+                                            "card",
+                                            "instapay",
+                                            "wallet",
+                                            "transfer"
+                                        ]
+                                    },
+                                    "notes": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "amount",
+                                    "method",
+                                    "notes"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "entry": {
+                                            "$ref": "#/components/schemas/LedgerEntry"
+                                        },
+                                        "account": {
+                                            "type": "object",
+                                            "properties": {
+                                                "charges": {
+                                                    "type": "integer"
+                                                },
+                                                "payments": {
+                                                    "type": "integer"
+                                                },
+                                                "discounts": {
+                                                    "type": "integer"
+                                                },
+                                                "refunds": {
+                                                    "type": "integer"
+                                                },
+                                                "balance": {
+                                                    "type": "integer",
+                                                    "description": "> 0: the patient owes; < 0: the patient has credit (paid in advance)."
+                                                },
+                                                "credit": {},
+                                                "planned": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "charges",
+                                                "payments",
+                                                "discounts",
+                                                "refunds",
+                                                "balance",
+                                                "credit",
+                                                "planned"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "entry",
+                                        "account"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/ledger/{entry}": {
+            "get": {
+                "operationId": "billing.show",
+                "tags": [
+                    "Billing"
+                ],
+                "parameters": [
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "description": "The entry ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "entry": {
+                                            "$ref": "#/components/schemas/LedgerEntry"
+                                        },
+                                        "patient": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/Patient"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "account": {
+                                            "type": "object",
+                                            "properties": {
+                                                "charges": {
+                                                    "type": "integer"
+                                                },
+                                                "payments": {
+                                                    "type": "integer"
+                                                },
+                                                "discounts": {
+                                                    "type": "integer"
+                                                },
+                                                "refunds": {
+                                                    "type": "integer"
+                                                },
+                                                "balance": {
+                                                    "type": "integer",
+                                                    "description": "> 0: the patient owes; < 0: the patient has credit (paid in advance)."
+                                                },
+                                                "credit": {},
+                                                "planned": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "charges",
+                                                "payments",
+                                                "discounts",
+                                                "refunds",
+                                                "balance",
+                                                "credit",
+                                                "planned"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "entry",
+                                        "patient",
+                                        "account"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/ledger/{entry}/void": {
+            "post": {
+                "operationId": "billing.void",
+                "summary": "Cancels a mistaken payment, discount or refund. Charges are never voided here: they belong to completed work",
+                "tags": [
+                    "Billing"
+                ],
+                "parameters": [
+                    {
+                        "name": "entry",
+                        "in": "path",
+                        "required": true,
+                        "description": "The entry ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`LedgerEntry`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LedgerEntry"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/cashbox": {
+            "get": {
+                "operationId": "billing.cashbox",
+                "summary": "Daily cash box of the current branch: money in and out by method and by employee",
+                "tags": [
+                    "Billing"
+                ],
+                "parameters": [
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "date": {
+                                            "type": "string"
+                                        },
+                                        "entries": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/LedgerEntry"
+                                            }
+                                        },
+                                        "by_method": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "by_user": {
+                                            "type": "string"
+                                        },
+                                        "payments": {
+                                            "type": "string"
+                                        },
+                                        "refunds": {
+                                            "type": "string"
+                                        },
+                                        "net": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "date",
+                                        "entries",
+                                        "by_method",
+                                        "by_user",
+                                        "payments",
+                                        "refunds",
+                                        "net"
                                     ]
                                 }
                             }
@@ -1812,7 +2487,7 @@
                                             "type": "string",
                                             "description": "Error overview.",
                                             "examples": [
-                                                "This upload is already finished."
+                                                "\u062a\u0645 \u0631\u0641\u0639 \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u0641 \u0628\u0627\u0644\u0641\u0639\u0644."
                                             ]
                                         }
                                     },
@@ -1887,7 +2562,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "const": "Some chunks are missing."
+                                            "const": "\u0628\u0639\u0636 \u0623\u062c\u0632\u0627\u0621 \u0627\u0644\u0645\u0644\u0641 \u0644\u0645 \u062a\u0635\u0644."
                                         },
                                         "missing": {
                                             "type": "array",
@@ -1913,7 +2588,7 @@
                                             "type": "string",
                                             "description": "Error overview.",
                                             "examples": [
-                                                "This upload is already finished."
+                                                "\u062a\u0645 \u0631\u0641\u0639 \u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u0641 \u0628\u0627\u0644\u0641\u0639\u0644."
                                             ]
                                         }
                                     },
@@ -2010,6 +2685,321 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/ortho": {
+            "get": {
+                "operationId": "ortho.index",
+                "tags": [
+                    "Ortho"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "array",
+                                        "items": {}
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "ortho.store",
+                "tags": [
+                    "Ortho"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "appliance": {
+                                        "type": "string",
+                                        "enum": [
+                                            "fixed_metal",
+                                            "fixed_ceramic",
+                                            "clear_aligners",
+                                            "removable",
+                                            "other"
+                                        ]
+                                    },
+                                    "started_on": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "doctor_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 2000
+                                    }
+                                },
+                                "required": [
+                                    "appliance",
+                                    "started_on"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {}
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/ortho-cases/{case}": {
+            "patch": {
+                "operationId": "ortho.update",
+                "tags": [
+                    "Ortho"
+                ],
+                "parameters": [
+                    {
+                        "name": "case",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "active",
+                                            "retention",
+                                            "completed",
+                                            "discontinued"
+                                        ]
+                                    },
+                                    "ended_on": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date-time"
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 2000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {}
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/ortho-cases/{case}/records": {
+            "post": {
+                "operationId": "ortho.record",
+                "summary": "One adjustment visit for one arch: the stage reached and the wire placed",
+                "tags": [
+                    "Ortho"
+                ],
+                "parameters": [
+                    {
+                        "name": "case",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "arch": {
+                                        "type": "string",
+                                        "enum": [
+                                            "upper",
+                                            "lower"
+                                        ]
+                                    },
+                                    "stage": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 50
+                                    },
+                                    "wire_size": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "12",
+                                            "14",
+                                            "16",
+                                            "18",
+                                            "16x22",
+                                            "17x25",
+                                            "18x25",
+                                            "19x25",
+                                            null
+                                        ]
+                                    },
+                                    "wire_material": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "niti",
+                                            "ss",
+                                            null
+                                        ]
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 1000
+                                    },
+                                    "recorded_on": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date-time"
+                                    },
+                                    "visit_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "arch",
+                                    "stage"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrthoRecord"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -2190,7 +3180,7 @@
                                     "properties": {
                                         "message": {
                                             "type": "string",
-                                            "const": "A patient with this phone number already exists."
+                                            "const": "\u064a\u0648\u062c\u062f \u0645\u0631\u064a\u0636 \u0645\u0633\u062c\u0644 \u0628\u0646\u0641\u0633 \u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644."
                                         },
                                         "code": {
                                             "type": "string",
@@ -2845,6 +3835,117 @@
                 }
             }
         },
+        "/procedures": {
+            "get": {
+                "operationId": "procedure.index",
+                "tags": [
+                    "Procedure"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Procedure"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "procedure.store",
+                "tags": [
+                    "Procedure"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Procedure"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/procedures/all": {
+            "get": {
+                "operationId": "procedure.all",
+                "tags": [
+                    "Procedure"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Procedure"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/procedures/{procedure}": {
+            "patch": {
+                "operationId": "procedure.update",
+                "summary": "Price changes apply to new diagnoses only; existing plan items keep their snapshot price",
+                "tags": [
+                    "Procedure"
+                ],
+                "parameters": [
+                    {
+                        "name": "procedure",
+                        "in": "path",
+                        "required": true,
+                        "description": "The procedure ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`Procedure`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Procedure"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/schedules": {
             "get": {
                 "operationId": "schedule.index",
@@ -3147,6 +4248,42 @@
                                                 },
                                                 {
                                                     "type": "string",
+                                                    "const": "treatment.view"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "treatment.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "ortho.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "procedures.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "billing.view"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "billing.collect"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "billing.discount"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "billing.override"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "billing.void"
+                                                },
+                                                {
+                                                    "type": "string",
                                                     "const": "leads.view"
                                                 },
                                                 {
@@ -3170,8 +4307,8 @@
                                                     "const": "reports.profit"
                                                 }
                                             ],
-                                            "minItems": 18,
-                                            "maxItems": 18
+                                            "minItems": 27,
+                                            "maxItems": 27
                                         },
                                         "roles": {
                                             "type": "array",
@@ -3253,6 +4390,15 @@
                                                 "prescriptions.view",
                                                 "prescriptions.create",
                                                 "catalog.manage",
+                                                "treatment.view",
+                                                "treatment.manage",
+                                                "ortho.manage",
+                                                "procedures.manage",
+                                                "billing.view",
+                                                "billing.collect",
+                                                "billing.discount",
+                                                "billing.override",
+                                                "billing.void",
                                                 "leads.view",
                                                 "leads.manage",
                                                 "users.manage",
@@ -3331,6 +4477,42 @@
                                                 },
                                                 {
                                                     "type": "string",
+                                                    "const": "treatment.view"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "treatment.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "ortho.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "procedures.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "billing.view"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "billing.collect"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "billing.discount"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "billing.override"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "billing.void"
+                                                },
+                                                {
+                                                    "type": "string",
                                                     "const": "leads.view"
                                                 },
                                                 {
@@ -3354,8 +4536,8 @@
                                                     "const": "reports.profit"
                                                 }
                                             ],
-                                            "minItems": 18,
-                                            "maxItems": 18
+                                            "minItems": 27,
+                                            "maxItems": 27
                                         },
                                         "roles": {
                                             "type": "array",
@@ -3648,6 +4830,527 @@
                 }
             }
         },
+        "/patients/{patient}/treatment": {
+            "get": {
+                "operationId": "treatment.index",
+                "tags": [
+                    "Treatment"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TreatmentItem"
+                                            }
+                                        },
+                                        "account": {
+                                            "type": "object",
+                                            "properties": {
+                                                "charges": {
+                                                    "type": "integer"
+                                                },
+                                                "payments": {
+                                                    "type": "integer"
+                                                },
+                                                "discounts": {
+                                                    "type": "integer"
+                                                },
+                                                "refunds": {
+                                                    "type": "integer"
+                                                },
+                                                "balance": {
+                                                    "type": "integer",
+                                                    "description": "> 0: the patient owes; < 0: the patient has credit (paid in advance)."
+                                                },
+                                                "credit": {},
+                                                "planned": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "charges",
+                                                "payments",
+                                                "discounts",
+                                                "refunds",
+                                                "balance",
+                                                "credit",
+                                                "planned"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "items",
+                                        "account"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "treatment.store",
+                "summary": "Diagnose one procedure on one or more teeth (or an arch / the whole mouth). One plan item per tooth",
+                "tags": [
+                    "Treatment"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "procedure_id": {
+                                        "type": "integer"
+                                    },
+                                    "teeth": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "maxItems": 32,
+                                        "uniqueItems": true
+                                    },
+                                    "surfaces": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^[MODBLFIP]{1,5}$"
+                                    },
+                                    "arch": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "upper",
+                                            "lower",
+                                            null
+                                        ]
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 1000
+                                    }
+                                },
+                                "required": [
+                                    "procedure_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/TreatmentItem"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/treatment/reorder": {
+            "post": {
+                "operationId": "treatment.reorder",
+                "summary": "Saves the order the doctor dragged the plan into",
+                "tags": [
+                    "Treatment"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "minItems": 1,
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "required": [
+                                    "ids"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/TreatmentItem"
+                                            }
+                                        },
+                                        "account": {
+                                            "type": "object",
+                                            "properties": {
+                                                "charges": {
+                                                    "type": "integer"
+                                                },
+                                                "payments": {
+                                                    "type": "integer"
+                                                },
+                                                "discounts": {
+                                                    "type": "integer"
+                                                },
+                                                "refunds": {
+                                                    "type": "integer"
+                                                },
+                                                "balance": {
+                                                    "type": "integer",
+                                                    "description": "> 0: the patient owes; < 0: the patient has credit (paid in advance)."
+                                                },
+                                                "credit": {},
+                                                "planned": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "charges",
+                                                "payments",
+                                                "discounts",
+                                                "refunds",
+                                                "balance",
+                                                "credit",
+                                                "planned"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "items",
+                                        "account"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/treatment-items/{item}": {
+            "patch": {
+                "operationId": "treatment.update",
+                "summary": "Notes, plan status (diagnosed \u2194 planned) or cancellation of an open item",
+                "tags": [
+                    "Treatment"
+                ],
+                "parameters": [
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "description": "The item ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "diagnosed",
+                                            "planned",
+                                            "cancelled"
+                                        ]
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 1000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`TreatmentItem`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TreatmentItem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/treatment-items/{item}/complete": {
+            "post": {
+                "operationId": "treatment.complete",
+                "summary": "Marks the item done and charges it to the patient's account.\nPay before service: the patient's credit must cover the price, unless an exception was approved",
+                "tags": [
+                    "Treatment"
+                ],
+                "parameters": [
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "description": "The item ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "performed_by": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "visit_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "item": {
+                                            "$ref": "#/components/schemas/TreatmentItem"
+                                        },
+                                        "account": {
+                                            "type": "object",
+                                            "properties": {
+                                                "charges": {
+                                                    "type": "integer"
+                                                },
+                                                "payments": {
+                                                    "type": "integer"
+                                                },
+                                                "discounts": {
+                                                    "type": "integer"
+                                                },
+                                                "refunds": {
+                                                    "type": "integer"
+                                                },
+                                                "balance": {
+                                                    "type": "integer",
+                                                    "description": "> 0: the patient owes; < 0: the patient has credit (paid in advance)."
+                                                },
+                                                "credit": {},
+                                                "planned": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "charges",
+                                                "payments",
+                                                "discounts",
+                                                "refunds",
+                                                "balance",
+                                                "credit",
+                                                "planned"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "item",
+                                        "account"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/treatment-items/{item}/payment-exception": {
+            "post": {
+                "operationId": "treatment.paymentException",
+                "summary": "Reception / admin approve doing an item before it is paid, with a reason (spec: pay-before-service)",
+                "tags": [
+                    "Treatment"
+                ],
+                "parameters": [
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "description": "The item ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`TreatmentItem`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TreatmentItem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/users": {
             "get": {
                 "operationId": "user.index",
@@ -3923,7 +5626,7 @@
                                                     "type": "string",
                                                     "description": "Error overview.",
                                                     "examples": [
-                                                        "You cannot change your own role."
+                                                        "\u0644\u0627 \u064a\u0645\u0643\u0646\u0643 \u062a\u063a\u064a\u064a\u0631 \u062f\u0648\u0631\u0643 \u0628\u0646\u0641\u0633\u0643."
                                                     ]
                                                 }
                                             },
@@ -3938,7 +5641,7 @@
                                                     "type": "string",
                                                     "description": "Error overview.",
                                                     "examples": [
-                                                        "You cannot deactivate your own account."
+                                                        "\u0644\u0627 \u064a\u0645\u0643\u0646\u0643 \u0625\u064a\u0642\u0627\u0641 \u062d\u0633\u0627\u0628\u0643 \u0628\u0646\u0641\u0633\u0643."
                                                     ]
                                                 }
                                             },
@@ -4765,6 +6468,104 @@
                 ],
                 "title": "Lead"
             },
+            "LedgerEntry": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "patient_id": {
+                        "type": "integer"
+                    },
+                    "branch_id": {
+                        "type": "integer"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "method": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "treatment_item_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "created_by": {
+                        "type": "integer"
+                    },
+                    "voided_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "voided_by": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "void_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "patient_id",
+                    "branch_id",
+                    "type",
+                    "amount",
+                    "method",
+                    "reference",
+                    "notes",
+                    "treatment_item_id",
+                    "created_by",
+                    "voided_at",
+                    "voided_by",
+                    "void_reason",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "LedgerEntry"
+            },
             "MedicalFile": {
                 "type": "object",
                 "properties": {
@@ -4867,6 +6668,83 @@
                     "updated_at"
                 ],
                 "title": "MedicalFile"
+            },
+            "OrthoRecord": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "ortho_case_id": {
+                        "type": "integer"
+                    },
+                    "visit_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "arch": {
+                        "type": "string"
+                    },
+                    "stage": {
+                        "type": "integer"
+                    },
+                    "wire_size": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "wire_material": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "recorded_by": {
+                        "type": "integer"
+                    },
+                    "recorded_on": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "ortho_case_id",
+                    "visit_id",
+                    "arch",
+                    "stage",
+                    "wire_size",
+                    "wire_material",
+                    "notes",
+                    "recorded_by",
+                    "recorded_on",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "OrthoRecord"
             },
             "Patient": {
                 "type": "object",
@@ -5073,6 +6951,195 @@
                     "updated_at"
                 ],
                 "title": "PrescriptionTemplate"
+            },
+            "Procedure": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name_ar": {
+                        "type": "string"
+                    },
+                    "name_en": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "scope": {
+                        "type": "string"
+                    },
+                    "price": {
+                        "type": "integer"
+                    },
+                    "requires_lab": {
+                        "type": "boolean"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name_ar",
+                    "name_en",
+                    "category",
+                    "scope",
+                    "price",
+                    "requires_lab",
+                    "is_active",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Procedure"
+            },
+            "TreatmentItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "patient_id": {
+                        "type": "integer"
+                    },
+                    "branch_id": {
+                        "type": "integer"
+                    },
+                    "procedure_id": {
+                        "type": "integer"
+                    },
+                    "tooth": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "surfaces": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "arch": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "position": {
+                        "type": "integer"
+                    },
+                    "price": {
+                        "type": "integer"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "diagnosed_by": {
+                        "type": "integer"
+                    },
+                    "diagnosed_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "performed_by": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "performed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "visit_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "payment_exception_by": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "payment_exception_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "payment_exception_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "patient_id",
+                    "branch_id",
+                    "procedure_id",
+                    "tooth",
+                    "surfaces",
+                    "arch",
+                    "status",
+                    "position",
+                    "price",
+                    "notes",
+                    "diagnosed_by",
+                    "diagnosed_at",
+                    "performed_by",
+                    "performed_at",
+                    "visit_id",
+                    "payment_exception_by",
+                    "payment_exception_at",
+                    "payment_exception_reason",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "TreatmentItem"
             },
             "User": {
                 "type": "object",

@@ -46,7 +46,8 @@
     "branch": "الفرع",
     "language": "English",
     "theme": "الوضع الليلي",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "cashbox": "الخزينة"
   },
   "auth": {
     "title": "تسجيل الدخول",
@@ -93,7 +94,10 @@
       "overview": "نظرة عامة",
       "visits": "الزيارات",
       "files": "الملف الطبي",
-      "prescriptions": "الروشتات"
+      "prescriptions": "الروشتات",
+      "treatment": "مخطط الأسنان",
+      "account": "الحساب",
+      "ortho": "التقويم"
     },
     "commaHint": "افصل بين العناصر بفاصلة",
     "sources": {
@@ -109,7 +113,9 @@
     "duplicateTitle": "فيه مريض مسجل بنفس الرقم",
     "duplicateHint": "غالبًا ده نفس المريض (أو حد من عيلته). افتح ملفه بدل ما تعمل ملف مكرر.",
     "openFile": "فتح الملف",
-    "createAnyway": "ده مريض مختلف، أنشئ ملف جديد"
+    "createAnyway": "ده مريض مختلف، أنشئ ملف جديد",
+    "owes": "عليه {amount}",
+    "credit": "رصيد {amount}"
   },
   "appointments": {
     "title": "المواعيد",
@@ -224,7 +230,8 @@
       "branches": "الفروع والعيادات",
       "roles": "الصلاحيات",
       "catalog": "الأدوية والقوالب",
-      "activity": "سجل النشاط"
+      "activity": "سجل النشاط",
+      "procedures": "الإجراءات والأسعار"
     },
     "users": {
       "new": "مستخدم جديد",
@@ -321,6 +328,23 @@
         },
         "reports": {
           "profit": "تقرير ربح المركز"
+        },
+        "treatment": {
+          "view": "عرض خطة العلاج",
+          "manage": "التشخيص وتنفيذ الإجراءات"
+        },
+        "ortho": {
+          "manage": "إدارة حالات التقويم"
+        },
+        "procedures": {
+          "manage": "الإجراءات والأسعار"
+        },
+        "billing": {
+          "view": "عرض حساب المريض",
+          "collect": "تحصيل المدفوعات",
+          "discount": "عمل خصومات",
+          "override": "استثناء الدفع قبل الخدمة",
+          "void": "إلغاء الحركات والمرتجعات"
         }
       }
     },
@@ -366,6 +390,173 @@
         "Clinic": "عيادة",
         "DoctorSchedule": "جدول طبيب"
       }
+    },
+    "procedures": {
+      "new": "إجراء جديد",
+      "nameAr": "الاسم بالعربي",
+      "nameEn": "الاسم بالإنجليزي",
+      "category": "التصنيف",
+      "scope": "طريقة التسجيل",
+      "price": "السعر (ج.م)",
+      "requiresLab": "يحتاج معمل",
+      "priceHint": "تغيير السعر بيأثر على التشخيصات الجديدة بس؛ الخطط الموجودة محتفظة بسعرها."
     }
+  },
+  "treatment": {
+    "chart": "مخطط الأسنان",
+    "permanent": "دائمة",
+    "primary": "لبنية",
+    "upper": "الفك العلوي",
+    "lower": "الفك السفلي",
+    "selected": "{count} سن مختار",
+    "clear": "إلغاء الاختيار",
+    "add": "تشخيص إجراء",
+    "procedure": "الإجراء",
+    "surfaces": "الأسطح",
+    "arch": "الفك",
+    "teeth": "الأسنان",
+    "noTeeth": "اختر الأسنان من المخطط الأول",
+    "wholeMouth": "الفم كله",
+    "plan": "خطة العلاج",
+    "planHint": "اسحب البنود لإعادة ترتيبها، أو استخدم الأسهم.",
+    "empty": "لا توجد إجراءات في الخطة",
+    "total": "إجمالي الخطة المفتوحة",
+    "moveUp": "تحريك لأعلى",
+    "moveDown": "تحريك لأسفل",
+    "complete": "تم التنفيذ",
+    "cancel": "إلغاء",
+    "markPlanned": "اتفق المريض",
+    "exception": "استثناء الدفع",
+    "exceptionReason": "سبب الاستثناء",
+    "exceptionHint": "تنفيذ الإجراء قبل الدفع. السبب هيتسجل في سجل النشاط.",
+    "exceptionBy": "استثناء من {name}: {reason}",
+    "paymentRequired": "لازم الدفع الأول",
+    "paymentRequiredHint": "سعر الإجراء {price} ورصيد المريض {credit}. المطلوب تحصيل {due} أو استثناء من الاستقبال.",
+    "collectNow": "تحصيل الآن",
+    "diagnosedBy": "شخّص: {name}",
+    "performedBy": "نفّذ: {name}",
+    "lab": "معمل",
+    "status": {
+      "diagnosed": "مُشخّص",
+      "planned": "مخطط",
+      "completed": "منفّذ",
+      "cancelled": "ملغي"
+    },
+    "surfaceNames": {
+      "M": "إنسي (M)",
+      "O": "إطباقي (O)",
+      "D": "وحشي (D)",
+      "B": "خدّي (B)",
+      "L": "لساني (L)"
+    },
+    "archNames": {
+      "upper": "العلوي",
+      "lower": "السفلي"
+    },
+    "categories": {
+      "diagnostic": "تشخيص",
+      "preventive": "وقاية",
+      "restorative": "حشو وترميم",
+      "endodontic": "علاج جذور",
+      "prosthodontic": "تركيبات",
+      "surgery": "جراحة",
+      "periodontic": "لثة",
+      "orthodontic": "تقويم",
+      "cosmetic": "تجميل",
+      "pediatric": "أطفال",
+      "other": "أخرى"
+    },
+    "scopes": {
+      "tooth": "لكل سن",
+      "surface": "لكل سن بالأسطح",
+      "arch": "لكل فك",
+      "mouth": "للفم كله"
+    }
+  },
+  "billing": {
+    "charges": "الإجراءات المنفذة",
+    "payments": "المدفوع",
+    "discounts": "الخصومات",
+    "refunds": "المرتجع",
+    "balance": "المستحق على المريض",
+    "credit": "رصيد مقدم",
+    "planned": "خطة علاج مفتوحة",
+    "settled": "الحساب خالص",
+    "collect": "تحصيل",
+    "discount": "خصم",
+    "refund": "مرتجع",
+    "statement": "كشف حساب",
+    "receipt": "إيصال",
+    "amount": "المبلغ (ج.م)",
+    "method": "طريقة الدفع",
+    "reference": "رقم العملية",
+    "notes": "ملاحظات",
+    "reason": "السبب",
+    "void": "إلغاء الحركة",
+    "voidReason": "سبب الإلغاء",
+    "voided": "ملغية",
+    "voidedBy": "ألغاها {name}: {reason}",
+    "entries": "حركات الحساب",
+    "date": "التاريخ",
+    "by": "بواسطة",
+    "runningBalance": "الرصيد",
+    "types": {
+      "charge": "إجراء",
+      "payment": "دفع",
+      "discount": "خصم",
+      "refund": "مرتجع"
+    },
+    "methods": {
+      "cash": "نقدي",
+      "card": "بطاقة",
+      "instapay": "إنستاباي",
+      "wallet": "محفظة",
+      "transfer": "تحويل بنكي"
+    },
+    "cashbox": "الخزينة اليومية",
+    "byMethod": "حسب طريقة الدفع",
+    "byUser": "حسب الموظف",
+    "net": "صافي الخزينة",
+    "patient": "المريض",
+    "noMoney": "لا توجد حركات في اليوم ده",
+    "received": "استلمنا من",
+    "forPatient": "المريض",
+    "signature": "توقيع المستلم",
+    "statementTitle": "كشف حساب مريض",
+    "printedAt": "طُبع في {date}"
+  },
+  "ortho": {
+    "new": "بدء حالة تقويم",
+    "appliance": "نوع الجهاز",
+    "startedOn": "تاريخ البدء",
+    "doctor": "الطبيب",
+    "record": "تسجيل مرحلة",
+    "arch": "الفك",
+    "stage": "المرحلة",
+    "wire": "السلك",
+    "material": "الخامة",
+    "none": "لا توجد حالة تقويم",
+    "lastContact": "آخر متابعة منذ {days} يوم",
+    "nextAppointment": "الموعد القادم: {date}",
+    "overdue": "متأخر: عدّى {days} يوم من غير متابعة ولا موعد محجوز",
+    "status": {
+      "active": "جارية",
+      "retention": "مرحلة التثبيت",
+      "completed": "انتهت",
+      "discontinued": "توقفت"
+    },
+    "appliances": {
+      "fixed_metal": "ثابت معدني",
+      "fixed_ceramic": "ثابت شفاف (سيراميك)",
+      "clear_aligners": "تقويم شفاف متحرك (Aligners)",
+      "removable": "متحرك",
+      "other": "أخرى"
+    },
+    "materials": {
+      "niti": "NiTi",
+      "ss": "SS (ستانلس)"
+    },
+    "closeAs": "تغيير الحالة",
+    "history": "سجل المراحل"
   }
 }

@@ -46,7 +46,8 @@
     "branch": "Branch",
     "language": "العربية",
     "theme": "Dark mode",
-    "settings": "Settings"
+    "settings": "Settings",
+    "cashbox": "Cash box"
   },
   "auth": {
     "title": "Sign in",
@@ -93,7 +94,10 @@
       "overview": "Overview",
       "visits": "Visits",
       "files": "Medical file",
-      "prescriptions": "Prescriptions"
+      "prescriptions": "Prescriptions",
+      "treatment": "Dental chart",
+      "account": "Account",
+      "ortho": "Orthodontics"
     },
     "commaHint": "Separate items with commas",
     "sources": {
@@ -109,7 +113,9 @@
     "duplicateTitle": "A patient with this number exists",
     "duplicateHint": "This is probably the same patient (or a relative). Open their file instead of creating a duplicate.",
     "openFile": "Open file",
-    "createAnyway": "Different patient, create a new file"
+    "createAnyway": "Different patient, create a new file",
+    "owes": "Owes {amount}",
+    "credit": "Credit {amount}"
   },
   "appointments": {
     "title": "Appointments",
@@ -224,7 +230,8 @@
       "branches": "Branches & clinics",
       "roles": "Permissions",
       "catalog": "Drugs & templates",
-      "activity": "Activity log"
+      "activity": "Activity log",
+      "procedures": "Procedures & prices"
     },
     "users": {
       "new": "New user",
@@ -321,6 +328,23 @@
         },
         "reports": {
           "profit": "Center profit report"
+        },
+        "treatment": {
+          "view": "View treatment plan",
+          "manage": "Diagnose & perform"
+        },
+        "ortho": {
+          "manage": "Manage ortho cases"
+        },
+        "procedures": {
+          "manage": "Procedures & prices"
+        },
+        "billing": {
+          "view": "View patient account",
+          "collect": "Collect payments",
+          "discount": "Give discounts",
+          "override": "Pay-before-service exception",
+          "void": "Void entries & refunds"
         }
       }
     },
@@ -366,6 +390,173 @@
         "Clinic": "Clinic",
         "DoctorSchedule": "Doctor schedule"
       }
+    },
+    "procedures": {
+      "new": "New procedure",
+      "nameAr": "Arabic name",
+      "nameEn": "English name",
+      "category": "Category",
+      "scope": "Recorded",
+      "price": "Price (EGP)",
+      "requiresLab": "Needs a lab",
+      "priceHint": "Price changes apply to new diagnoses only; existing plans keep their price."
     }
+  },
+  "treatment": {
+    "chart": "Dental chart",
+    "permanent": "Permanent",
+    "primary": "Primary",
+    "upper": "Upper arch",
+    "lower": "Lower arch",
+    "selected": "{count} selected",
+    "clear": "Clear selection",
+    "add": "Diagnose procedure",
+    "procedure": "Procedure",
+    "surfaces": "Surfaces",
+    "arch": "Arch",
+    "teeth": "Teeth",
+    "noTeeth": "Select teeth on the chart first",
+    "wholeMouth": "Whole mouth",
+    "plan": "Treatment plan",
+    "planHint": "Drag items to reorder, or use the arrows.",
+    "empty": "No procedures in the plan",
+    "total": "Open plan total",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "complete": "Mark done",
+    "cancel": "Cancel",
+    "markPlanned": "Patient agreed",
+    "exception": "Payment exception",
+    "exceptionReason": "Reason",
+    "exceptionHint": "Do this procedure before payment. The reason is kept in the activity log.",
+    "exceptionBy": "Exception by {name}: {reason}",
+    "paymentRequired": "Payment needed first",
+    "paymentRequiredHint": "Price {price}, patient credit {credit}. Collect {due} or ask reception for an exception.",
+    "collectNow": "Collect now",
+    "diagnosedBy": "Diagnosed: {name}",
+    "performedBy": "Done: {name}",
+    "lab": "Lab",
+    "status": {
+      "diagnosed": "Diagnosed",
+      "planned": "Planned",
+      "completed": "Done",
+      "cancelled": "Cancelled"
+    },
+    "surfaceNames": {
+      "M": "Mesial (M)",
+      "O": "Occlusal (O)",
+      "D": "Distal (D)",
+      "B": "Buccal (B)",
+      "L": "Lingual (L)"
+    },
+    "archNames": {
+      "upper": "Upper",
+      "lower": "Lower"
+    },
+    "categories": {
+      "diagnostic": "Diagnostic",
+      "preventive": "Preventive",
+      "restorative": "Restorative",
+      "endodontic": "Endodontic",
+      "prosthodontic": "Prosthodontic",
+      "surgery": "Surgery",
+      "periodontic": "Periodontic",
+      "orthodontic": "Orthodontic",
+      "cosmetic": "Cosmetic",
+      "pediatric": "Pediatric",
+      "other": "Other"
+    },
+    "scopes": {
+      "tooth": "Per tooth",
+      "surface": "Per tooth with surfaces",
+      "arch": "Per arch",
+      "mouth": "Whole mouth"
+    }
+  },
+  "billing": {
+    "charges": "Completed work",
+    "payments": "Paid",
+    "discounts": "Discounts",
+    "refunds": "Refunded",
+    "balance": "Patient owes",
+    "credit": "Prepaid credit",
+    "planned": "Open treatment plan",
+    "settled": "Account settled",
+    "collect": "Collect",
+    "discount": "Discount",
+    "refund": "Refund",
+    "statement": "Statement",
+    "receipt": "Receipt",
+    "amount": "Amount (EGP)",
+    "method": "Method",
+    "reference": "Reference",
+    "notes": "Notes",
+    "reason": "Reason",
+    "void": "Void entry",
+    "voidReason": "Reason for voiding",
+    "voided": "Voided",
+    "voidedBy": "Voided by {name}: {reason}",
+    "entries": "Account entries",
+    "date": "Date",
+    "by": "By",
+    "runningBalance": "Balance",
+    "types": {
+      "charge": "Procedure",
+      "payment": "Payment",
+      "discount": "Discount",
+      "refund": "Refund"
+    },
+    "methods": {
+      "cash": "Cash",
+      "card": "Card",
+      "instapay": "InstaPay",
+      "wallet": "Wallet",
+      "transfer": "Bank transfer"
+    },
+    "cashbox": "Daily cash box",
+    "byMethod": "By method",
+    "byUser": "By employee",
+    "net": "Net cash",
+    "patient": "Patient",
+    "noMoney": "No money movements on this day",
+    "received": "Received from",
+    "forPatient": "Patient",
+    "signature": "Received by",
+    "statementTitle": "Patient statement",
+    "printedAt": "Printed {date}"
+  },
+  "ortho": {
+    "new": "Start ortho case",
+    "appliance": "Appliance",
+    "startedOn": "Started on",
+    "doctor": "Doctor",
+    "record": "Record stage",
+    "arch": "Arch",
+    "stage": "Stage",
+    "wire": "Wire",
+    "material": "Material",
+    "none": "No orthodontic case",
+    "lastContact": "Last follow-up {days} days ago",
+    "nextAppointment": "Next appointment: {date}",
+    "overdue": "Overdue: {days} days without follow-up or a booked appointment",
+    "status": {
+      "active": "Active",
+      "retention": "Retention",
+      "completed": "Completed",
+      "discontinued": "Discontinued"
+    },
+    "appliances": {
+      "fixed_metal": "Fixed metal",
+      "fixed_ceramic": "Fixed ceramic",
+      "clear_aligners": "Clear aligners",
+      "removable": "Removable",
+      "other": "Other"
+    },
+    "materials": {
+      "niti": "NiTi",
+      "ss": "SS (stainless)"
+    },
+    "closeAs": "Change status",
+    "history": "Stage history"
   }
 }

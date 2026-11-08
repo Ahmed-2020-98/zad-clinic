@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Branch;
 use App\Models\Patient;
+use App\Models\Procedure;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -42,6 +43,29 @@ class DemoSeeder extends Seeder
         $make('استقبال منية النصر', '01000000005', 'reception', [$mn]);
         $make('استقبال المنصورة', '01000000006', 'reception', [$ms]);
         $make('مساعدة منية النصر', '01000000007', 'assistant', [$mn]);
+
+        // DEMO prices only (EGP → piasters). The real price list comes from the center (roadmap: waiting on client).
+        $procedures = [
+            ['كشف واستشارة', 'Consultation', 'diagnostic', 'mouth', 200],
+            ['أشعة بانوراما', 'Panoramic X-ray', 'diagnostic', 'mouth', 300],
+            ['تنظيف جير وتلميع', 'Scaling & polishing', 'preventive', 'mouth', 500],
+            ['فلورايد', 'Fluoride', 'preventive', 'mouth', 300],
+            ['حشو كومبوزيت', 'Composite filling', 'restorative', 'surface', 800],
+            ['حشو عصب', 'Root canal treatment', 'endodontic', 'tooth', 1500],
+            ['خلع عادي', 'Simple extraction', 'surgery', 'tooth', 400],
+            ['خلع جراحي', 'Surgical extraction', 'surgery', 'tooth', 1200],
+            ['تاج زيركون', 'Zirconia crown', 'prosthodontic', 'tooth', 4000, true],
+            ['تاج بورسلين', 'PFM crown', 'prosthodontic', 'tooth', 2500, true],
+            ['زراعة سن', 'Dental implant', 'surgery', 'tooth', 15000],
+            ['تبييض', 'Whitening', 'cosmetic', 'mouth', 3000],
+            ['تقويم ثابت', 'Fixed orthodontics', 'orthodontic', 'arch', 12500],
+            ['حشو أسنان لبنية', 'Primary tooth filling', 'pediatric', 'tooth', 400],
+        ];
+        foreach ($procedures as $p) {
+            Procedure::updateOrCreate(['name_ar' => $p[0]], [
+                'name_en' => $p[1], 'category' => $p[2], 'scope' => $p[3], 'price' => $p[4] * 100, 'requires_lab' => $p[5] ?? false,
+            ]);
+        }
 
         $patients = [
             ['full_name' => 'محمود أحمد محمد السيد', 'birth_year' => 1988, 'gender' => 'male', 'phone' => '01112345678', 'referral_source' => 'facebook', 'allergies' => ['Penicillin']],

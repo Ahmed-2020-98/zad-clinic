@@ -187,6 +187,123 @@ export interface paths {
         patch: operations["auth.updatePreferences"];
         trace?: never;
     };
+    "/patients/{patient}/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every entry with a running balance (oldest first) and the totals */
+        get: operations["billing.ledger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patient}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["billing.payment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patient}/discounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A discount can only reduce what the patient owes or will owe for planned work */
+        post: operations["billing.discount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patient}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Returns unused credit to the patient */
+        post: operations["billing.refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/{entry}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["billing.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ledger/{entry}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancels a mistaken payment, discount or refund. Charges are never voided here: they belong to completed work */
+        post: operations["billing.void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cashbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daily cash box of the current branch: money in and out by method and by employee */
+        get: operations["billing.cashbox"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/branches": {
         parameters: {
             query?: never;
@@ -350,6 +467,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patients/{patient}/ortho": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ortho.index"];
+        put?: never;
+        post: operations["ortho.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ortho-cases/{case}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ortho.update"];
+        trace?: never;
+    };
+    "/ortho-cases/{case}/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One adjustment visit for one arch: the stage reached and the wire placed */
+        post: operations["ortho.record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patients": {
         parameters: {
             query?: never;
@@ -498,6 +664,55 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["prescription.updateTemplate"];
+        trace?: never;
+    };
+    "/procedures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["procedure.index"];
+        put?: never;
+        post: operations["procedure.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procedures/all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["procedure.all"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procedures/{procedure}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Price changes apply to new diagnoses only; existing plan items keep their snapshot price */
+        patch: operations["procedure.update"];
         trace?: never;
     };
     "/schedules": {
@@ -649,6 +864,94 @@ export interface paths {
         head?: never;
         /** Rename or (de)activate. Clinics are never deleted because appointments point at them */
         patch: operations["settings.updateClinic"];
+        trace?: never;
+    };
+    "/patients/{patient}/treatment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["treatment.index"];
+        put?: never;
+        /** Diagnose one procedure on one or more teeth (or an arch / the whole mouth). One plan item per tooth */
+        post: operations["treatment.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patient}/treatment/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Saves the order the doctor dragged the plan into */
+        post: operations["treatment.reorder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treatment-items/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Notes, plan status (diagnosed ↔ planned) or cancellation of an open item */
+        patch: operations["treatment.update"];
+        trace?: never;
+    };
+    "/treatment-items/{item}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Marks the item done and charges it to the patient's account.
+         *     Pay before service: the patient's credit must cover the price, unless an exception was approved
+         */
+        post: operations["treatment.complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/treatment-items/{item}/payment-exception": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reception / admin approve doing an item before it is paid, with a reason (spec: pay-before-service) */
+        post: operations["treatment.paymentException"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/users": {
@@ -863,6 +1166,27 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /** LedgerEntry */
+        LedgerEntry: {
+            id: number;
+            patient_id: number;
+            branch_id: number;
+            type: string;
+            amount: number;
+            method: string | null;
+            reference: string | null;
+            notes: string | null;
+            treatment_item_id: number | null;
+            created_by: number;
+            /** Format: date-time */
+            voided_at: string | null;
+            voided_by: number | null;
+            void_reason: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** MedicalFile */
         MedicalFile: {
             id: number;
@@ -881,6 +1205,24 @@ export interface components {
             checksum: string | null;
             /** Format: date-time */
             taken_on: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** OrthoRecord */
+        OrthoRecord: {
+            id: number;
+            ortho_case_id: number;
+            visit_id: number | null;
+            arch: string;
+            stage: number;
+            wire_size: string | null;
+            wire_material: string | null;
+            notes: string | null;
+            recorded_by: number;
+            /** Format: date-time */
+            recorded_on: string;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -925,6 +1267,50 @@ export interface components {
             id: number;
             name: string;
             items: unknown[];
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** Procedure */
+        Procedure: {
+            id: number;
+            name_ar: string;
+            name_en: string;
+            category: string;
+            scope: string;
+            price: number;
+            requires_lab: boolean;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** TreatmentItem */
+        TreatmentItem: {
+            id: number;
+            patient_id: number;
+            branch_id: number;
+            procedure_id: number;
+            tooth: number | null;
+            surfaces: string | null;
+            arch: string | null;
+            status: string;
+            position: number;
+            price: number;
+            notes: string | null;
+            diagnosed_by: number;
+            /** Format: date-time */
+            diagnosed_at: string;
+            performed_by: number | null;
+            /** Format: date-time */
+            performed_at: string | null;
+            visit_id: number | null;
+            payment_exception_by: number | null;
+            /** Format: date-time */
+            payment_exception_at: string | null;
+            payment_exception_reason: string | null;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -1225,7 +1611,7 @@ export interface operations {
                     "application/json": {
                         /**
                          * @description Error overview.
-                         * @example Only a booked appointment can be checked in.
+                         * @example يمكن تسجيل الوصول لموعد محجوز فقط.
                          */
                         message: string;
                     };
@@ -1376,7 +1762,7 @@ export interface operations {
                     "application/json": {
                         /**
                          * @description Error overview.
-                         * @example Two-factor authentication is already enabled.
+                         * @example التحقق الثنائي مفعّل بالفعل.
                          */
                         message: string;
                     };
@@ -1503,6 +1889,280 @@ export interface operations {
                             two_factor_setup_required: boolean;
                             branches: components["schemas"]["Branch"][];
                         };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "billing.ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        entries: unknown[];
+                        account: {
+                            charges: number;
+                            payments: number;
+                            discounts: number;
+                            refunds: number;
+                            /** @description > 0: the patient owes; < 0: the patient has credit (paid in advance). */
+                            balance: number;
+                            credit: unknown;
+                            planned: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "billing.payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount: number;
+                    /** @enum {string} */
+                    method: "cash" | "card" | "instapay" | "wallet" | "transfer";
+                    reference?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        entry: components["schemas"]["LedgerEntry"];
+                        account: {
+                            charges: number;
+                            payments: number;
+                            discounts: number;
+                            refunds: number;
+                            /** @description > 0: the patient owes; < 0: the patient has credit (paid in advance). */
+                            balance: number;
+                            credit: unknown;
+                            planned: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "billing.discount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount: number;
+                    notes: string;
+                    treatment_item_id?: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        entry: components["schemas"]["LedgerEntry"];
+                        account: {
+                            charges: number;
+                            payments: number;
+                            discounts: number;
+                            refunds: number;
+                            /** @description > 0: the patient owes; < 0: the patient has credit (paid in advance). */
+                            balance: number;
+                            credit: unknown;
+                            planned: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "billing.refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    amount: number;
+                    /** @enum {string} */
+                    method: "cash" | "card" | "instapay" | "wallet" | "transfer";
+                    notes: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        entry: components["schemas"]["LedgerEntry"];
+                        account: {
+                            charges: number;
+                            payments: number;
+                            discounts: number;
+                            refunds: number;
+                            /** @description > 0: the patient owes; < 0: the patient has credit (paid in advance). */
+                            balance: number;
+                            credit: unknown;
+                            planned: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "billing.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The entry ID */
+                entry: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        entry: components["schemas"]["LedgerEntry"];
+                        patient: components["schemas"]["Patient"] | null;
+                        account: {
+                            charges: number;
+                            payments: number;
+                            discounts: number;
+                            refunds: number;
+                            /** @description > 0: the patient owes; < 0: the patient has credit (paid in advance). */
+                            balance: number;
+                            credit: unknown;
+                            planned: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "billing.void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The entry ID */
+                entry: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `LedgerEntry` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntry"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "billing.cashbox": {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        date: string;
+                        entries: components["schemas"]["LedgerEntry"][];
+                        by_method: string[];
+                        by_user: string;
+                        payments: string;
+                        refunds: string;
+                        net: string;
                     };
                 };
             };
@@ -1776,7 +2436,7 @@ export interface operations {
                     "application/json": {
                         /**
                          * @description Error overview.
-                         * @example This upload is already finished.
+                         * @example تم رفع هذا الملف بالفعل.
                          */
                         message: string;
                     };
@@ -1818,7 +2478,7 @@ export interface operations {
                     "application/json": {
                         /**
                          * @description Error overview.
-                         * @example This upload is already finished.
+                         * @example تم رفع هذا الملف بالفعل.
                          */
                         message: string;
                     };
@@ -1831,7 +2491,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @constant */
-                        message: "Some chunks are missing.";
+                        message: "بعض أجزاء الملف لم تصل.";
                         missing: unknown[];
                     };
                 };
@@ -1886,6 +2546,142 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "ortho.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "ortho.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    appliance: "fixed_metal" | "fixed_ceramic" | "clear_aligners" | "removable" | "other";
+                    /** Format: date-time */
+                    started_on: string;
+                    doctor_id?: number | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "ortho.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The case ID */
+                case: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "active" | "retention" | "completed" | "discontinued";
+                    /** Format: date-time */
+                    ended_on?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "ortho.record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The case ID */
+                case: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    arch: "upper" | "lower";
+                    stage: number;
+                    /** @enum {string|null} */
+                    wire_size?: "12" | "14" | "16" | "18" | "16x22" | "17x25" | "18x25" | "19x25" | null;
+                    /** @enum {string|null} */
+                    wire_material?: "niti" | "ss" | null;
+                    notes?: string | null;
+                    /** Format: date-time */
+                    recorded_on?: string | null;
+                    visit_id?: number | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrthoRecord"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "patient.index": {
@@ -1959,7 +2755,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @constant */
-                        message: "A patient with this phone number already exists.";
+                        message: "يوجد مريض مسجل بنفس رقم الموبايل.";
                         /** @constant */
                         code: "possible_duplicate";
                         matches: components["schemas"]["Patient"][];
@@ -2310,6 +3106,91 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "procedure.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Procedure"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "procedure.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Procedure"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "procedure.all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Procedure"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "procedure.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The procedure ID */
+                procedure: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `Procedure` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Procedure"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "schedule.index": {
         parameters: {
             query?: {
@@ -2464,6 +3345,15 @@ export interface operations {
                             "prescriptions.view",
                             "prescriptions.create",
                             "catalog.manage",
+                            "treatment.view",
+                            "treatment.manage",
+                            "ortho.manage",
+                            "procedures.manage",
+                            "billing.view",
+                            "billing.collect",
+                            "billing.discount",
+                            "billing.override",
+                            "billing.void",
                             "leads.view",
                             "leads.manage",
                             "users.manage",
@@ -2495,7 +3385,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "leads.view" | "leads.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
+                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "leads.view" | "leads.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
                 };
             };
         };
@@ -2519,6 +3409,15 @@ export interface operations {
                             "prescriptions.view",
                             "prescriptions.create",
                             "catalog.manage",
+                            "treatment.view",
+                            "treatment.manage",
+                            "ortho.manage",
+                            "procedures.manage",
+                            "billing.view",
+                            "billing.collect",
+                            "billing.discount",
+                            "billing.override",
+                            "billing.void",
                             "leads.view",
                             "leads.manage",
                             "users.manage",
@@ -2675,6 +3574,231 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "treatment.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["TreatmentItem"][];
+                        account: {
+                            charges: number;
+                            payments: number;
+                            discounts: number;
+                            refunds: number;
+                            /** @description > 0: the patient owes; < 0: the patient has credit (paid in advance). */
+                            balance: number;
+                            credit: unknown;
+                            planned: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "treatment.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    procedure_id: number;
+                    teeth?: number[];
+                    surfaces?: string | null;
+                    /** @enum {string|null} */
+                    arch?: "upper" | "lower" | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentItem"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "treatment.reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: number[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["TreatmentItem"][];
+                        account: {
+                            charges: number;
+                            payments: number;
+                            discounts: number;
+                            refunds: number;
+                            /** @description > 0: the patient owes; < 0: the patient has credit (paid in advance). */
+                            balance: number;
+                            credit: unknown;
+                            planned: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "treatment.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item ID */
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "diagnosed" | "planned" | "cancelled";
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description `TreatmentItem` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentItem"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "treatment.complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item ID */
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    performed_by?: number | null;
+                    visit_id?: number | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        item: components["schemas"]["TreatmentItem"];
+                        account: {
+                            charges: number;
+                            payments: number;
+                            discounts: number;
+                            refunds: number;
+                            /** @description > 0: the patient owes; < 0: the patient has credit (paid in advance). */
+                            balance: number;
+                            credit: unknown;
+                            planned: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "treatment.paymentException": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item ID */
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `TreatmentItem` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TreatmentItem"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "user.index": {
         parameters: {
             query?: {
@@ -2789,13 +3913,13 @@ export interface operations {
                     "application/json": {
                         /**
                          * @description Error overview.
-                         * @example You cannot change your own role.
+                         * @example لا يمكنك تغيير دورك بنفسك.
                          */
                         message: string;
                     } | {
                         /**
                          * @description Error overview.
-                         * @example You cannot deactivate your own account.
+                         * @example لا يمكنك إيقاف حسابك بنفسك.
                          */
                         message: string;
                     };

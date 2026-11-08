@@ -105,3 +105,88 @@ export type ActivityEntry = {
   properties: Record<string, unknown> | null;
   created_at: string;
 };
+
+export type ProcedureScope = "tooth" | "surface" | "arch" | "mouth";
+export type Procedure = {
+  id: number;
+  name_ar: string;
+  name_en: string;
+  category: string;
+  scope: ProcedureScope;
+  price: number;
+  requires_lab: boolean;
+  is_active: boolean;
+};
+export type TreatmentStatus = "diagnosed" | "planned" | "completed" | "cancelled";
+export type TreatmentItem = {
+  id: number;
+  patient_id: number;
+  procedure_id: number;
+  tooth: number | null;
+  surfaces: string | null;
+  arch: "upper" | "lower" | null;
+  status: TreatmentStatus;
+  position: number;
+  price: number;
+  notes: string | null;
+  diagnosed_at: string;
+  performed_at: string | null;
+  payment_exception_at: string | null;
+  payment_exception_reason: string | null;
+  procedure: Pick<Procedure, "id" | "name_ar" | "name_en" | "category" | "scope" | "requires_lab">;
+  diagnosed_by: Person;
+  performed_by: Person | null;
+  exception_by: Person | null;
+};
+export type Account = { charges: number; payments: number; discounts: number; refunds: number; balance: number; credit: number; planned: number };
+export type PaymentMethod = "cash" | "card" | "instapay" | "wallet" | "transfer";
+export type LedgerEntry = {
+  id: number;
+  type: "charge" | "payment" | "discount" | "refund";
+  amount: number;
+  method: PaymentMethod | null;
+  reference: string | null;
+  notes: string | null;
+  created_at: string;
+  voided_at: string | null;
+  void_reason: string | null;
+  running_balance?: number;
+  creator: Person;
+  voider: Person | null;
+  branch: Pick<Branch, "id" | "name_ar" | "name_en">;
+  treatment_item: { id: number; tooth: number | null; procedure: Pick<Procedure, "id" | "name_ar" | "name_en"> } | null;
+};
+export type Cashbox = {
+  date: string;
+  entries: (LedgerEntry & { patient: PatientRef })[];
+  by_method: Record<PaymentMethod, number>;
+  by_user: { name: string; total: number }[];
+  payments: number;
+  refunds: number;
+  net: number;
+};
+export type OrthoRecord = {
+  id: number;
+  arch: "upper" | "lower";
+  stage: number;
+  wire_size: string | null;
+  wire_material: "niti" | "ss" | null;
+  notes: string | null;
+  recorded_on: string;
+  recorder: Person;
+};
+export type OrthoCase = {
+  id: number;
+  appliance: "fixed_metal" | "fixed_ceramic" | "clear_aligners" | "removable" | "other";
+  status: "active" | "retention" | "completed" | "discontinued";
+  started_on: string;
+  ended_on: string | null;
+  notes: string | null;
+  doctor: Person;
+  branch: Pick<Branch, "id" | "name_ar" | "name_en">;
+  records: OrthoRecord[];
+  last_contact_on: string;
+  days_since_contact: number;
+  next_appointment_at: string | null;
+  overdue: boolean;
+};
