@@ -2,7 +2,11 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// P6: reminders and other scheduled patient messages. Production cron: `* * * * * php artisan schedule:run`.
+Schedule::command('messages:send')->everyMinute()->withoutOverlapping();

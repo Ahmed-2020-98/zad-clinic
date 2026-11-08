@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use App\Models\Concerns\BelongsToBranch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +21,7 @@ class Expense extends Model
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'spent_on' => 'date', 'voided_at' => 'datetime'];
+        return ['amount' => 'integer', 'spent_on' => DateOnly::class, 'voided_at' => 'datetime'];
     }
 
     public function scopeValid(Builder $query): Builder

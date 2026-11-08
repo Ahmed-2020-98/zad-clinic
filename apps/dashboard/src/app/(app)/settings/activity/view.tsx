@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button, Card, EmptyState, Field, Input, PageHeader, Select, Spinner } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
+import { formatDateTime } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import type { ActivityEntry, Paginated } from "@/lib/types";
 
@@ -86,7 +87,7 @@ export function ActivityView() {
               {data.data.map((a) => (
                 <tr key={a.id}>
                   <td className="whitespace-nowrap px-4 py-3 text-muted">
-                    {new Date(a.created_at).toLocaleString(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "short", timeStyle: "short" })}
+                    {formatDateTime(a.created_at, locale)}
                   </td>
                   <td className="px-4 py-3">{a.causer?.name ?? t("settings.activity.system")}</td>
                   <td className="px-4 py-3 font-medium">{label("events", a.event)}</td>

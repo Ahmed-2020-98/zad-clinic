@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use App\Models\Concerns\BelongsToBranch;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,7 +27,7 @@ class LabCase extends Model
 
     protected function casts(): array
     {
-        return ['cost' => 'integer', 'sent_on' => 'date', 'due_on' => 'date', 'received_on' => 'date', 'delivered_on' => 'date'];
+        return ['cost' => 'integer', 'sent_on' => DateOnly::class, 'due_on' => DateOnly::class, 'received_on' => DateOnly::class, 'delivered_on' => DateOnly::class];
     }
 
     /** Still at the lab after its due date. */

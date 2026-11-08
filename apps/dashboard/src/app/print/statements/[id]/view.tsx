@@ -7,7 +7,7 @@ import { usePatientLedger } from "@/components/billing/patient-account";
 import { PrintSheet } from "@/components/billing/print-sheet";
 import { Spinner } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
-import { formatBalance, formatMoney } from "@/lib/format";
+import { formatBalance, formatDateTime, formatMoney } from "@/lib/format";
 import { useRequireAuth } from "@/lib/session";
 import type { Patient } from "@/lib/types";
 
@@ -46,7 +46,7 @@ export function PrintStatementView() {
             const debit = e.type === "charge" || e.type === "refund";
             return (
               <tr key={e.id} className="border-b border-gray-200">
-                <td className="py-1.5">{new Date(e.created_at).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB")}</td>
+                <td className="py-1.5">{formatDateTime(e.created_at, locale, { dateStyle: "short" })}</td>
                 <td className="py-1.5">
                   {t(`billing.types.${e.type}`)}
                   {e.method && ` · ${t(`billing.methods.${e.method}`)}`}
@@ -72,7 +72,7 @@ export function PrintStatementView() {
         <dt className="border-t border-gray-800 pt-1 font-bold">{a.balance > 0 ? t("billing.balance") : t("billing.credit")}</dt>
         <dd className="border-t border-gray-800 pt-1 text-end font-bold">{fmt(a.balance > 0 ? a.balance : a.credit)}</dd>
       </dl>
-      <p className="mt-8 text-[11px] text-gray-500">{t("billing.printedAt", { date: new Date().toLocaleString(locale === "ar" ? "ar-EG" : "en-GB") })}</p>
+      <p className="mt-8 text-[11px] text-gray-500">{t("billing.printedAt", { date: formatDateTime(new Date(), locale) })}</p>
     </PrintSheet>
   );
 }

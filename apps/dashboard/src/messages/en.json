@@ -50,7 +50,9 @@
     "cashbox": "Cash box",
     "finance": "Finance",
     "myEarnings": "My earnings",
-    "inventory": "Inventory"
+    "inventory": "Inventory",
+    "followUps": "Follow-ups",
+    "messages": "Messages"
   },
   "auth": {
     "title": "Sign in",
@@ -100,7 +102,8 @@
       "prescriptions": "Prescriptions",
       "treatment": "Dental chart",
       "account": "Account",
-      "ortho": "Orthodontics"
+      "ortho": "Orthodontics",
+      "messages": "Messages"
     },
     "commaHint": "Separate items with commas",
     "sources": {
@@ -234,7 +237,8 @@
       "roles": "Permissions",
       "catalog": "Drugs & templates",
       "activity": "Activity log",
-      "procedures": "Procedures & prices"
+      "procedures": "Procedures & prices",
+      "messages": "Message texts"
     },
     "users": {
       "new": "New user",
@@ -285,7 +289,9 @@
       "clinics": "Clinics",
       "addClinic": "Add clinic",
       "clinicName": "Clinic name",
-      "rename": "Rename"
+      "rename": "Rename",
+      "review": "Google review link",
+      "reviewHint": "Sent to the patient after the first visit. Falls back to the maps link."
     },
     "roles": {
       "hint": "Only the owner can change permissions. The owner role always has every permission.",
@@ -422,7 +428,9 @@
       "scope": "Recorded",
       "price": "Price (EGP)",
       "requiresLab": "Needs a lab",
-      "priceHint": "Price changes apply to new diagnoses only; existing plans keep their price."
+      "priceHint": "Price changes apply to new diagnoses only; existing plans keep their price.",
+      "isImplant": "Implant procedure",
+      "isImplantHint": "Shows in follow-up alerts after 30 days with no appointment."
     }
   },
   "treatment": {
@@ -795,5 +803,142 @@
     "valuationHint": "Stock valued at each batch's purchase price (Zakat basis).",
     "allBranches": "All branches",
     "value": "Value"
+  },
+  "messages": {
+    "title": "Messages",
+    "intro": "Every message sent or waiting to be sent to the branch's patients.",
+    "logNotice": "No WhatsApp provider is chosen yet, so messages are only logged here and do not reach the patient.",
+    "statuses": {
+      "scheduled": "Scheduled",
+      "sending": "Sending",
+      "sent": "Sent",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "skipped": "Skipped"
+    },
+    "kinds": {
+      "booking_confirmation": "Booking confirmation",
+      "reminder_24h": "Reminder 24h before",
+      "reminder_2h": "Reminder 2h before",
+      "welcome": "Welcome",
+      "aftercare_surgery": "After surgery",
+      "aftercare_endodontic": "After root canal",
+      "aftercare_implant": "After implant",
+      "review_request": "Google review request",
+      "survey": "Survey",
+      "followup_ortho": "Ortho follow-up",
+      "followup_implant": "Implant follow-up",
+      "installment_overdue": "Installment reminder"
+    },
+    "errors": {
+      "opted_out": "Patient opted out",
+      "no_phone": "No valid mobile number",
+      "appointment_changed": "Appointment moved or cancelled",
+      "too_late": "Appointment already passed",
+      "treatment_continues": "Treatment continues",
+      "cancelled_by_staff": "Cancelled by staff"
+    },
+    "sendAt": "Send at",
+    "sentAt": "Sent",
+    "to": "To",
+    "retry": "Send again",
+    "cancel": "Cancel message",
+    "cancelled": "Message cancelled",
+    "resent": "Sent again",
+    "empty": "No messages",
+    "kind": "Type",
+    "allKinds": "All types",
+    "attempts": "Attempts: {count}",
+    "search": "Patient name or mobile",
+    "optOut": "Patient does not want WhatsApp messages",
+    "optOutHint": "When ticked, the system sends this patient nothing.",
+    "channels": {
+      "log": "Log (test)",
+      "whatsapp": "WhatsApp"
+    },
+    "more": "Show more",
+    "groups": {
+      "booking_confirmation": "Booking confirmation",
+      "reminder": "Reminders",
+      "welcome": "Welcome",
+      "aftercare": "Aftercare",
+      "review_request": "Review request",
+      "survey": "Survey",
+      "followup": "Ortho and implant follow-up",
+      "installment_overdue": "Installment reminders"
+    }
+  },
+  "templates": {
+    "intro": "The texts sent to patients. Words in braces are replaced with the real details.",
+    "vars": "Placeholders",
+    "reset": "Restore original text",
+    "customized": "Edited",
+    "preview": "Preview",
+    "on": "On",
+    "off": "Off",
+    "surveyHint": "Put the survey link in the text, then switch it on.",
+    "sample": {
+      "name": "Mohamed",
+      "file_number": "Z000123",
+      "branch": "Monyet El-Nasr",
+      "address": "El-Geish St.",
+      "branch_phone": "0502000000",
+      "maps_link": "https://maps.app.goo.gl/…",
+      "date": "Thursday 12 November",
+      "time": "10:00 AM",
+      "doctor": "Dr. Ahmed",
+      "procedure": "Surgical extraction",
+      "review_link": "https://g.page/r/…",
+      "days": "35",
+      "amount": "EGP 1,500.00",
+      "due_date": "2026/11/20"
+    },
+    "varNames": {
+      "name": "First name",
+      "file_number": "File number",
+      "branch": "Branch",
+      "address": "Address",
+      "branch_phone": "Branch phone",
+      "maps_link": "Maps link",
+      "date": "Date",
+      "time": "Time",
+      "doctor": "Doctor",
+      "procedure": "Procedure",
+      "review_link": "Review link",
+      "days": "Days",
+      "amount": "Amount",
+      "due_date": "Due date"
+    },
+    "insert": "Insert {name}"
+  },
+  "followUps": {
+    "title": "Follow-up alerts",
+    "intro": "Cases at risk of dropping out. An alert stays until an appointment is booked or the installment is collected.",
+    "ortho": "Ortho without follow-up",
+    "implant": "Stalled implants",
+    "installments": "Overdue installments",
+    "daysSince": "{days} days since last contact",
+    "lastContact": "Last contact {date}",
+    "overdue": "{count} overdue · for {days} days",
+    "oldestDue": "Oldest due {date}",
+    "none": "Nothing here. All good.",
+    "allClear": "No alerts today.",
+    "call": "Log a call",
+    "remind": "Send reminder",
+    "book": "Book",
+    "collect": "Patient account",
+    "reminded": "Reminder sent",
+    "outcome": "Call outcome",
+    "note": "Note",
+    "lastCall": "Last call: {outcome} · {name} · {date}",
+    "outcomes": {
+      "no_answer": "No answer",
+      "will_book": "Will book",
+      "will_pay": "Will pay",
+      "declined": "Declined",
+      "other": "Other"
+    },
+    "today": "Follow-up alerts",
+    "todayHint": "cases need a call"
   }
 }

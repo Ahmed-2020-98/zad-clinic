@@ -45,6 +45,7 @@ class ProcedureController extends Controller
             'scope' => [$required, Rule::in(Procedure::SCOPES)],
             'price' => [$required, 'integer', 'min:0', 'max:100000000'],
             'requires_lab' => ['sometimes', 'boolean'],
+            'is_implant' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
     }

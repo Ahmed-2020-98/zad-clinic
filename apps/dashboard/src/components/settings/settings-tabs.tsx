@@ -13,6 +13,7 @@ export const SETTINGS_TABS = [
   { id: "roles", any: ["users.manage", "settings.manage"] },
   { id: "procedures", any: ["procedures.manage"] },
   { id: "catalog", any: ["catalog.manage"] },
+  { id: "messages", any: ["messages.templates"] },
   { id: "activity", any: ["activity.view"] },
 ] as const;
 

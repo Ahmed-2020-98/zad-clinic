@@ -37,7 +37,7 @@ it('flags an active case with no contact for 30 days', function () {
         ->assertJsonPath('0.overdue', true);
 
     actingInBranch($this->doctor)->patchJson("/api/ortho-cases/{$case['id']}", ['status' => 'completed'])
-        ->assertOk()->assertJsonPath('overdue', false)->assertJsonPath('ended_on', '2026-11-08T00:00:00.000000Z');
+        ->assertOk()->assertJsonPath('overdue', false)->assertJsonPath('ended_on', '2026-11-08');
 });
 
 it('keeps ortho editing to doctors', function () {

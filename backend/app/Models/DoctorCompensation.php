@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -25,7 +26,7 @@ class DoctorCompensation extends Model
 
     protected function casts(): array
     {
-        return ['percentage' => 'integer', 'salary' => 'integer', 'target' => 'integer', 'bonus_percentage' => 'integer', 'effective_from' => 'date'];
+        return ['percentage' => 'integer', 'salary' => 'integer', 'target' => 'integer', 'bonus_percentage' => 'integer', 'effective_from' => DateOnly::class];
     }
 
     public function rates(): HasMany

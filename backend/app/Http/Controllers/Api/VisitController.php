@@ -73,6 +73,7 @@ class VisitController extends Controller
         };
 
         $visit->update(['status' => $data['status'], $stamp => now()] + array_filter(['notes' => $data['notes'] ?? null]));
+        $this->patientMessages($request)->visitClosed($visit);
 
         return $visit->load(['patient:id,file_number,full_name,phone,allergies', 'doctor:id,name', 'clinic:id,name']);
     }

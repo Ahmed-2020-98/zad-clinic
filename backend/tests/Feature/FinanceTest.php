@@ -158,7 +158,7 @@ it('tracks a lab case sent → received → delivered and flags it overdue', fun
     actingInBranch($reception)->getJson('/api/lab-cases?status=sent')->assertJsonPath('0.overdue', true);
 
     actingInBranch($reception)->patchJson("/api/lab-cases/{$case['id']}", ['status' => 'delivered'])->assertStatus(422);
-    actingInBranch($reception)->patchJson("/api/lab-cases/{$case['id']}", ['status' => 'received'])->assertOk()->assertJsonPath('received_on', '2026-11-25T00:00:00.000000Z');
+    actingInBranch($reception)->patchJson("/api/lab-cases/{$case['id']}", ['status' => 'received'])->assertOk()->assertJsonPath('received_on', '2026-11-25');
     actingInBranch($reception)->patchJson("/api/lab-cases/{$case['id']}", ['status' => 'delivered'])->assertOk()->assertJsonPath('status', 'delivered');
 });
 

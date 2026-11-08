@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarPlus, DoorOpen, LogIn, LogOut, UserPlus } from "lucide-react";
+import { BellRing, CalendarPlus, ChevronLeft, DoorOpen, LogIn, LogOut, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
@@ -11,7 +11,7 @@ import { PatientPicker } from "@/components/patients/patient-picker";
 import { Badge, Button, Card, Dialog, EmptyState, Field, PageHeader, Select, Spinner } from "@/components/ui";
 import { VisitStatusBadge, WaitTime } from "@/components/visits/visit-status";
 import { apiFetch, ApiError } from "@/lib/api";
-import { formatTime, isoDate } from "@/lib/format";
+import { formatDateTime, formatTime, isoDate } from "@/lib/format";
 import { fieldErrors, useClinics, useDoctors } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import type { Appointment, PatientRef, Visit, VisitStatus } from "@/lib/types";
@@ -56,6 +56,13 @@ export function TodayView() {
     { key: "closed", statuses: ["completed", "needs_follow_up"], title: t("visits.closed") },
   ];
   const upcoming = (appointments.data ?? []).filter((a) => a.status === "booked");
+  // Same query as the menu badge, so it is fetched once.
+  const followUps = useQuery({
+    queryKey: ["follow-ups", "count", branch?.id],
+    queryFn: () => apiFetch<{ total: number }>("/follow-ups/count"),
+    enabled: !!branch && can("followups.view"),
+    refetchInterval: 300_000,
+  });
 
   return (
     <>
@@ -78,8 +85,24 @@ export function TodayView() {
           </>
         }
       >
-        <p className="text-sm text-muted">{new Date().toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", { weekday: "long", day: "numeric", month: "long" })}</p>
+        <p className="text-sm text-muted">{formatDateTime(new Date(), locale, { weekday: "long", day: "numeric", month: "long" })}</p>
       </PageHeader>
+
+      {!!followUps.data?.total && (
+        <Link
+          href="/follow-ups"
+          className="mb-5 flex items-center gap-3 rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger transition-colors hover:border-danger/60"
+        >
+          <BellRing className="size-5 shrink-0" aria-hidden />
+          <span>
+            <strong className="text-base tabular-nums">{followUps.data.total}</strong> {t("followUps.todayHint")}
+          </span>
+          <span className="ms-auto inline-flex items-center gap-1 font-medium">
+            {t("followUps.today")}
+            <ChevronLeft className="size-4 ltr:rotate-180" aria-hidden />
+          </span>
+        </Link>
+      )}
 
       <div className="grid gap-6 xl:grid-cols-[22rem_1fr]">
         <Card className="p-4">

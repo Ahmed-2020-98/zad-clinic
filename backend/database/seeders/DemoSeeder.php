@@ -2,7 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\Appointment;
 use App\Models\Branch;
+use App\Models\InstallmentPlan;
+use App\Models\OrthoCase;
+use App\Models\TreatmentItem;
 use App\Models\Patient;
 use App\Models\DoctorCompensation;
 use App\Models\InventoryItem;
@@ -25,6 +29,10 @@ class DemoSeeder extends Seeder
     {
         $mn = Branch::where('code', 'MN')->first();
         $ms = Branch::where('code', 'MS')->first();
+        // Placeholders until the client sends the real addresses and numbers (they appear in patient messages).
+        foreach ([$mn, $ms] as $b) {
+            $b->update(['address' => $b->address ?? 'عنوان الفرع (تجريبي)', 'phone' => $b->phone ?? '0500000000']);
+        }
 
         $make = function (string $name, string $phone, string $role, array $branches) {
             $user = User::updateOrCreate(['phone' => $phone], [
@@ -64,14 +72,15 @@ class DemoSeeder extends Seeder
             ['خلع جراحي', 'Surgical extraction', 'surgery', 'tooth', 1200],
             ['تاج زيركون', 'Zirconia crown', 'prosthodontic', 'tooth', 4000, true],
             ['تاج بورسلين', 'PFM crown', 'prosthodontic', 'tooth', 2500, true],
-            ['زراعة سن', 'Dental implant', 'surgery', 'tooth', 15000],
+            ['زراعة سن', 'Dental implant', 'surgery', 'tooth', 15000, false, true],
+            ['دعامة وتاج على زرعة', 'Implant abutment and crown', 'prosthodontic', 'tooth', 6000, true, true],
             ['تبييض', 'Whitening', 'cosmetic', 'mouth', 3000],
             ['تقويم ثابت', 'Fixed orthodontics', 'orthodontic', 'arch', 12500],
             ['حشو أسنان لبنية', 'Primary tooth filling', 'pediatric', 'tooth', 400],
         ];
         foreach ($procedures as $p) {
             Procedure::updateOrCreate(['name_ar' => $p[0]], [
-                'name_en' => $p[1], 'category' => $p[2], 'scope' => $p[3], 'price' => $p[4] * 100, 'requires_lab' => $p[5] ?? false,
+                'name_en' => $p[1], 'category' => $p[2], 'scope' => $p[3], 'price' => $p[4] * 100, 'requires_lab' => $p[5] ?? false, 'is_implant' => $p[6] ?? false,
             ]);
         }
 
@@ -118,6 +127,42 @@ class DemoSeeder extends Seeder
         ];
         foreach ($patients as $p) {
             Patient::firstOrCreate(['phone' => $p['phone']], $p);
+        }
+
+        $this->leakageCases($mn, $ahmed);
+    }
+
+    /** P6 demo: one case of each leakage alert in Monyet El-Nasr. Created once, then left to age. */
+    private function leakageCases(Branch $mn, User $doctor): void
+    {
+        $clinic = $mn->clinics()->orderBy('id')->first();
+        $attended = fn (Patient $p, int $daysAgo) => Appointment::create([
+            'branch_id' => $mn->id, 'clinic_id' => $clinic->id, 'doctor_id' => $doctor->id, 'patient_id' => $p->id,
+            'starts_at' => now()->subDays($daysAgo)->setTime(11, 0), 'ends_at' => now()->subDays($daysAgo)->setTime(11, 30), 'status' => 'attended',
+        ]);
+
+        $ortho = Patient::firstOrCreate(['phone' => '01055551111'], ['full_name' => 'رانيا سعيد محمد عبده', 'birth_year' => 2005, 'gender' => 'female', 'referral_source' => 'instagram']);
+        if ($ortho->wasRecentlyCreated) {
+            OrthoCase::create(['patient_id' => $ortho->id, 'branch_id' => $mn->id, 'doctor_id' => $doctor->id, 'appliance' => 'fixed_metal', 'started_on' => now()->subDays(120)]);
+            $attended($ortho, 42);
+        }
+
+        $implant = Patient::firstOrCreate(['phone' => '01055552222'], ['full_name' => 'كريم عادل حسن فؤاد', 'birth_year' => 1979, 'gender' => 'male', 'referral_source' => 'friend']);
+        if ($implant->wasRecentlyCreated) {
+            $procedure = Procedure::where('name_ar', 'دعامة وتاج على زرعة')->first();
+            TreatmentItem::create([
+                'patient_id' => $implant->id, 'branch_id' => $mn->id, 'procedure_id' => $procedure->id, 'tooth' => 46, 'status' => 'planned',
+                'position' => 1, 'price' => $procedure->price, 'diagnosed_by' => $doctor->id, 'diagnosed_at' => now()->subDays(35),
+            ]);
+            $attended($implant, 35);
+        }
+
+        $installment = Patient::firstOrCreate(['phone' => '01055553333'], ['full_name' => 'نهى طارق علي مصطفى', 'birth_year' => 1991, 'gender' => 'female', 'referral_source' => 'google']);
+        if ($installment->wasRecentlyCreated) {
+            $plan = InstallmentPlan::create(['patient_id' => $installment->id, 'branch_id' => $mn->id, 'total' => 900000, 'created_by' => $doctor->id]);
+            foreach ([-20, 10, 40] as $i => $days) {
+                $plan->installments()->create(['number' => $i + 1, 'due_on' => today()->addDays($days), 'amount' => 300000]);
+            }
         }
     }
 }

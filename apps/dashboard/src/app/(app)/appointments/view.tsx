@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { BookingDialog, type BookingDefaults } from "@/components/appointments/booking-dialog";
 import { Badge, Button, Card, cx, Dialog, Input, PageHeader, Spinner } from "@/components/ui";
 import { apiFetch, ApiError } from "@/lib/api";
-import { formatTime, isoDate } from "@/lib/format";
+import { addDays, clinicMinutes, formatTime, isoDate } from "@/lib/format";
 import { useClinics } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import type { Appointment } from "@/lib/types";
@@ -19,10 +19,7 @@ const END_HOUR = 23;
 const SLOT_MINUTES = 30;
 const SLOT_PX = 44;
 
-const minutesOfDay = (iso: string) => {
-  const d = new Date(iso);
-  return d.getHours() * 60 + d.getMinutes();
-};
+const minutesOfDay = clinicMinutes;
 
 const STATUS_STYLE: Record<string, string> = {
   booked: "border-primary/40 bg-primary/10",
@@ -59,9 +56,7 @@ export function AppointmentsView() {
   });
 
   const shift = (days: number) => {
-    const d = new Date(`${date}T00:00`);
-    d.setDate(d.getDate() + days);
-    setDate(isoDate(d));
+    setDate(addDays(date, days));
   };
 
   const slots = Array.from({ length: ((END_HOUR - START_HOUR) * 60) / SLOT_MINUTES }, (_, i) => START_HOUR * 60 + i * SLOT_MINUTES);

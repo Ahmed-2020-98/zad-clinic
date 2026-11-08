@@ -5,18 +5,20 @@ use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\DirectoryController;
-use App\Http\Controllers\Api\LabController;
+use App\Http\Controllers\Api\EarningsController;
+use App\Http\Controllers\Api\ExpenseController;
+use App\Http\Controllers\Api\FollowUpController;
 use App\Http\Controllers\Api\InstallmentController;
 use App\Http\Controllers\Api\InventoryController;
-use App\Http\Controllers\Api\PurchaseOrderController;
-use App\Http\Controllers\Api\ExpenseController;
-use App\Http\Controllers\Api\EarningsController;
+use App\Http\Controllers\Api\LabController;
 use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\MedicalFileController;
+use App\Http\Controllers\Api\MessageController;
 use App\Http\Controllers\Api\OrthoController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PrescriptionController;
 use App\Http\Controllers\Api\ProcedureController;
+use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\TreatmentController;
@@ -133,6 +135,20 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('lab-cases', [LabController::class, 'cases'])->middleware('permission:labs.view');
         Route::post('patients/{patient}/lab-cases', [LabController::class, 'storeCase'])->middleware('permission:labs.manage|treatment.manage');
         Route::patch('lab-cases/{case}', [LabController::class, 'updateCase'])->middleware('permission:labs.manage');
+
+        // M-13 patient messages
+        Route::get('messages', [MessageController::class, 'index'])->middleware('permission:messages.view');
+        Route::post('messages/{message}/retry', [MessageController::class, 'retry'])->middleware('permission:messages.send');
+        Route::post('messages/{message}/cancel', [MessageController::class, 'cancel'])->middleware('permission:messages.send');
+        Route::get('patients/{patient}/messages', [MessageController::class, 'patient'])->middleware('permission:messages.view');
+        Route::get('message-templates', [MessageController::class, 'templates'])->middleware('permission:messages.templates');
+        Route::patch('message-templates/{key}', [MessageController::class, 'updateTemplate'])->middleware('permission:messages.templates');
+
+        // Leakage alerts (spec critical path 4)
+        Route::get('follow-ups', [FollowUpController::class, 'index'])->middleware('permission:followups.view');
+        Route::get('follow-ups/count', [FollowUpController::class, 'count'])->middleware('permission:followups.view');
+        Route::post('follow-ups/calls', [FollowUpController::class, 'call'])->middleware('permission:followups.view');
+        Route::post('follow-ups/remind', [FollowUpController::class, 'remind'])->middleware('permission:followups.view|messages.send');
 
         // M-11 expenses
         Route::get('expenses', [ExpenseController::class, 'index'])->middleware('permission:expenses.manage');

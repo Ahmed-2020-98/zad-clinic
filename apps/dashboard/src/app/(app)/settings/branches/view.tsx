@@ -55,6 +55,7 @@ function BranchCard({ branch }: { branch: BranchSettings }) {
       address: f.get("address") || null,
       phone: f.get("phone") || null,
       maps_url: f.get("maps_url") || null,
+      review_url: f.get("review_url") || null,
     });
   }
 
@@ -79,6 +80,9 @@ function BranchCard({ branch }: { branch: BranchSettings }) {
         </Field>
         <Field label={t("settings.branches.maps")} error={errors.maps_url}>
           <Input name="maps_url" type="url" defaultValue={branch.maps_url ?? ""} dir="ltr" placeholder="https://maps.app.goo.gl/…" />
+        </Field>
+        <Field label={t("settings.branches.review")} error={errors.review_url} hint={t("settings.branches.reviewHint")} className="sm:col-span-2">
+          <Input name="review_url" type="url" defaultValue={branch.review_url ?? ""} dir="ltr" placeholder="https://g.page/r/…/review" />
         </Field>
         <div className="flex justify-end sm:col-span-2">
           <Button type="submit" loading={save.isPending}>

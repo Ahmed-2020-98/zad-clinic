@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -12,7 +13,7 @@ class OrthoRecord extends Model
 
     protected function casts(): array
     {
-        return ['stage' => 'integer', 'recorded_on' => 'date'];
+        return ['stage' => 'integer', 'recorded_on' => DateOnly::class];
     }
 
     public function recorder(): BelongsTo

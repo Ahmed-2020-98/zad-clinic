@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { formatBalance, formatMoney } from "@/lib/format";
+import { formatBalance, formatDateTime, formatMoney } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import type { Account, LedgerEntry } from "@/lib/types";
 import { Badge, Button, Card, cx, EmptyState, Spinner } from "../ui";
@@ -109,7 +109,7 @@ export function PatientAccount({ patientId }: { patientId: number }) {
                 const out = e.type === "charge" || e.type === "refund";
                 return (
                   <tr key={e.id} className={e.voided_at ? "opacity-55" : undefined}>
-                    <td className="whitespace-nowrap px-4 py-3 text-muted">{new Date(e.created_at).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB")}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-muted">{formatDateTime(e.created_at, locale, { dateStyle: "short" })}</td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge tone={e.type === "charge" ? "neutral" : e.type === "payment" ? "success" : e.type === "discount" ? "accent" : "warning"}>

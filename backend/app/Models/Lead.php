@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -11,7 +12,7 @@ class Lead extends Model
 
     protected function casts(): array
     {
-        return ['preferred_date' => 'date'];
+        return ['preferred_date' => DateOnly::class];
     }
 
     public function branch(): BelongsTo

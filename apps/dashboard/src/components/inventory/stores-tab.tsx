@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { apiFetch, ApiError } from "@/lib/api";
-import { formatMoney, formatQty, formatTime, toPiasters } from "@/lib/format";
+import { formatDateTime, formatMoney, formatQty, toPiasters } from "@/lib/format";
 import { fieldErrors } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import type { InventoryItem, RefillRow, StockMove, StoreStock, StoresResponse } from "@/lib/types";
@@ -402,7 +402,7 @@ function Movements({ storeId }: { storeId: number }) {
         {data.map((m) => (
           <tr key={m.id}>
             <td className="whitespace-nowrap px-2 py-2 text-xs text-muted">
-              {new Date(m.created_at).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB")} {formatTime(m.created_at, locale)}
+              {formatDateTime(m.created_at, locale)}
             </td>
             <td className="px-2 py-2">
               <Badge tone={m.quantity > 0 ? "success" : "neutral"}>{t(`moveTypes.${m.type}`)}</Badge>

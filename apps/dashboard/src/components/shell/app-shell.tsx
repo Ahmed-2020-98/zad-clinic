@@ -1,12 +1,12 @@
 "use client";
 
 import clsx from "clsx";
-import { Boxes, CalendarDays, ClipboardList, Coins, HandCoins, Inbox, LogOut, Menu, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
+import { BellRing, Boxes, CalendarDays, ClipboardList, Coins, HandCoins, Inbox, LogOut, Menu, MessageCircle, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { FINANCE_PERMISSIONS } from "../finance/finance-tabs";
@@ -23,6 +23,8 @@ const NAV = [
   { href: "/finance", key: "finance", icon: Coins, any: FINANCE_PERMISSIONS },
   { href: "/inventory", key: "inventory", icon: Boxes, permission: "inventory.view" },
   { href: "/my-earnings", key: "myEarnings", icon: HandCoins, role: "doctor" },
+  { href: "/follow-ups", key: "followUps", icon: BellRing, permission: "followups.view" },
+  { href: "/messages", key: "messages", icon: MessageCircle, permission: "messages.view" },
   { href: "/leads", key: "leads", icon: Inbox, permission: "leads.view" },
   { href: "/settings", key: "settings", icon: Settings, any: SETTINGS_PERMISSIONS },
 ] as const;
@@ -35,6 +37,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const { user, branch, locale } = session;
+
+  // Leakage alerts are counted in the menu so reception sees them from any screen.
+  const followUps = useQuery({
+    queryKey: ["follow-ups", "count", branch?.id],
+    queryFn: () => apiFetch<{ total: number }>("/follow-ups/count"),
+    enabled: !!branch && session.can("followups.view"),
+    refetchInterval: 300_000,
+  });
+  const badges: Partial<Record<string, number>> = { followUps: followUps.data?.total };
 
   const items = NAV.filter((item) =>
     "role" in item ? session.hasRole(item.role) : "any" in item ? item.any.some((p) => session.can(p)) : session.can(item.permission),
@@ -89,6 +100,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <Icon className="size-4" aria-hidden />
             {t(`nav.${key}`)}
+            {!!badges[key] && (
+              <span className={clsx("ms-auto min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums", active ? "bg-primary-foreground/20" : "bg-danger text-white")}>
+                {badges[key]}
+              </span>
+            )}
           </Link>
         );
       })}

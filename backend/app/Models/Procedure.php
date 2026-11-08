@@ -15,11 +15,11 @@ class Procedure extends Model
 
     public const SCOPES = ['tooth', 'surface', 'arch', 'mouth'];
 
-    protected $fillable = ['name_ar', 'name_en', 'category', 'scope', 'price', 'requires_lab', 'is_active'];
+    protected $fillable = ['name_ar', 'name_en', 'category', 'scope', 'price', 'requires_lab', 'is_implant', 'is_active'];
 
     protected function casts(): array
     {
-        return ['price' => 'integer', 'requires_lab' => 'boolean', 'is_active' => 'boolean'];
+        return ['price' => 'integer', 'requires_lab' => 'boolean', 'is_implant' => 'boolean', 'is_active' => 'boolean'];
     }
 
     public function getActivitylogOptions(): LogOptions

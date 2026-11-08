@@ -185,6 +185,7 @@ class TreatmentController extends Controller
 
             // M-12: closing the procedure deducts its materials from the clinic's consumable store.
             (new Inventory($request->user()->id))->consume($item);
+            $this->patientMessages($request)->procedureCompleted($item, $request->attributes->get('branch_id'));
 
             return response()->json([
                 'item' => $item->load(self::WITH),

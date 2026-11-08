@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { PrintSheet } from "@/components/billing/print-sheet";
 import { Spinner } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
-import { formatMoney } from "@/lib/format";
+import { formatDateTime, formatMoney } from "@/lib/format";
 import { useRequireAuth } from "@/lib/session";
 import type { Account, LedgerEntry, PatientRef } from "@/lib/types";
 
@@ -22,7 +22,7 @@ export function PrintReceiptView() {
   });
   if (!data) return <Spinner />;
   const { entry, patient, account } = data;
-  const when = new Date(entry.created_at).toLocaleString(locale === "ar" ? "ar-EG" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const when = formatDateTime(entry.created_at, locale, { dateStyle: "medium", timeStyle: "short" });
 
   return (
     <PrintSheet ready branchName={locale === "ar" ? entry.branch.name_ar : entry.branch.name_en}>

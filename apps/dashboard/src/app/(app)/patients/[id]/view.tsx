@@ -3,12 +3,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { CalendarPlus, Pencil, Phone, Printer, TriangleAlert } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { BookingDialog, type BookingDefaults } from "@/components/appointments/booking-dialog";
 import { PatientAccount, usePatientLedger } from "@/components/billing/patient-account";
 import { PatientFiles } from "@/components/files/patient-files";
+import { PatientMessages } from "@/components/messages/patient-messages";
 import { OrthoTab } from "@/components/ortho/ortho-tab";
 import { PatientForm } from "@/components/patients/patient-form";
 import { PrescriptionEditor } from "@/components/prescriptions/prescription-editor";
@@ -20,14 +21,17 @@ import { formatDate, formatDuration, formatMoney, formatTime, isoDate } from "@/
 import { useSession } from "@/lib/session";
 import type { Patient, Prescription, Visit } from "@/lib/types";
 
-type Tab = "overview" | "treatment" | "ortho" | "account" | "visits" | "files" | "prescriptions";
+const TABS = ["overview", "treatment", "ortho", "account", "visits", "files", "prescriptions", "messages"] as const;
+type Tab = (typeof TABS)[number];
 
 export function PatientView() {
   const t = useTranslations();
   const { id } = useParams<{ id: string }>();
   const patientId = Number(id);
   const { can } = useSession();
-  const [tab, setTab] = useState<Tab>("overview");
+  // ?tab=account lets other screens (follow-up alerts) open a tab directly.
+  const requested = useSearchParams().get("tab");
+  const [tab, setTab] = useState<Tab>(TABS.find((x) => x === requested) ?? "overview");
   const [editing, setEditing] = useState(false);
   const [booking, setBooking] = useState<BookingDefaults | null>(null);
 
@@ -91,6 +95,7 @@ export function PatientView() {
           { id: "visits", label: `${t("patients.tabs.visits")} (${patient.visits_count ?? 0})` },
           ...(can("files.view") ? [{ id: "files" as const, label: `${t("patients.tabs.files")} (${patient.files_count ?? 0})` }] : []),
           ...(can("prescriptions.view") ? [{ id: "prescriptions" as const, label: `${t("patients.tabs.prescriptions")} (${patient.prescriptions_count ?? 0})` }] : []),
+          ...(can("messages.view") ? [{ id: "messages" as const, label: t("patients.tabs.messages") }] : []),
         ]}
       />
 
@@ -110,6 +115,7 @@ export function PatientView() {
       {tab === "visits" && <PatientVisits patientId={patientId} />}
       {tab === "files" && <PatientFiles patientId={patientId} />}
       {tab === "prescriptions" && <PatientPrescriptions patientId={patientId} />}
+      {tab === "messages" && <PatientMessages patient={patient} />}
 
       <Dialog open={editing} onClose={() => setEditing(false)} title={t("common.edit")} wide>
         <PatientForm patient={patient} onSaved={() => setEditing(false)} />

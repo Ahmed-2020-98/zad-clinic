@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use Illuminate\Database\Eloquent\Model;
 
 /** One purchase lot of an item; keeps its unit cost so stock value is exact (Zakat). */
@@ -11,6 +12,6 @@ class StockBatch extends Model
 
     protected function casts(): array
     {
-        return ['unit_cost' => 'integer', 'received_on' => 'date', 'expires_on' => 'date'];
+        return ['unit_cost' => 'integer', 'received_on' => DateOnly::class, 'expires_on' => DateOnly::class];
     }
 }

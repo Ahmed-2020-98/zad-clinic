@@ -80,6 +80,7 @@ export type BranchSettings = Omit<Branch, "clinics"> & {
   address: string | null;
   phone: string | null;
   maps_url: string | null;
+  review_url: string | null;
   clinics: (Clinic & { is_active: boolean })[];
 };
 export type Shift = {
@@ -115,6 +116,7 @@ export type Procedure = {
   scope: ProcedureScope;
   price: number;
   requires_lab: boolean;
+  is_implant: boolean;
   is_active: boolean;
 };
 export type TreatmentStatus = "diagnosed" | "planned" | "completed" | "cancelled";
@@ -329,3 +331,32 @@ export type PurchaseOrder = {
 export type PoSuggestion = { item: { id: number; name: string; unit: string }; have: number; min: number; quantity: number; unit_cost: number };
 export type Valuation = { items: { item_id: number; name: string; quantity: number; value: number }[]; total: number };
 export type Component = { item_id: number; item: { id: number; name: string; unit: string }; quantity: number };
+
+export type MessageStatus = "scheduled" | "sending" | "sent" | "failed" | "cancelled" | "skipped";
+export type PatientMessage = {
+  id: number;
+  patient_id: number;
+  branch_id: number | null;
+  kind: string;
+  to: string;
+  body: string;
+  status: MessageStatus;
+  send_at: string;
+  sent_at: string | null;
+  channel: string | null;
+  attempts: number;
+  error: string | null;
+  created_at: string;
+  patient: Pick<Patient, "id" | "file_number" | "full_name" | "phone">;
+  creator: Person | null;
+};
+export type MessagePage = { data: PatientMessage[]; meta: { total: number; last_page: number }; counts: Partial<Record<MessageStatus, number>> };
+export type MessageTemplate = { key: string; body: string; is_active: boolean; default: string; customized: boolean; vars: string[] };
+
+export type FollowUpKind = "ortho" | "implant" | "installment";
+export type FollowUpCall = { id: number; outcome: "no_answer" | "will_book" | "will_pay" | "declined" | "other"; note: string | null; created_at: string; creator: Person };
+type FollowUpBase = { kind: FollowUpKind; subject_id: number; patient_id: number; patient: Pick<Patient, "id" | "file_number" | "full_name" | "phone">; last_call: FollowUpCall | null };
+export type OrthoAlert = FollowUpBase & { doctor: string | null; appliance: string; last_contact_on: string; days_since_contact: number };
+export type ImplantAlert = FollowUpBase & { open_items: string[]; last_contact_on: string; days_since_contact: number };
+export type InstallmentAlert = FollowUpBase & { overdue_count: number; overdue_amount: number; oldest_due_on: string; days_overdue: number };
+export type FollowUpList = { ortho: OrthoAlert[]; implant: ImplantAlert[]; installments: InstallmentAlert[]; total: number };

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -13,7 +14,7 @@ class Installment extends Model
 
     protected function casts(): array
     {
-        return ['number' => 'integer', 'amount' => 'integer', 'due_on' => 'date', 'paid_at' => 'datetime'];
+        return ['number' => 'integer', 'amount' => 'integer', 'due_on' => DateOnly::class, 'paid_at' => 'datetime'];
     }
 
     public function getOverdueAttribute(): bool

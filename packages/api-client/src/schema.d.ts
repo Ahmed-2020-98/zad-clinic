@@ -453,6 +453,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["followUp.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/follow-ups/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["followUp.count"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/follow-ups/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log a call attempt. It shows on the alert but does not clear it */
+        post: operations["followUp.call"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/follow-ups/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the patient the matching reminder message */
+        post: operations["followUp.remind"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patients/{patient}/installment-plans": {
         parameters: {
             query?: never;
@@ -931,6 +997,103 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["message.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/{message}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a failed or waiting message again, now */
+        post: operations["message.retry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/{message}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["message.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patient}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["message.patient"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/message-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["message.templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/message-templates/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["message.updateTemplate"];
         trace?: never;
     };
     "/patients/{patient}/ortho": {
@@ -1651,6 +1814,7 @@ export interface components {
             address: string | null;
             phone: string | null;
             maps_url: string | null;
+            review_url: string | null;
             is_active: boolean;
             /** Format: date-time */
             created_at: string | null;
@@ -1678,7 +1842,7 @@ export interface components {
             target: number | null;
             bonus_percentage: number | null;
             /** Format: date-time */
-            effective_from: string;
+            effective_from: string | null;
             notes: string | null;
             created_by: number;
             /** Format: date-time */
@@ -1736,7 +1900,7 @@ export interface components {
             category: string;
             amount: number;
             /** Format: date-time */
-            spent_on: string;
+            spent_on: string | null;
             payee: string | null;
             method: string;
             reference: string | null;
@@ -1751,13 +1915,27 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /** FollowUpCall */
+        FollowUpCall: {
+            id: number;
+            patient_id: number;
+            branch_id: number;
+            kind: string;
+            outcome: string;
+            note: string | null;
+            created_by: number;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** Installment */
         Installment: {
             id: number;
             installment_plan_id: number;
             number: number;
             /** Format: date-time */
-            due_on: string;
+            due_on: string | null;
             amount: number;
             ledger_entry_id: number | null;
             /** Format: date-time */
@@ -1820,7 +1998,7 @@ export interface components {
             cost: number;
             status: string;
             /** Format: date-time */
-            sent_on: string;
+            sent_on: string | null;
             /** Format: date-time */
             due_on: string | null;
             /** Format: date-time */
@@ -1896,6 +2074,33 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /** Message */
+        Message: {
+            id: number;
+            patient_id: number;
+            branch_id: number | null;
+            kind: string;
+            to: string;
+            body: string;
+            vars: unknown[] | null;
+            status: string;
+            /** Format: date-time */
+            send_at: string;
+            /** Format: date-time */
+            sent_at: string | null;
+            channel: string | null;
+            provider_id: string | null;
+            attempts: number;
+            error: string | null;
+            subject_type: string | null;
+            subject_id: number | null;
+            dedupe_key: string | null;
+            created_by: number | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** OrthoRecord */
         OrthoRecord: {
             id: number;
@@ -1908,7 +2113,7 @@ export interface components {
             notes: string | null;
             recorded_by: number;
             /** Format: date-time */
-            recorded_on: string;
+            recorded_on: string | null;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -1928,6 +2133,7 @@ export interface components {
             allergies: unknown[] | null;
             medical_notes: string | null;
             notes: string | null;
+            messages_opt_out: boolean;
             created_by: number | null;
             /** Format: date-time */
             created_at: string | null;
@@ -1967,6 +2173,7 @@ export interface components {
             scope: string;
             price: number;
             requires_lab: boolean;
+            is_implant: boolean;
             is_active: boolean;
             /** Format: date-time */
             created_at: string | null;
@@ -3194,6 +3401,114 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "followUp.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ortho: string[];
+                        implant: string[];
+                        installments: string[];
+                        total: number;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "followUp.count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        total: number;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "followUp.call": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    patient_id: number;
+                    /** @enum {string} */
+                    kind: "ortho" | "implant" | "installment";
+                    /** @enum {string} */
+                    outcome: "no_answer" | "will_book" | "will_pay" | "declined" | "other";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowUpCall"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "followUp.remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    patient_id: number;
+                    /** @enum {string} */
+                    kind: "ortho" | "implant" | "installment";
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "installment.index": {
         parameters: {
             query?: never;
@@ -4307,6 +4622,217 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "message.index": {
+        parameters: {
+            query?: {
+                status?: "scheduled" | "sent" | "failed" | "cancelled" | "skipped" | null;
+                kind?: string | null;
+                date?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Message"][];
+                        meta: {
+                            total: number;
+                            last_page: number;
+                        };
+                        counts: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "message.retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The message ID */
+                message: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `Message` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example الرسالة دي مينفعش تتبعت تاني.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "message.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The message ID */
+                message: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `Message` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example ينفع تلغي الرسالة اللي لسه ماتبعتتش بس.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "message.patient": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Message"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "message.templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "message.updateTemplate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    body?: string;
+                    is_active?: boolean;
+                    reset?: boolean;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        key: string;
+                        body: string;
+                        is_active: boolean;
+                        default: string;
+                        customized: boolean;
+                        vars: {
+                            /** @constant */
+                            0: "name";
+                            /** @constant */
+                            1: "file_number";
+                            /** @constant */
+                            2: "branch";
+                            /** @constant */
+                            3: "address";
+                            /** @constant */
+                            4: "branch_phone";
+                            /** @constant */
+                            5: "maps_link";
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "ortho.index": {
         parameters: {
             query?: never;
@@ -5292,6 +5818,10 @@ export interface operations {
                             "inventory.manage",
                             "leads.view",
                             "leads.manage",
+                            "messages.view",
+                            "messages.send",
+                            "messages.templates",
+                            "followups.view",
                             "users.manage",
                             "settings.manage",
                             "activity.view",
@@ -5321,7 +5851,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "inventory.view" | "inventory.move" | "inventory.manage" | "leads.view" | "leads.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
+                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "inventory.view" | "inventory.move" | "inventory.manage" | "leads.view" | "leads.manage" | "messages.view" | "messages.send" | "messages.templates" | "followups.view" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
                 };
             };
         };
@@ -5366,6 +5896,10 @@ export interface operations {
                             "inventory.manage",
                             "leads.view",
                             "leads.manage",
+                            "messages.view",
+                            "messages.send",
+                            "messages.templates",
+                            "followups.view",
                             "users.manage",
                             "settings.manage",
                             "activity.view",
@@ -5438,6 +5972,8 @@ export interface operations {
                     phone?: string | null;
                     /** Format: uri */
                     maps_url?: string | null;
+                    /** Format: uri */
+                    review_url?: string | null;
                 };
             };
         };

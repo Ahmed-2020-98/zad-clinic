@@ -21,6 +21,7 @@ final class Permissions
         'earnings.view', 'earnings.manage', 'earnings.own',
         'inventory.view', 'inventory.move', 'inventory.manage',
         'leads.view', 'leads.manage',
+        'messages.view', 'messages.send', 'messages.templates', 'followups.view',
         'users.manage', 'settings.manage', 'activity.view',
         'reports.profit',
     ];
@@ -45,6 +46,8 @@ final class Permissions
                 'treatment.view', 'billing.view', 'billing.collect', 'billing.override',
                 // Spec: reception handles installments and labs for its branch.
                 'installments.manage', 'labs.view', 'labs.manage', 'inventory.view',
+                // Spec P6: reception follows up leaking cases and sees what was sent to patients.
+                'messages.view', 'messages.send', 'followups.view',
             ],
             // Spec: the assistant pulls from and refills the stores.
             'assistant' => ['patients.view', 'visits.view', 'files.view', 'files.upload', 'treatment.view', 'inventory.view', 'inventory.move'],

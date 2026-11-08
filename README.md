@@ -46,5 +46,7 @@ pnpm api:types     # regenerate packages/api-client after API changes
 
 - PHP: `upload_max_filesize` ≥ 8M, `post_max_size` ≥ 10M.
 - Queue: `QUEUE_CONNECTION=database`, cron every minute: `php artisan schedule:run` and `php artisan queue:work --stop-when-empty` (ADR 0008).
+- Patient messages (P6): the scheduler sends due reminders every minute (`messages:send`). `MESSAGING_CHANNEL=log` until the WhatsApp provider is chosen; for the Cloud API set `MESSAGING_CHANNEL=whatsapp`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and `MESSAGING_WHATSAPP_TEMPLATES` (see `config/messaging.php`).
+- `APP_TIMEZONE=Africa/Cairo`: appointment times are clinic wall-clock times, and the dashboard shows them in Cairo time from any browser.
 - Dashboard and API must share a parent domain; the dashboard proxies `/api` and `/sanctum` to `API_URL`.
 - Medical file storage for production is still open (issue 09).

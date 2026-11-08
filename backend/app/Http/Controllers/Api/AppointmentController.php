@@ -54,6 +54,7 @@ class AppointmentController extends Controller
         $this->ensureDoctor($data['doctor_id']);
 
         $appointment = $this->book($data + ['branch_id' => $branchId, 'created_by' => $request->user()->id]);
+        $this->patientMessages($request)->appointmentSaved($appointment);
 
         return response()->json($appointment->load(['patient:id,file_number,full_name,phone', 'doctor:id,name', 'clinic:id,name']), 201);
     }
@@ -77,10 +78,11 @@ class AppointmentController extends Controller
                 $this->ensureDoctor($data['doctor_id']);
             }
 
-            return $this->book(array_merge($appointment->only(['clinic_id', 'doctor_id', 'starts_at', 'ends_at']), $data), $appointment);
+            $appointment = $this->book(array_merge($appointment->only(['clinic_id', 'doctor_id', 'starts_at', 'ends_at']), $data), $appointment);
+        } else {
+            $appointment->update($data);
         }
-
-        $appointment->update($data);
+        $this->patientMessages($request)->appointmentSaved($appointment);
 
         return $appointment;
     }
@@ -104,6 +106,7 @@ class AppointmentController extends Controller
                 'arrived_at' => now(),
             ]);
         });
+        $this->patientMessages($request)->appointmentSaved($appointment);
 
         return response()->json($visit, 201);
     }

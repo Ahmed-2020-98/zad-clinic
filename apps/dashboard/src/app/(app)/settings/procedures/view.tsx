@@ -118,6 +118,7 @@ function ProcedureForm({ procedure, onDone }: { procedure: Procedure | null; onD
       scope: f.get("scope"),
       price,
       requires_lab: f.get("requires_lab") === "on",
+      is_implant: f.get("is_implant") === "on",
     });
   }
 
@@ -153,6 +154,11 @@ function ProcedureForm({ procedure, onDone }: { procedure: Procedure | null; onD
       <label className="flex items-center gap-2 self-end pb-2.5 text-sm">
         <input type="checkbox" name="requires_lab" defaultChecked={procedure?.requires_lab} className="size-4 accent-[var(--primary)]" />
         {t("settings.procedures.requiresLab")}
+      </label>
+      <label className="flex items-center gap-2 text-sm sm:col-span-2">
+        <input type="checkbox" name="is_implant" defaultChecked={procedure?.is_implant} className="size-4 accent-[var(--primary)]" />
+        {t("settings.procedures.isImplant")}
+        <span className="text-xs text-muted">{t("settings.procedures.isImplantHint")}</span>
       </label>
       <div className="flex justify-end sm:col-span-2">
         <Button type="submit" loading={save.isPending}>

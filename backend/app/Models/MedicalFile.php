@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -19,7 +20,7 @@ class MedicalFile extends Model
 
     protected function casts(): array
     {
-        return ['size' => 'integer', 'total_chunks' => 'integer', 'taken_on' => 'date'];
+        return ['size' => 'integer', 'total_chunks' => 'integer', 'taken_on' => DateOnly::class];
     }
 
     public function patient(): BelongsTo

@@ -15,7 +15,7 @@ class Patient extends Model
 
     protected $fillable = [
         'full_name', 'birth_year', 'gender', 'phone', 'phone_alt', 'referral_source',
-        'chronic_diseases', 'allergies', 'medical_notes', 'notes', 'created_by',
+        'chronic_diseases', 'allergies', 'medical_notes', 'notes', 'messages_opt_out', 'created_by',
     ];
 
     protected $appends = ['age'];
@@ -26,6 +26,7 @@ class Patient extends Model
             'birth_year' => 'integer',
             'chronic_diseases' => 'array',
             'allergies' => 'array',
+            'messages_opt_out' => 'boolean',
         ];
     }
 

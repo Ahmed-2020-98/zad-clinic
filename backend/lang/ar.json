@@ -286,5 +286,9 @@
     "Purchase order #:id": "أمر شراء رقم :id",
     "This purchase order can no longer be cancelled.": "أمر الشراء ده ماينفعش يتلغي دلوقتي.",
     "This purchase order is not in the right state.": "أمر الشراء مش في الحالة المناسبة للخطوة دي.",
-    "Shortage settled": "تسوية العجز"
+    "Shortage settled": "تسوية العجز",
+    "This message cannot be sent again.": "الرسالة دي مينفعش تتبعت تاني.",
+    "Only a waiting message can be cancelled.": "ينفع تلغي الرسالة اللي لسه ماتبعتتش بس.",
+    "This patient has no open alert of this kind.": "المريض ده مالوش تنبيه مفتوح من النوع ده.",
+    "This message is switched off in settings.": "الرسالة دي متوقفة من الإعدادات."
 }

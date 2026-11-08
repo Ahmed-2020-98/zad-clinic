@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use App\Models\Concerns\BelongsToBranch;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,7 +20,7 @@ class PurchaseOrder extends Model
 
     protected function casts(): array
     {
-        return ['ordered_on' => 'date', 'received_on' => 'date'];
+        return ['ordered_on' => DateOnly::class, 'received_on' => DateOnly::class];
     }
 
     public function lines(): HasMany

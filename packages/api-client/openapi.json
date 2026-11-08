@@ -2654,6 +2654,215 @@
                 }
             }
         },
+        "/follow-ups": {
+            "get": {
+                "operationId": "followUp.index",
+                "tags": [
+                    "FollowUp"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "ortho": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "implant": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "installments": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "ortho",
+                                        "implant",
+                                        "installments",
+                                        "total"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/follow-ups/count": {
+            "get": {
+                "operationId": "followUp.count",
+                "tags": [
+                    "FollowUp"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "total": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "total"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/follow-ups/calls": {
+            "post": {
+                "operationId": "followUp.call",
+                "summary": "Log a call attempt. It shows on the alert but does not clear it",
+                "tags": [
+                    "FollowUp"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "patient_id": {
+                                        "type": "integer"
+                                    },
+                                    "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                            "ortho",
+                                            "implant",
+                                            "installment"
+                                        ]
+                                    },
+                                    "outcome": {
+                                        "type": "string",
+                                        "enum": [
+                                            "no_answer",
+                                            "will_book",
+                                            "will_pay",
+                                            "declined",
+                                            "other"
+                                        ]
+                                    },
+                                    "note": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    }
+                                },
+                                "required": [
+                                    "patient_id",
+                                    "kind",
+                                    "outcome"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FollowUpCall"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/follow-ups/remind": {
+            "post": {
+                "operationId": "followUp.remind",
+                "summary": "Send the patient the matching reminder message",
+                "tags": [
+                    "FollowUp"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "patient_id": {
+                                        "type": "integer"
+                                    },
+                                    "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                            "ortho",
+                                            "implant",
+                                            "installment"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "patient_id",
+                                    "kind"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/patients/{patient}/installment-plans": {
             "get": {
                 "operationId": "installment.index",
@@ -4943,6 +5152,424 @@
                 }
             }
         },
+        "/messages": {
+            "get": {
+                "operationId": "message.index",
+                "tags": [
+                    "Message"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "scheduled",
+                                "sent",
+                                "failed",
+                                "cancelled",
+                                "skipped",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 60
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    },
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Message"
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "last_page"
+                                            ]
+                                        },
+                                        "counts": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta",
+                                        "counts"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/messages/{message}/retry": {
+            "post": {
+                "operationId": "message.retry",
+                "summary": "Send a failed or waiting message again, now",
+                "tags": [
+                    "Message"
+                ],
+                "parameters": [
+                    {
+                        "name": "message",
+                        "in": "path",
+                        "required": true,
+                        "description": "The message ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`Message`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "\u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u062f\u064a \u0645\u064a\u0646\u0641\u0639\u0634 \u062a\u062a\u0628\u0639\u062a \u062a\u0627\u0646\u064a."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/messages/{message}/cancel": {
+            "post": {
+                "operationId": "message.cancel",
+                "tags": [
+                    "Message"
+                ],
+                "parameters": [
+                    {
+                        "name": "message",
+                        "in": "path",
+                        "required": true,
+                        "description": "The message ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`Message`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Message"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "\u064a\u0646\u0641\u0639 \u062a\u0644\u063a\u064a \u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0644\u064a \u0644\u0633\u0647 \u0645\u0627\u062a\u0628\u0639\u062a\u062a\u0634 \u0628\u0633."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/messages": {
+            "get": {
+                "operationId": "message.patient",
+                "tags": [
+                    "Message"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Message"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/message-templates": {
+            "get": {
+                "operationId": "message.templates",
+                "tags": [
+                    "Message"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {}
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/message-templates/{key}": {
+            "patch": {
+                "operationId": "message.updateTemplate",
+                "tags": [
+                    "Message"
+                ],
+                "parameters": [
+                    {
+                        "name": "key",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "body": {
+                                        "type": "string",
+                                        "minLength": 5,
+                                        "maxLength": 1000
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    },
+                                    "reset": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "key": {
+                                            "type": "string"
+                                        },
+                                        "body": {
+                                            "type": "string"
+                                        },
+                                        "is_active": {
+                                            "type": "boolean"
+                                        },
+                                        "default": {
+                                            "type": "string"
+                                        },
+                                        "customized": {
+                                            "type": "boolean"
+                                        },
+                                        "vars": {
+                                            "type": "object",
+                                            "properties": [
+                                                {
+                                                    "type": "string",
+                                                    "const": "name"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "file_number"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "branch"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "address"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "branch_phone"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "maps_link"
+                                                }
+                                            ],
+                                            "required": [
+                                                "0",
+                                                "1",
+                                                "2",
+                                                "3",
+                                                "4",
+                                                "5"
+                                            ],
+                                            "additionalProperties": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "key",
+                                        "body",
+                                        "is_active",
+                                        "default",
+                                        "customized",
+                                        "vars"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/patients/{patient}/ortho": {
             "get": {
                 "operationId": "ortho.index",
@@ -6873,6 +7500,22 @@
                                                 },
                                                 {
                                                     "type": "string",
+                                                    "const": "messages.view"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "messages.send"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "messages.templates"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "followups.view"
+                                                },
+                                                {
+                                                    "type": "string",
                                                     "const": "users.manage"
                                                 },
                                                 {
@@ -6888,8 +7531,8 @@
                                                     "const": "reports.profit"
                                                 }
                                             ],
-                                            "minItems": 37,
-                                            "maxItems": 37
+                                            "minItems": 41,
+                                            "maxItems": 41
                                         },
                                         "roles": {
                                             "type": "array",
@@ -6992,6 +7635,10 @@
                                                 "inventory.manage",
                                                 "leads.view",
                                                 "leads.manage",
+                                                "messages.view",
+                                                "messages.send",
+                                                "messages.templates",
+                                                "followups.view",
                                                 "users.manage",
                                                 "settings.manage",
                                                 "activity.view",
@@ -7152,6 +7799,22 @@
                                                 },
                                                 {
                                                     "type": "string",
+                                                    "const": "messages.view"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "messages.send"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "messages.templates"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "followups.view"
+                                                },
+                                                {
+                                                    "type": "string",
                                                     "const": "users.manage"
                                                 },
                                                 {
@@ -7167,8 +7830,8 @@
                                                     "const": "reports.profit"
                                                 }
                                             ],
-                                            "minItems": 37,
-                                            "maxItems": 37
+                                            "minItems": 41,
+                                            "maxItems": 41
                                         },
                                         "roles": {
                                             "type": "array",
@@ -7308,6 +7971,14 @@
                                         "pattern": "^\\+?[0-9]{8,15}$"
                                     },
                                     "maps_url": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "uri",
+                                        "maxLength": 500
+                                    },
+                                    "review_url": {
                                         "type": [
                                             "string",
                                             "null"
@@ -8828,6 +9499,12 @@
                             "null"
                         ]
                     },
+                    "review_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "is_active": {
                         "type": "boolean"
                     },
@@ -8854,6 +9531,7 @@
                     "address",
                     "phone",
                     "maps_url",
+                    "review_url",
                     "is_active",
                     "created_at",
                     "updated_at"
@@ -8937,7 +9615,10 @@
                         ]
                     },
                     "effective_from": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "format": "date-time"
                     },
                     "notes": {
@@ -9177,7 +9858,10 @@
                         "type": "integer"
                     },
                     "spent_on": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "format": "date-time"
                     },
                     "payee": {
@@ -9257,6 +9941,61 @@
                 ],
                 "title": "Expense"
             },
+            "FollowUpCall": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "patient_id": {
+                        "type": "integer"
+                    },
+                    "branch_id": {
+                        "type": "integer"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "outcome": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "patient_id",
+                    "branch_id",
+                    "kind",
+                    "outcome",
+                    "note",
+                    "created_by",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "FollowUpCall"
+            },
             "Installment": {
                 "type": "object",
                 "properties": {
@@ -9270,7 +10009,10 @@
                         "type": "integer"
                     },
                     "due_on": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "format": "date-time"
                     },
                     "amount": {
@@ -9520,7 +10262,10 @@
                         "type": "string"
                     },
                     "sent_on": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "format": "date-time"
                     },
                     "due_on": {
@@ -9868,6 +10613,135 @@
                 ],
                 "title": "MedicalFile"
             },
+            "Message": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "patient_id": {
+                        "type": "integer"
+                    },
+                    "branch_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "vars": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "send_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "sent_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "channel": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "provider_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "attempts": {
+                        "type": "integer"
+                    },
+                    "error": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "subject_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "subject_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "dedupe_key": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "patient_id",
+                    "branch_id",
+                    "kind",
+                    "to",
+                    "body",
+                    "vars",
+                    "status",
+                    "send_at",
+                    "sent_at",
+                    "channel",
+                    "provider_id",
+                    "attempts",
+                    "error",
+                    "subject_type",
+                    "subject_id",
+                    "dedupe_key",
+                    "created_by",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Message"
+            },
             "OrthoRecord": {
                 "type": "object",
                 "properties": {
@@ -9911,7 +10785,10 @@
                         "type": "integer"
                     },
                     "recorded_on": {
-                        "type": "string",
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "format": "date-time"
                     },
                     "created_at": {
@@ -10013,6 +10890,9 @@
                             "null"
                         ]
                     },
+                    "messages_opt_out": {
+                        "type": "boolean"
+                    },
                     "created_by": {
                         "type": [
                             "integer",
@@ -10053,6 +10933,7 @@
                     "allergies",
                     "medical_notes",
                     "notes",
+                    "messages_opt_out",
                     "created_by",
                     "created_at",
                     "updated_at",
@@ -10175,6 +11056,9 @@
                     "requires_lab": {
                         "type": "boolean"
                     },
+                    "is_implant": {
+                        "type": "boolean"
+                    },
                     "is_active": {
                         "type": "boolean"
                     },
@@ -10201,6 +11085,7 @@
                     "scope",
                     "price",
                     "requires_lab",
+                    "is_implant",
                     "is_active",
                     "created_at",
                     "updated_at"

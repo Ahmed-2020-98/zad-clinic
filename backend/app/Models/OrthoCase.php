@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
 use App\Models\Concerns\BelongsToBranch;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,7 +28,7 @@ class OrthoCase extends Model
 
     protected function casts(): array
     {
-        return ['started_on' => 'date', 'ended_on' => 'date'];
+        return ['started_on' => DateOnly::class, 'ended_on' => DateOnly::class];
     }
 
     public function records(): HasMany

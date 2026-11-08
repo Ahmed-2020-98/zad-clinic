@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { apiFetch, ApiError } from "@/lib/api";
-import { formatDate, formatMoney, isoDate, toPiasters } from "@/lib/format";
+import { formatDate, formatMoney, isoDate, nextMonthStart, toPiasters } from "@/lib/format";
 import { fieldErrors } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import type { Account, Installment, InstallmentPlan, TreatmentItem } from "@/lib/types";
@@ -186,8 +186,6 @@ function PlanForm({ patientId, onDone }: { patientId: number; onDone: () => void
 
   if (data && open.length === 0) return <p className="text-sm text-muted">{t("installments.noOpenItems")}</p>;
 
-  const nextMonth = new Date();
-  nextMonth.setMonth(nextMonth.getMonth() + 1, 1);
 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-3">
@@ -214,7 +212,7 @@ function PlanForm({ patientId, onDone }: { patientId: number; onDone: () => void
         <Input type="number" min={2} max={36} value={count} onChange={(e) => setCount(Number(e.target.value))} dir="ltr" />
       </Field>
       <Field label={t("installments.firstDue")} error={errors.first_due_on}>
-        <Input name="first_due_on" type="date" required min={isoDate()} defaultValue={isoDate(nextMonth)} dir="ltr" />
+        <Input name="first_due_on" type="date" required min={isoDate()} defaultValue={nextMonthStart()} dir="ltr" />
       </Field>
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-muted px-4 py-3 text-sm sm:col-span-3">
         <span>

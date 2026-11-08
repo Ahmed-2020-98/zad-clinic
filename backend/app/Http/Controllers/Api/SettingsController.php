@@ -29,6 +29,7 @@ class SettingsController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'regex:/^\+?[0-9]{8,15}$/'],
             'maps_url' => ['nullable', 'url', 'max:500'],
+            'review_url' => ['nullable', 'url', 'max:500'],
         ]));
         activity('settings')->performedOn($branch)->causedBy($request->user())->log('branch_updated');
 

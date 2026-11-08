@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
-import { formatMoney, isoDate, toPiasters } from "@/lib/format";
+import { addDays, formatMoney, isoDate, toPiasters } from "@/lib/format";
 import { fieldErrors } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import type { Lab, TreatmentItem } from "@/lib/types";
@@ -56,8 +56,6 @@ function SendForm({ item, onDone }: { item: TreatmentItem; onDone: () => void })
     });
   }
 
-  const inAWeek = new Date();
-  inAWeek.setDate(inAWeek.getDate() + 7);
 
   return (
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
@@ -86,7 +84,7 @@ function SendForm({ item, onDone }: { item: TreatmentItem; onDone: () => void })
         />
       </Field>
       <Field label={t("labs.dueOn")}>
-        <Input name="due_on" type="date" min={isoDate()} defaultValue={isoDate(inAWeek)} dir="ltr" />
+        <Input name="due_on" type="date" min={isoDate()} defaultValue={addDays(isoDate(), 7)} dir="ltr" />
       </Field>
       <Field label={t("labs.shade")}>
         <Input name="shade" dir="ltr" placeholder="A2" />
