@@ -10,6 +10,7 @@ import { formatBalance, formatMoney } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import type { Account, LedgerEntry } from "@/lib/types";
 import { Badge, Button, Card, cx, EmptyState, Spinner } from "../ui";
+import { InstallmentPlans } from "./installment-plans";
 import { MoneyDialog, VoidDialog, type MoneyAction } from "./money-dialogs";
 
 export function usePatientLedger(patientId: number) {
@@ -85,6 +86,8 @@ export function PatientAccount({ patientId }: { patientId: number }) {
           {t("billing.statement")}
         </Link>
       </div>
+
+      <InstallmentPlans patientId={patientId} />
 
       <Card className="overflow-x-auto">
         {entries.length === 0 ? (

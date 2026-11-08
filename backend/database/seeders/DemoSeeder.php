@@ -4,6 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\Branch;
 use App\Models\Patient;
+use App\Models\DoctorCompensation;
+use App\Models\Lab;
+use App\Models\LabPrice;
 use App\Models\Procedure;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -65,6 +68,16 @@ class DemoSeeder extends Seeder
             Procedure::updateOrCreate(['name_ar' => $p[0]], [
                 'name_en' => $p[1], 'category' => $p[2], 'scope' => $p[3], 'price' => $p[4] * 100, 'requires_lab' => $p[5] ?? false,
             ]);
+        }
+
+        // Demo pay schemes: Dr. Ahmed 20% of the net after lab (proposal example), Dr. Sara salary + 10% above target.
+        $owner = User::where('phone', '01000000001')->first();
+        DoctorCompensation::firstOrCreate(['user_id' => $ahmed->id, 'effective_from' => '2026-01-01'], ['scheme' => 'percentage', 'percentage' => 2000, 'created_by' => $owner->id]);
+        DoctorCompensation::firstOrCreate(['user_id' => $sara->id, 'effective_from' => '2026-01-01'], ['scheme' => 'salary_target', 'salary' => 800000, 'target' => 3000000, 'bonus_percentage' => 1000, 'created_by' => $owner->id]);
+
+        $lab = Lab::firstOrCreate(['name' => 'معمل تجريبي'], ['phone' => '0500000000']);
+        foreach (['تاج زيركون' => 1200, 'تاج بورسلين' => 600] as $name => $egp) {
+            LabPrice::updateOrCreate(['lab_id' => $lab->id, 'procedure_id' => Procedure::where('name_ar', $name)->value('id')], ['price' => $egp * 100]);
         }
 
         $patients = [

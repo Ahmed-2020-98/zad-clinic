@@ -5,6 +5,10 @@ use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\DirectoryController;
+use App\Http\Controllers\Api\LabController;
+use App\Http\Controllers\Api\InstallmentController;
+use App\Http\Controllers\Api\ExpenseController;
+use App\Http\Controllers\Api\EarningsController;
 use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\MedicalFileController;
 use App\Http\Controllers\Api\OrthoController;
@@ -104,6 +108,35 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('ledger/{entry}', [BillingController::class, 'show'])->middleware('permission:billing.view');
         Route::post('ledger/{entry}/void', [BillingController::class, 'void'])->middleware('permission:billing.void');
         Route::get('cashbox', [BillingController::class, 'cashbox'])->middleware('permission:billing.collect|billing.void');
+
+        // M-08 installments
+        Route::get('patients/{patient}/installment-plans', [InstallmentController::class, 'index'])->middleware('permission:billing.view');
+        Route::post('patients/{patient}/installment-plans', [InstallmentController::class, 'store'])->middleware('permission:installments.manage');
+        Route::post('installments/{installment}/collect', [InstallmentController::class, 'collect'])->middleware('permission:billing.collect');
+        Route::post('installment-plans/{plan}/cancel', [InstallmentController::class, 'cancel'])->middleware('permission:installments.manage');
+        Route::get('installments/overview', [InstallmentController::class, 'overview'])->middleware('permission:installments.manage');
+
+        // M-09 doctor earnings
+        Route::get('earnings', [EarningsController::class, 'index'])->middleware('permission:earnings.view');
+        Route::get('earnings/{doctor}', [EarningsController::class, 'show'])->middleware('permission:earnings.view|earnings.own');
+        Route::post('earnings/{doctor}/payouts', [EarningsController::class, 'payout'])->middleware('permission:earnings.manage');
+        Route::get('doctors/{doctor}/compensations', [EarningsController::class, 'compensations'])->middleware('permission:earnings.manage');
+        Route::post('doctors/{doctor}/compensations', [EarningsController::class, 'storeCompensation'])->middleware('permission:earnings.manage');
+
+        // M-10 labs
+        Route::get('labs', [LabController::class, 'labs'])->middleware('permission:labs.view');
+        Route::post('labs', [LabController::class, 'storeLab'])->middleware('permission:labs.manage');
+        Route::patch('labs/{lab}', [LabController::class, 'updateLab'])->middleware('permission:labs.manage');
+        Route::put('labs/{lab}/prices', [LabController::class, 'prices'])->middleware('permission:labs.manage');
+        Route::get('lab-cases', [LabController::class, 'cases'])->middleware('permission:labs.view');
+        Route::post('patients/{patient}/lab-cases', [LabController::class, 'storeCase'])->middleware('permission:labs.manage|treatment.manage');
+        Route::patch('lab-cases/{case}', [LabController::class, 'updateCase'])->middleware('permission:labs.manage');
+
+        // M-11 expenses
+        Route::get('expenses', [ExpenseController::class, 'index'])->middleware('permission:expenses.manage');
+        Route::get('expenses/export', [ExpenseController::class, 'export'])->middleware('permission:expenses.manage');
+        Route::post('expenses', [ExpenseController::class, 'store'])->middleware('permission:expenses.manage');
+        Route::post('expenses/{expense}/void', [ExpenseController::class, 'void'])->middleware('permission:expenses.manage');
 
         // M-02 doctor schedules and free slots
         Route::get('schedules', [ScheduleController::class, 'index'])->middleware('permission:appointments.view');

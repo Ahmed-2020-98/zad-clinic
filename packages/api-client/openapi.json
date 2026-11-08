@@ -1953,6 +1953,1446 @@
                 }
             }
         },
+        "/earnings": {
+            "get": {
+                "operationId": "earnings.index",
+                "summary": "All doctors' totals for a month",
+                "tags": [
+                    "Earnings"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "month": {
+                                            "type": "string"
+                                        },
+                                        "doctors": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "doctor": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
+                                                            "name": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ]
+                                                    },
+                                                    "scheme": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "totals": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    },
+                                                    "missing_rates": {
+                                                        "type": "array",
+                                                        "items": {}
+                                                    }
+                                                },
+                                                "required": [
+                                                    "doctor",
+                                                    "scheme",
+                                                    "totals",
+                                                    "missing_rates"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "month",
+                                        "doctors"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/earnings/{doctor}": {
+            "get": {
+                "operationId": "earnings.show",
+                "summary": "One doctor's month, case by case. Doctors may open their own (earnings.own)",
+                "tags": [
+                    "Earnings"
+                ],
+                "parameters": [
+                    {
+                        "name": "doctor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The doctor ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "doctor": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name"
+                                            ]
+                                        },
+                                        "month": {
+                                            "type": "string"
+                                        },
+                                        "compensation": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/DoctorCompensation"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "rows": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "integer"
+                                                        },
+                                                        {
+                                                            "type": "string",
+                                                            "format": "date-time"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        },
+                                                        {
+                                                            "$ref": "#/components/schemas/Patient"
+                                                        },
+                                                        {
+                                                            "$ref": "#/components/schemas/Procedure"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "totals": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "missing_rates": {
+                                            "type": "array",
+                                            "items": {}
+                                        },
+                                        "payouts": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/DoctorPayout"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "doctor",
+                                        "month",
+                                        "compensation",
+                                        "rows",
+                                        "totals",
+                                        "missing_rates",
+                                        "payouts"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/earnings/{doctor}/payouts": {
+            "post": {
+                "operationId": "earnings.payout",
+                "summary": "Records money paid to the doctor; cannot exceed what is still owed for that month",
+                "tags": [
+                    "Earnings"
+                ],
+                "parameters": [
+                    {
+                        "name": "doctor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The doctor ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "month": {
+                                        "type": "string"
+                                    },
+                                    "amount": {
+                                        "type": "integer",
+                                        "minimum": 100
+                                    },
+                                    "method": {
+                                        "type": "string",
+                                        "enum": [
+                                            "cash",
+                                            "card",
+                                            "instapay",
+                                            "wallet",
+                                            "transfer"
+                                        ]
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "month",
+                                    "amount",
+                                    "method"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DoctorPayout"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/doctors/{doctor}/compensations": {
+            "get": {
+                "operationId": "earnings.compensations",
+                "tags": [
+                    "Earnings"
+                ],
+                "parameters": [
+                    {
+                        "name": "doctor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The doctor ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/DoctorCompensation"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "earnings.storeCompensation",
+                "tags": [
+                    "Earnings"
+                ],
+                "parameters": [
+                    {
+                        "name": "doctor",
+                        "in": "path",
+                        "required": true,
+                        "description": "The doctor ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "scheme": {
+                                        "type": "string",
+                                        "enum": [
+                                            "percentage",
+                                            "salary_target",
+                                            "salary",
+                                            "per_piece"
+                                        ]
+                                    },
+                                    "percentage": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 1,
+                                        "maximum": 10000
+                                    },
+                                    "salary": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    },
+                                    "target": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    },
+                                    "bonus_percentage": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 1,
+                                        "maximum": 10000
+                                    },
+                                    "rates": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "procedure_id": {
+                                                    "type": "integer"
+                                                },
+                                                "amount": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "procedure_id",
+                                                "amount"
+                                            ]
+                                        },
+                                        "uniqueItems": true
+                                    },
+                                    "effective_from": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 1000
+                                    }
+                                },
+                                "required": [
+                                    "scheme",
+                                    "effective_from"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DoctorCompensation"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/expenses": {
+            "get": {
+                "operationId": "expense.index",
+                "tags": [
+                    "Expense"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "month": {
+                                            "type": "string"
+                                        },
+                                        "expenses": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Expense"
+                                            }
+                                        },
+                                        "total": {
+                                            "type": "string"
+                                        },
+                                        "by_category": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "month",
+                                        "expenses",
+                                        "total",
+                                        "by_category"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "expense.store",
+                "tags": [
+                    "Expense"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "category": {
+                                        "type": "string",
+                                        "enum": [
+                                            "rent",
+                                            "utilities",
+                                            "suppliers",
+                                            "marketing",
+                                            "salaries",
+                                            "maintenance",
+                                            "payables",
+                                            "other"
+                                        ]
+                                    },
+                                    "amount": {
+                                        "type": "integer",
+                                        "minimum": 100,
+                                        "maximum": 1000000000
+                                    },
+                                    "spent_on": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "payee": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "method": {
+                                        "type": "string",
+                                        "enum": [
+                                            "cash",
+                                            "card",
+                                            "instapay",
+                                            "wallet",
+                                            "transfer"
+                                        ]
+                                    },
+                                    "reference": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 100
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "category",
+                                    "amount",
+                                    "spent_on",
+                                    "method"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Expense"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/expenses/export": {
+            "get": {
+                "operationId": "expense.export",
+                "summary": "CSV with a UTF-8 BOM so Excel opens the Arabic text correctly",
+                "tags": [
+                    "Expense"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/csv; charset=UTF-8": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/expenses/{expense}/void": {
+            "post": {
+                "operationId": "expense.void",
+                "tags": [
+                    "Expense"
+                ],
+                "parameters": [
+                    {
+                        "name": "expense",
+                        "in": "path",
+                        "required": true,
+                        "description": "The expense ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`Expense`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Expense"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/installment-plans": {
+            "get": {
+                "operationId": "installment.index",
+                "tags": [
+                    "Installment"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/InstallmentPlan"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "installment.store",
+                "tags": [
+                    "Installment"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "item_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "minItems": 1,
+                                        "uniqueItems": true
+                                    },
+                                    "count": {
+                                        "type": "integer",
+                                        "minimum": 2,
+                                        "maximum": 36
+                                    },
+                                    "first_due_on": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    },
+                                    "down_payment": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 1000
+                                    }
+                                },
+                                "required": [
+                                    "item_ids",
+                                    "count",
+                                    "first_due_on"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InstallmentPlan"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/installments/{installment}/collect": {
+            "post": {
+                "operationId": "installment.collect",
+                "summary": "Collects one installment as a payment and marks it paid; closes the plan when all are paid",
+                "tags": [
+                    "Installment"
+                ],
+                "parameters": [
+                    {
+                        "name": "installment",
+                        "in": "path",
+                        "required": true,
+                        "description": "The installment ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "method": {
+                                        "type": "string",
+                                        "enum": [
+                                            "cash",
+                                            "card",
+                                            "instapay",
+                                            "wallet",
+                                            "transfer"
+                                        ]
+                                    },
+                                    "reference": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 100
+                                    }
+                                },
+                                "required": [
+                                    "method"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InstallmentPlan"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/installment-plans/{plan}/cancel": {
+            "post": {
+                "operationId": "installment.cancel",
+                "tags": [
+                    "Installment"
+                ],
+                "parameters": [
+                    {
+                        "name": "plan",
+                        "in": "path",
+                        "required": true,
+                        "description": "The plan ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`InstallmentPlan`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InstallmentPlan"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "\u062e\u0637\u0629 \u0627\u0644\u062a\u0642\u0633\u064a\u0637 \u062f\u064a \u0645\u0634 \u0634\u063a\u0627\u0644\u0629."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/installments/overview": {
+            "get": {
+                "operationId": "installment.overview",
+                "summary": "Branch view for a month: expected collection, collected so far, and every overdue installment\n(from any month) still unpaid \u2014 the alert stays until collection is recorded (spec)",
+                "tags": [
+                    "Installment"
+                ],
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "month": {
+                                            "type": "string"
+                                        },
+                                        "expected": {
+                                            "type": "string"
+                                        },
+                                        "collected": {
+                                            "type": "string"
+                                        },
+                                        "installments": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Installment"
+                                            }
+                                        },
+                                        "overdue": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Installment"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "month",
+                                        "expected",
+                                        "collected",
+                                        "installments",
+                                        "overdue"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/labs": {
+            "get": {
+                "operationId": "lab.labs",
+                "tags": [
+                    "Lab"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Lab"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "lab.storeLab",
+                "tags": [
+                    "Lab"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Lab"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/labs/{lab}": {
+            "patch": {
+                "operationId": "lab.updateLab",
+                "tags": [
+                    "Lab"
+                ],
+                "parameters": [
+                    {
+                        "name": "lab",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lab ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`Lab`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Lab"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/labs/{lab}/prices": {
+            "put": {
+                "operationId": "lab.prices",
+                "summary": "Replaces the lab's whole price list",
+                "tags": [
+                    "Lab"
+                ],
+                "parameters": [
+                    {
+                        "name": "lab",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lab ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "prices": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "procedure_id": {
+                                                    "type": "integer"
+                                                },
+                                                "price": {
+                                                    "type": "integer",
+                                                    "minimum": 0,
+                                                    "maximum": 100000000
+                                                }
+                                            },
+                                            "required": [
+                                                "procedure_id",
+                                                "price"
+                                            ]
+                                        },
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "required": [
+                                    "prices"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`Lab`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Lab"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/lab-cases": {
+            "get": {
+                "operationId": "lab.cases",
+                "summary": "Cases of the current branch; open ones first, overdue flagged",
+                "tags": [
+                    "Lab"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "patient_id",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/LabCase"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/patients/{patient}/lab-cases": {
+            "post": {
+                "operationId": "lab.storeCase",
+                "tags": [
+                    "Lab"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "lab_id": {
+                                        "type": "integer"
+                                    },
+                                    "treatment_item_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "doctor_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "description": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "shade": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 20
+                                    },
+                                    "cost": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 100000000
+                                    },
+                                    "sent_on": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date-time"
+                                    },
+                                    "due_on": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date-time"
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 2000
+                                    }
+                                },
+                                "required": [
+                                    "lab_id"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LabCase"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/lab-cases/{case}": {
+            "patch": {
+                "operationId": "lab.updateCase",
+                "tags": [
+                    "Lab"
+                ],
+                "parameters": [
+                    {
+                        "name": "case",
+                        "in": "path",
+                        "required": true,
+                        "description": "The case ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "sent",
+                                            "received",
+                                            "delivered",
+                                            "cancelled"
+                                        ]
+                                    },
+                                    "cost": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 100000000
+                                    },
+                                    "due_on": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date-time"
+                                    },
+                                    "shade": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 20
+                                    },
+                                    "notes": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 2000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`LabCase`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LabCase"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/public/booking-requests": {
             "post": {
                 "operationId": "lead.publicStore",
@@ -4284,6 +5724,34 @@
                                                 },
                                                 {
                                                     "type": "string",
+                                                    "const": "installments.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "labs.view"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "labs.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "expenses.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "earnings.view"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "earnings.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "earnings.own"
+                                                },
+                                                {
+                                                    "type": "string",
                                                     "const": "leads.view"
                                                 },
                                                 {
@@ -4307,8 +5775,8 @@
                                                     "const": "reports.profit"
                                                 }
                                             ],
-                                            "minItems": 27,
-                                            "maxItems": 27
+                                            "minItems": 34,
+                                            "maxItems": 34
                                         },
                                         "roles": {
                                             "type": "array",
@@ -4399,6 +5867,13 @@
                                                 "billing.discount",
                                                 "billing.override",
                                                 "billing.void",
+                                                "installments.manage",
+                                                "labs.view",
+                                                "labs.manage",
+                                                "expenses.manage",
+                                                "earnings.view",
+                                                "earnings.manage",
+                                                "earnings.own",
                                                 "leads.view",
                                                 "leads.manage",
                                                 "users.manage",
@@ -4513,6 +5988,34 @@
                                                 },
                                                 {
                                                     "type": "string",
+                                                    "const": "installments.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "labs.view"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "labs.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "expenses.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "earnings.view"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "earnings.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "earnings.own"
+                                                },
+                                                {
+                                                    "type": "string",
                                                     "const": "leads.view"
                                                 },
                                                 {
@@ -4536,8 +6039,8 @@
                                                     "const": "reports.profit"
                                                 }
                                             ],
-                                            "minItems": 27,
-                                            "maxItems": 27
+                                            "minItems": 34,
+                                            "maxItems": 34
                                         },
                                         "roles": {
                                             "type": "array",
@@ -6269,6 +7772,141 @@
                 ],
                 "title": "Clinic"
             },
+            "DoctorCompensation": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "user_id": {
+                        "type": "integer"
+                    },
+                    "scheme": {
+                        "type": "string"
+                    },
+                    "percentage": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "salary": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "target": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "bonus_percentage": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "effective_from": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "user_id",
+                    "scheme",
+                    "percentage",
+                    "salary",
+                    "target",
+                    "bonus_percentage",
+                    "effective_from",
+                    "notes",
+                    "created_by",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "DoctorCompensation"
+            },
+            "DoctorPayout": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "user_id": {
+                        "type": "integer"
+                    },
+                    "month": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "user_id",
+                    "month",
+                    "amount",
+                    "method",
+                    "notes",
+                    "created_by",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "DoctorPayout"
+            },
             "DoctorSchedule": {
                 "type": "object",
                 "properties": {
@@ -6394,6 +8032,392 @@
                     "updated_at"
                 ],
                 "title": "Drug"
+            },
+            "Expense": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "branch_id": {
+                        "type": "integer"
+                    },
+                    "category": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "spent_on": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "payee": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by": {
+                        "type": "integer"
+                    },
+                    "voided_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "voided_by": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "void_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "branch_id",
+                    "category",
+                    "amount",
+                    "spent_on",
+                    "payee",
+                    "method",
+                    "reference",
+                    "notes",
+                    "created_by",
+                    "voided_at",
+                    "voided_by",
+                    "void_reason",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Expense"
+            },
+            "Installment": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "installment_plan_id": {
+                        "type": "integer"
+                    },
+                    "number": {
+                        "type": "integer"
+                    },
+                    "due_on": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "amount": {
+                        "type": "integer"
+                    },
+                    "ledger_entry_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "paid_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "overdue": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "installment_plan_id",
+                    "number",
+                    "due_on",
+                    "amount",
+                    "ledger_entry_id",
+                    "paid_at",
+                    "created_at",
+                    "updated_at",
+                    "overdue"
+                ],
+                "title": "Installment"
+            },
+            "InstallmentPlan": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "patient_id": {
+                        "type": "integer"
+                    },
+                    "branch_id": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "patient_id",
+                    "branch_id",
+                    "total",
+                    "status",
+                    "notes",
+                    "created_by",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "InstallmentPlan"
+            },
+            "Lab": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contact_person": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "phone",
+                    "contact_person",
+                    "notes",
+                    "is_active",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Lab"
+            },
+            "LabCase": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "patient_id": {
+                        "type": "integer"
+                    },
+                    "branch_id": {
+                        "type": "integer"
+                    },
+                    "lab_id": {
+                        "type": "integer"
+                    },
+                    "treatment_item_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "doctor_id": {
+                        "type": "integer"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "shade": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cost": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "sent_on": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "due_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "received_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "delivered_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "overdue": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "patient_id",
+                    "branch_id",
+                    "lab_id",
+                    "treatment_item_id",
+                    "doctor_id",
+                    "description",
+                    "shade",
+                    "cost",
+                    "status",
+                    "sent_on",
+                    "due_on",
+                    "received_on",
+                    "delivered_on",
+                    "notes",
+                    "created_by",
+                    "created_at",
+                    "updated_at",
+                    "overdue"
+                ],
+                "title": "LabCase"
             },
             "Lead": {
                 "type": "object",

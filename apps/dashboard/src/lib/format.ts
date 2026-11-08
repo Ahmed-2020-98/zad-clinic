@@ -44,3 +44,17 @@ export function formatBalance(piasters: number | null | undefined, locale: strin
   if (n >= 0) return formatMoney(n, locale);
   return `${formatMoney(-n, locale)} ${locale === "ar" ? "مقدم" : "prepaid"}`;
 }
+
+/** Current month as "YYYY-MM" (local time). */
+export function isoMonth(date = new Date()) {
+  return isoDate(date).slice(0, 7);
+}
+
+export function formatMonth(month: string, locale: string) {
+  return new Date(`${month}-01T00:00`).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", { month: "long", year: "numeric" });
+}
+
+/** Basis points → "20%". */
+export function formatPercent(bp: number | null | undefined) {
+  return bp == null ? "—" : `${(bp / 100).toLocaleString("en", { maximumFractionDigits: 2 })}%`;
+}

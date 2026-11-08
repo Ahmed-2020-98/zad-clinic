@@ -337,6 +337,289 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All doctors' totals for a month */
+        get: operations["earnings.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/earnings/{doctor}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One doctor's month, case by case. Doctors may open their own (earnings.own) */
+        get: operations["earnings.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/earnings/{doctor}/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Records money paid to the doctor; cannot exceed what is still owed for that month */
+        post: operations["earnings.payout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/doctors/{doctor}/compensations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["earnings.compensations"];
+        put?: never;
+        post: operations["earnings.storeCompensation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["expense.index"];
+        put?: never;
+        post: operations["expense.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expenses/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** CSV with a UTF-8 BOM so Excel opens the Arabic text correctly */
+        get: operations["expense.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/expenses/{expense}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["expense.void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patient}/installment-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["installment.index"];
+        put?: never;
+        post: operations["installment.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/installments/{installment}/collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Collects one installment as a payment and marks it paid; closes the plan when all are paid */
+        post: operations["installment.collect"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/installment-plans/{plan}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["installment.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/installments/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Branch view for a month: expected collection, collected so far, and every overdue installment
+         *     (from any month) still unpaid — the alert stays until collection is recorded (spec)
+         */
+        get: operations["installment.overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/labs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lab.labs"];
+        put?: never;
+        post: operations["lab.storeLab"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/labs/{lab}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["lab.updateLab"];
+        trace?: never;
+    };
+    "/labs/{lab}/prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replaces the lab's whole price list */
+        put: operations["lab.prices"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lab-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cases of the current branch; open ones first, overdue flagged */
+        get: operations["lab.cases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/patients/{patient}/lab-cases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["lab.storeCase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lab-cases/{case}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["lab.updateCase"];
+        trace?: never;
+    };
     "/public/booking-requests": {
         parameters: {
             query?: never;
@@ -1120,6 +1403,38 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /** DoctorCompensation */
+        DoctorCompensation: {
+            id: number;
+            user_id: number;
+            scheme: string;
+            percentage: number | null;
+            salary: number | null;
+            target: number | null;
+            bonus_percentage: number | null;
+            /** Format: date-time */
+            effective_from: string;
+            notes: string | null;
+            created_by: number;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** DoctorPayout */
+        DoctorPayout: {
+            id: number;
+            user_id: number;
+            month: string;
+            amount: number;
+            method: string;
+            notes: string | null;
+            created_by: number;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** DoctorSchedule */
         DoctorSchedule: {
             id: number;
@@ -1148,6 +1463,100 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+        };
+        /** Expense */
+        Expense: {
+            id: number;
+            branch_id: number;
+            category: string;
+            amount: number;
+            /** Format: date-time */
+            spent_on: string;
+            payee: string | null;
+            method: string;
+            reference: string | null;
+            notes: string | null;
+            created_by: number;
+            /** Format: date-time */
+            voided_at: string | null;
+            voided_by: number | null;
+            void_reason: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** Installment */
+        Installment: {
+            id: number;
+            installment_plan_id: number;
+            number: number;
+            /** Format: date-time */
+            due_on: string;
+            amount: number;
+            ledger_entry_id: number | null;
+            /** Format: date-time */
+            paid_at: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            overdue: boolean;
+        };
+        /** InstallmentPlan */
+        InstallmentPlan: {
+            id: number;
+            patient_id: number;
+            branch_id: number;
+            total: number;
+            status: string;
+            notes: string | null;
+            created_by: number;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** Lab */
+        Lab: {
+            id: number;
+            name: string;
+            phone: string | null;
+            contact_person: string | null;
+            notes: string | null;
+            is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** LabCase */
+        LabCase: {
+            id: number;
+            patient_id: number;
+            branch_id: number;
+            lab_id: number;
+            treatment_item_id: number | null;
+            doctor_id: number;
+            description: string;
+            shade: string | null;
+            cost: number;
+            status: string;
+            /** Format: date-time */
+            sent_on: string;
+            /** Format: date-time */
+            due_on: string | null;
+            /** Format: date-time */
+            received_on: string | null;
+            /** Format: date-time */
+            delivered_on: string | null;
+            notes: string | null;
+            created_by: number;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            overdue: boolean;
         };
         /** Lead */
         Lead: {
@@ -2207,6 +2616,670 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "earnings.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        month: string;
+                        doctors: {
+                            doctor: {
+                                id: number;
+                                name: string;
+                            };
+                            scheme: string | null;
+                            totals: unknown[];
+                            missing_rates: unknown[];
+                        }[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "earnings.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The doctor ID */
+                doctor: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        doctor: {
+                            id: number;
+                            name: string;
+                        };
+                        month: string;
+                        compensation: components["schemas"]["DoctorCompensation"] | null;
+                        rows: {
+                            [key: string]: number | string | null | components["schemas"]["Patient"] | components["schemas"]["Procedure"];
+                        }[];
+                        totals: unknown[];
+                        missing_rates: unknown[];
+                        payouts: components["schemas"]["DoctorPayout"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "earnings.payout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The doctor ID */
+                doctor: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    month: string;
+                    amount: number;
+                    /** @enum {string} */
+                    method: "cash" | "card" | "instapay" | "wallet" | "transfer";
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorPayout"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "earnings.compensations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The doctor ID */
+                doctor: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorCompensation"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "earnings.storeCompensation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The doctor ID */
+                doctor: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    scheme: "percentage" | "salary_target" | "salary" | "per_piece";
+                    percentage?: number | null;
+                    salary?: number | null;
+                    target?: number | null;
+                    bonus_percentage?: number | null;
+                    rates?: {
+                        procedure_id: number;
+                        amount: number;
+                    }[];
+                    /** Format: date-time */
+                    effective_from: string;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoctorCompensation"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "expense.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        month: string;
+                        expenses: components["schemas"]["Expense"][];
+                        total: string;
+                        by_category: string[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "expense.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    category: "rent" | "utilities" | "suppliers" | "marketing" | "salaries" | "maintenance" | "payables" | "other";
+                    amount: number;
+                    /** Format: date-time */
+                    spent_on: string;
+                    payee?: string | null;
+                    /** @enum {string} */
+                    method: "cash" | "card" | "instapay" | "wallet" | "transfer";
+                    reference?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "expense.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "expense.void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The expense ID */
+                expense: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `Expense` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Expense"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "installment.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallmentPlan"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "installment.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    item_ids: number[];
+                    count: number;
+                    /** Format: date-time */
+                    first_due_on: string;
+                    down_payment?: number | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallmentPlan"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "installment.collect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The installment ID */
+                installment: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    method: "cash" | "card" | "instapay" | "wallet" | "transfer";
+                    reference?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallmentPlan"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "installment.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The plan ID */
+                plan: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `InstallmentPlan` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallmentPlan"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example خطة التقسيط دي مش شغالة.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
+    "installment.overview": {
+        parameters: {
+            query?: {
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        month: string;
+                        expected: string;
+                        collected: string;
+                        installments: components["schemas"]["Installment"][];
+                        overdue: components["schemas"]["Installment"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lab.labs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lab"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "lab.storeLab": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lab"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "lab.updateLab": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lab ID */
+                lab: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `Lab` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lab"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "lab.prices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lab ID */
+                lab: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    prices: {
+                        procedure_id: number;
+                        price: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description `Lab` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lab"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lab.cases": {
+        parameters: {
+            query?: {
+                status?: string | null;
+                patient_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabCase"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lab.storeCase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    lab_id: number;
+                    treatment_item_id?: number | null;
+                    doctor_id?: number | null;
+                    description?: string | null;
+                    shade?: string | null;
+                    cost?: number | null;
+                    /** Format: date-time */
+                    sent_on?: string | null;
+                    /** Format: date-time */
+                    due_on?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabCase"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lab.updateCase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The case ID */
+                case: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "sent" | "received" | "delivered" | "cancelled";
+                    cost?: number;
+                    /** Format: date-time */
+                    due_on?: string | null;
+                    shade?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description `LabCase` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabCase"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "lead.publicStore": {
@@ -3354,6 +4427,13 @@ export interface operations {
                             "billing.discount",
                             "billing.override",
                             "billing.void",
+                            "installments.manage",
+                            "labs.view",
+                            "labs.manage",
+                            "expenses.manage",
+                            "earnings.view",
+                            "earnings.manage",
+                            "earnings.own",
                             "leads.view",
                             "leads.manage",
                             "users.manage",
@@ -3385,7 +4465,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "leads.view" | "leads.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
+                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "leads.view" | "leads.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
                 };
             };
         };
@@ -3418,6 +4498,13 @@ export interface operations {
                             "billing.discount",
                             "billing.override",
                             "billing.void",
+                            "installments.manage",
+                            "labs.view",
+                            "labs.manage",
+                            "expenses.manage",
+                            "earnings.view",
+                            "earnings.manage",
+                            "earnings.own",
                             "leads.view",
                             "leads.manage",
                             "users.manage",

@@ -17,6 +17,8 @@ final class Permissions
         'catalog.manage',
         'treatment.view', 'treatment.manage', 'ortho.manage', 'procedures.manage',
         'billing.view', 'billing.collect', 'billing.discount', 'billing.override', 'billing.void',
+        'installments.manage', 'labs.view', 'labs.manage', 'expenses.manage',
+        'earnings.view', 'earnings.manage', 'earnings.own',
         'leads.view', 'leads.manage',
         'users.manage', 'settings.manage', 'activity.view',
         'reports.profit',
@@ -32,6 +34,7 @@ final class Permissions
                 'patients.view', 'patients.update', 'appointments.view', 'visits.view', 'visits.manage',
                 'files.view', 'files.upload', 'prescriptions.view', 'prescriptions.create', 'catalog.manage',
                 'treatment.view', 'treatment.manage', 'ortho.manage', 'billing.view',
+                'labs.view', 'earnings.own',
             ],
             'reception' => [
                 'patients.view', 'patients.create', 'patients.update', 'appointments.view', 'appointments.manage',
@@ -39,6 +42,8 @@ final class Permissions
                 'leads.view', 'leads.manage',
                 // Reception collects money and may approve a pay-before-service exception (spec).
                 'treatment.view', 'billing.view', 'billing.collect', 'billing.override',
+                // Spec: reception handles installments and labs for its branch.
+                'installments.manage', 'labs.view', 'labs.manage',
             ],
             'assistant' => ['patients.view', 'visits.view', 'files.view', 'files.upload', 'treatment.view'],
         ];

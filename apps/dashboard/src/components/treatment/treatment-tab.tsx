@@ -12,6 +12,7 @@ import { useSession } from "@/lib/session";
 import type { Account, Procedure, TreatmentItem } from "@/lib/types";
 import { AccountSummary } from "../billing/patient-account";
 import { MoneyDialog } from "../billing/money-dialogs";
+import { SendToLabDialog } from "../finance/send-to-lab";
 import { Badge, Button, Card, cx, Dialog, EmptyState, Field, Input, Select, Spinner, Textarea } from "../ui";
 import { DentalChart } from "./dental-chart";
 
@@ -32,6 +33,7 @@ export function TreatmentTab({ patientId }: { patientId: number }) {
   const [collecting, setCollecting] = useState<number | null>(null);
   const [excepting, setExcepting] = useState<TreatmentItem | null>(null);
   const [dragged, setDragged] = useState<number | null>(null);
+  const [toLab, setToLab] = useState<TreatmentItem | null>(null);
 
   const key = ["treatment", patientId];
   const { data, isLoading } = useQuery({ queryKey: key, queryFn: () => apiFetch<Plan>(`/patients/${patientId}/treatment`) });
@@ -181,6 +183,12 @@ export function TreatmentTab({ patientId }: { patientId: number }) {
                     )}
                   </div>
                   <span className="font-semibold tabular-nums">{formatMoney(item.price, locale)}</span>
+                  {item.procedure.requires_lab && item.status !== "cancelled" && (can("labs.manage") || can("treatment.manage")) && (
+                    <Button size="sm" variant="secondary" onClick={() => setToLab(item)}>
+                      <FlaskConical className="size-4" />
+                      {t("labs.send")}
+                    </Button>
+                  )}
                   {open && (
                     <div className="flex flex-wrap items-center gap-1">
                       {editable && (
@@ -275,6 +283,8 @@ export function TreatmentTab({ patientId }: { patientId: number }) {
       </Dialog>
 
       <MoneyDialog patientId={patientId} action={collecting !== null ? "payment" : null} suggested={collecting ?? undefined} onClose={() => setCollecting(null)} onDone={refresh} />
+
+      <SendToLabDialog item={toLab} onClose={() => setToLab(null)} />
 
       <Dialog open={!!excepting} onClose={() => setExcepting(null)} title={t("treatment.exception")}>
         {excepting && (

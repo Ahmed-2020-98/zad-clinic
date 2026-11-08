@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { CalendarDays, ClipboardList, Inbox, LogOut, Menu, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
+import { CalendarDays, ClipboardList, Coins, HandCoins, Inbox, LogOut, Menu, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,6 +9,7 @@ import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { FINANCE_PERMISSIONS } from "../finance/finance-tabs";
 import { SETTINGS_PERMISSIONS } from "../settings/settings-tabs";
 import { Select } from "../ui";
 import { Logo } from "./logo";
@@ -19,6 +20,8 @@ const NAV = [
   { href: "/appointments", key: "appointments", icon: CalendarDays, permission: "appointments.view" },
   { href: "/patients", key: "patients", icon: Users, permission: "patients.view" },
   { href: "/cashbox", key: "cashbox", icon: Wallet, any: ["billing.collect", "billing.void"] },
+  { href: "/finance", key: "finance", icon: Coins, any: FINANCE_PERMISSIONS },
+  { href: "/my-earnings", key: "myEarnings", icon: HandCoins, role: "doctor" },
   { href: "/leads", key: "leads", icon: Inbox, permission: "leads.view" },
   { href: "/settings", key: "settings", icon: Settings, any: SETTINGS_PERMISSIONS },
 ] as const;

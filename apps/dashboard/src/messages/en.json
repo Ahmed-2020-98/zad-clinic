@@ -47,7 +47,9 @@
     "language": "العربية",
     "theme": "Dark mode",
     "settings": "Settings",
-    "cashbox": "Cash box"
+    "cashbox": "Cash box",
+    "finance": "Finance",
+    "myEarnings": "My earnings"
   },
   "auth": {
     "title": "Sign in",
@@ -345,6 +347,21 @@
           "discount": "Give discounts",
           "override": "Pay-before-service exception",
           "void": "Void entries & refunds"
+        },
+        "installments": {
+          "manage": "Manage installments"
+        },
+        "labs": {
+          "view": "View lab cases",
+          "manage": "Manage labs & cases"
+        },
+        "expenses": {
+          "manage": "Expenses"
+        },
+        "earnings": {
+          "view": "All doctors' earnings",
+          "manage": "Pay schemes & payouts",
+          "own": "Own earnings (doctor)"
         }
       }
     },
@@ -561,5 +578,146 @@
     },
     "closeAs": "Change status",
     "history": "Stage history"
+  },
+  "finance": {
+    "tabs": {
+      "installments": "Installments",
+      "labs": "Labs",
+      "expenses": "Expenses",
+      "earnings": "Doctor earnings"
+    },
+    "month": "Month"
+  },
+  "installments": {
+    "plans": "Installment plans",
+    "new": "Installment plan",
+    "items": "Procedures to split",
+    "count": "Number of installments",
+    "firstDue": "First due date",
+    "downPayment": "Down payment (EGP)",
+    "total": "Total",
+    "each": "About {amount} each",
+    "number": "Installment {n}",
+    "due": "Due",
+    "paid": "Paid",
+    "collect": "Collect installment",
+    "overdueBadge": "Overdue",
+    "cancel": "Cancel plan",
+    "cancelConfirm": "Cancel this installment plan? Installments already paid stay on the account.",
+    "expected": "Expected",
+    "collected": "Collected",
+    "remaining": "Remaining",
+    "overdueTitle": "Overdue installments",
+    "noOverdue": "No overdue installments",
+    "monthList": "This month's installments",
+    "noOpenItems": "No open procedures in the treatment plan to split.",
+    "hint": "Creating the plan lets these procedures be done before full payment; the reason is recorded automatically.",
+    "status": {
+      "active": "Active",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "labs": {
+    "cases": "Lab cases",
+    "labs": "Labs & prices",
+    "newLab": "New lab",
+    "name": "Lab name",
+    "phone": "Phone",
+    "contact": "Contact",
+    "send": "Send to lab",
+    "lab": "Lab",
+    "description": "Description",
+    "shade": "Shade",
+    "cost": "Cost (EGP)",
+    "dueOn": "Expected back",
+    "sentOn": "Sent",
+    "doctor": "Doctor",
+    "received": "Received from lab",
+    "delivered": "Delivered to patient",
+    "overdue": "Overdue",
+    "priceList": "Price list",
+    "addPrice": "Add price",
+    "procedure": "Procedure",
+    "price": "Price (EGP)",
+    "costHint": "The cost comes from the lab's price list when there is one.",
+    "none": "No cases",
+    "status": {
+      "sent": "At the lab",
+      "received": "Back at the center",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "filters": {
+      "open": "Open",
+      "all": "All"
+    }
+  },
+  "expenses": {
+    "new": "New expense",
+    "category": "Category",
+    "amount": "Amount (EGP)",
+    "spentOn": "Date",
+    "payee": "Payee",
+    "export": "Export to Excel",
+    "total": "Total expenses",
+    "void": "Void",
+    "voidReason": "Reason",
+    "none": "No expenses this month",
+    "categories": {
+      "rent": "Rent",
+      "utilities": "Utilities",
+      "suppliers": "Suppliers",
+      "marketing": "Marketing",
+      "salaries": "Salaries",
+      "maintenance": "Maintenance",
+      "payables": "Payables",
+      "other": "Other"
+    }
+  },
+  "earnings": {
+    "title": "Doctor earnings",
+    "scheme": "Pay scheme",
+    "noScheme": "Not set",
+    "cases": "Cases",
+    "revenue": "Procedures",
+    "discounts": "Discounts",
+    "lab": "Lab",
+    "net": "Net",
+    "doctorShare": "Doctor",
+    "centerShare": "Center",
+    "perCase": "Case share",
+    "salary": "Salary",
+    "bonus": "Target bonus",
+    "earned": "Earned",
+    "paid": "Paid out",
+    "remaining": "Remaining",
+    "centerProfit": "Center profit",
+    "schemes": {
+      "percentage": "Percentage after lab",
+      "salary_target": "Salary + target",
+      "salary": "Fixed salary",
+      "per_piece": "Per piece"
+    },
+    "describe": {
+      "percentage": "{pct} of the net",
+      "salary": "Salary {salary}",
+      "salary_target": "Salary {salary} + {bonus} above {target}",
+      "per_piece": "Rate per procedure"
+    },
+    "setScheme": "Set pay scheme",
+    "effectiveFrom": "Effective from",
+    "percentage": "Percentage %",
+    "salaryLabel": "Monthly salary (EGP)",
+    "target": "Monthly target (EGP)",
+    "bonusPct": "Bonus above target %",
+    "rates": "Doctor's rate per procedure (EGP)",
+    "history": "Scheme history",
+    "payout": "Pay out",
+    "payouts": "Payouts",
+    "missingRates": "Procedures without a rate: {names}",
+    "formula": "Net = price − discount − lab cost",
+    "noCases": "No completed cases this month",
+    "details": "Details"
   }
 }
