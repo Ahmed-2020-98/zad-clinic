@@ -2,6 +2,8 @@
 
 Operating system for Zad Dental Center (two branches, seven clinics). Spec: `.scratch/zad-system/spec.md`. Decisions: `docs/adr/`. Vocabulary: `GLOSSARY.md`.
 
+**Plan and progress (Arabic):** [docs/ROADMAP.md](docs/ROADMAP.md): the 9 phases and 18 modules split into tasks, with status, acceptance criteria and what is waiting on the client.
+
 | Part | Path | Stack |
 |---|---|---|
 | API | `backend/` | Laravel 13, MySQL 8, Sanctum (cookie), spatie permission & activity log, Pest |
