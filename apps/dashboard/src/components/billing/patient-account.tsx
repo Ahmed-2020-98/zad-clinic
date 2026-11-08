@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { formatMoney } from "@/lib/format";
+import { formatBalance, formatMoney } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import type { Account, LedgerEntry } from "@/lib/types";
 import { Badge, Button, Card, cx, EmptyState, Spinner } from "../ui";
@@ -124,7 +124,7 @@ export function PatientAccount({ patientId }: { patientId: number }) {
                     <td className={cx("whitespace-nowrap px-4 py-3 font-semibold tabular-nums", e.voided_at ? "line-through" : out ? "text-danger" : "text-success")}>
                       {out ? "+" : "−"} {formatMoney(e.amount, locale)}
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 tabular-nums">{formatMoney(e.running_balance, locale)}</td>
+                    <td className={cx("whitespace-nowrap px-4 py-3 tabular-nums", (e.running_balance ?? 0) < 0 && "text-success")}>{formatBalance(e.running_balance, locale)}</td>
                     <td className="px-4 py-3 text-muted">{e.creator.name}</td>
                     <td className="px-4 py-3">
                       <div className="flex justify-end gap-1">

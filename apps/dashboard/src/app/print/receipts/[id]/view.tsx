@@ -37,7 +37,7 @@ export function PrintReceiptView() {
         <dd className="font-semibold">
           {patient.full_name} <span className="text-xs text-gray-500">({patient.file_number})</span>
         </dd>
-        <dt className="text-gray-500">{t("billing.amount")}</dt>
+        <dt className="text-gray-500">{t("billing.amountLabel")}</dt>
         <dd className="text-xl font-bold">{formatMoney(entry.amount, locale)}</dd>
         <dt className="text-gray-500">{t("billing.method")}</dt>
         <dd>
@@ -50,7 +50,7 @@ export function PrintReceiptView() {
             <dd>{entry.notes}</dd>
           </>
         )}
-        <dt className="text-gray-500">{account.balance > 0 ? t("billing.balance") : t("billing.credit")}</dt>
+        <dt className="text-gray-500">{account.balance > 0 ? t("billing.balanceNow") : t("billing.creditNow")}</dt>
         <dd>{formatMoney(account.balance > 0 ? account.balance : account.credit, locale)}</dd>
       </dl>
       {entry.voided_at && <p className="mt-4 rounded border border-red-400 p-2 text-center font-bold text-red-700">{t("billing.voided")}</p>}

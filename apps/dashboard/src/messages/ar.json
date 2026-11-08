@@ -523,7 +523,10 @@
     "forPatient": "المريض",
     "signature": "توقيع المستلم",
     "statementTitle": "كشف حساب مريض",
-    "printedAt": "طُبع في {date}"
+    "printedAt": "طُبع في {date}",
+    "amountLabel": "المبلغ",
+    "balanceNow": "المستحق عليه حاليًا",
+    "creditNow": "رصيده المقدم حاليًا"
   },
   "ortho": {
     "new": "بدء حالة تقويم",

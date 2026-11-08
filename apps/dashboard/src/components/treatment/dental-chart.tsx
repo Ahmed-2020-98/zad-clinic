@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { useSession } from "@/lib/session";
 import type { TreatmentItem } from "@/lib/types";
 import { cx } from "../ui";
@@ -88,14 +88,15 @@ function Tooth({ number, upper, state, selected, label, onToggle }: { number: nu
   );
 }
 
-export function DentalChart({ items, selected, onChange }: { items: TreatmentItem[]; selected: number[]; onChange: (teeth: number[]) => void }) {
+export function DentalChart({ items, selected, onChange }: { items: TreatmentItem[]; selected: number[]; onChange: Dispatch<SetStateAction<number[]>> }) {
   const t = useTranslations("treatment");
   const { locale } = useSession();
   const [dentition, setDentition] = useState<"permanent" | "primary">(() => (items.some((i) => (i.tooth ?? 0) > 50) ? "primary" : "permanent"));
   const states = toothStates(items);
   const rows = dentition === "permanent" ? PERMANENT : PRIMARY;
 
-  const toggle = (n: number) => onChange(selected.includes(n) ? selected.filter((x) => x !== n) : [...selected, n]);
+  // Functional update: quick successive taps each see the latest selection.
+  const toggle = (n: number) => onChange((current) => (current.includes(n) ? current.filter((x) => x !== n) : [...current, n]));
   const labelFor = (n: number) => {
     const s = states.get(n);
     const status = s?.state === "open" ? t("status.diagnosed") : s?.state === "done" ? t("status.completed") : "";

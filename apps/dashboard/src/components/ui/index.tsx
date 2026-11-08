@@ -2,6 +2,7 @@
 
 import clsx from "clsx";
 import { Loader2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
   forwardRef,
   useEffect,
@@ -122,6 +123,7 @@ export function PageHeader({ title, actions, children }: { title: ReactNode; act
 
 /** Native <dialog> modal: focus trapping, Esc to close and backdrop come from the browser. */
 export function Dialog({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; wide?: boolean }) {
+  const t = useTranslations("common");
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -145,7 +147,7 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
         <div className="flex max-h-[85vh] flex-col">
           <header className="flex items-center justify-between border-b border-border px-5 py-3">
             <h2 className="text-base font-semibold">{title}</h2>
-            <button type="button" onClick={onClose} className="rounded-md p-1 hover:bg-surface-muted" aria-label="close">
+            <button type="button" onClick={onClose} className="rounded-md p-1 hover:bg-surface-muted" aria-label={t("close")}>
               <X className="size-4" />
             </button>
           </header>

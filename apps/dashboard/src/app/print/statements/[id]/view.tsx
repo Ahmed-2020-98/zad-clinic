@@ -7,7 +7,7 @@ import { usePatientLedger } from "@/components/billing/patient-account";
 import { PrintSheet } from "@/components/billing/print-sheet";
 import { Spinner } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
-import { formatMoney } from "@/lib/format";
+import { formatBalance, formatMoney } from "@/lib/format";
 import { useRequireAuth } from "@/lib/session";
 import type { Patient } from "@/lib/types";
 
@@ -54,7 +54,7 @@ export function PrintStatementView() {
                 </td>
                 <td className="py-1.5">{debit ? fmt(e.amount) : ""}</td>
                 <td className="py-1.5">{debit ? "" : fmt(e.amount)}</td>
-                <td className="py-1.5 font-semibold">{fmt(e.running_balance ?? 0)}</td>
+                <td className="py-1.5 font-semibold">{formatBalance(e.running_balance, locale)}</td>
               </tr>
             );
           })}

@@ -523,7 +523,10 @@
     "forPatient": "Patient",
     "signature": "Received by",
     "statementTitle": "Patient statement",
-    "printedAt": "Printed {date}"
+    "printedAt": "Printed {date}",
+    "amountLabel": "Amount",
+    "balanceNow": "Currently owed",
+    "creditNow": "Current prepaid credit"
   },
   "ortho": {
     "new": "Start ortho case",

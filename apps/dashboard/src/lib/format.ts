@@ -37,3 +37,10 @@ export function toPiasters(value: FormDataEntryValue | string | null): number | 
   const n = Number(String(value ?? "").replace(/[,\s]/g, "").replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))));
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
 }
+
+/** Running balance for people: positive = owed, negative = prepaid credit (shown without a minus sign). */
+export function formatBalance(piasters: number | null | undefined, locale: string) {
+  const n = piasters ?? 0;
+  if (n >= 0) return formatMoney(n, locale);
+  return `${formatMoney(-n, locale)} ${locale === "ar" ? "مقدم" : "prepaid"}`;
+}
