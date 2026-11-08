@@ -62,3 +62,46 @@ export type Me = {
   two_factor_setup_required: boolean;
   branches: Branch[];
 };
+
+export type Role = "owner" | "admin" | "doctor" | "reception" | "assistant";
+export type StaffUser = {
+  id: number;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  locale: "ar" | "en";
+  is_active: boolean;
+  role: Role | null;
+  two_factor_enabled: boolean;
+  branches: Omit<Branch, "clinics">[];
+};
+export type RolesMatrix = { permissions: string[]; roles: { name: Role; permissions: string[]; locked: boolean }[] };
+export type BranchSettings = Omit<Branch, "clinics"> & {
+  address: string | null;
+  phone: string | null;
+  maps_url: string | null;
+  clinics: (Clinic & { is_active: boolean })[];
+};
+export type Shift = {
+  id: number;
+  user_id: number;
+  branch_id: number;
+  clinic_id: number | null;
+  weekday: number;
+  starts_at: string;
+  ends_at: string;
+  branch: Pick<Branch, "id" | "name_ar" | "name_en">;
+  clinic: Pick<Clinic, "id" | "name"> | null;
+};
+export type Availability = { windows: { starts_at: string; ends_at: string; clinic_id: number | null }[]; slots: { time: string; clinic_ids: number[] }[] };
+export type ActivityEntry = {
+  id: number;
+  log: string | null;
+  event: string;
+  subject_type: string | null;
+  subject_id: number | null;
+  causer: { id: number; name: string } | null;
+  changes: { attributes?: Record<string, unknown>; old?: Record<string, unknown> } | null;
+  properties: Record<string, unknown> | null;
+  created_at: string;
+};

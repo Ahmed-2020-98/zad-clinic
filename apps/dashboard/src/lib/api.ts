@@ -35,6 +35,7 @@ export class ApiError extends Error {
     public status: number,
     public code?: string,
     public fields?: Record<string, string[]>,
+    public body?: unknown,
   ) {
     super(message);
   }
@@ -49,6 +50,6 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers: { Accept: "application/json", ...(init.body && !(init.body instanceof FormData) ? { "Content-Type": "application/json" } : {}), ...apiHeaders(), ...init.headers },
   });
   const body = response.status === 204 ? null : await response.json().catch(() => null);
-  if (!response.ok) throw new ApiError(body?.message ?? response.statusText, response.status, body?.code, body?.errors);
+  if (!response.ok) throw new ApiError(body?.message ?? response.statusText, response.status, body?.code, body?.errors, body);
   return body as T;
 }

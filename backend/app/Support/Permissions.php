@@ -16,7 +16,7 @@ final class Permissions
         'prescriptions.view', 'prescriptions.create',
         'catalog.manage',
         'leads.view', 'leads.manage',
-        'users.manage', 'settings.manage',
+        'users.manage', 'settings.manage', 'activity.view',
         'reports.profit',
     ];
 

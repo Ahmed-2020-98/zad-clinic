@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { CalendarDays, ClipboardList, Inbox, LogOut, Menu, Moon, Stethoscope, Sun, Users, X } from "lucide-react";
+import { CalendarDays, ClipboardList, Inbox, LogOut, Menu, Moon, Settings, Stethoscope, Sun, Users, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,6 +9,7 @@ import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import { SETTINGS_PERMISSIONS } from "../settings/settings-tabs";
 import { Select } from "../ui";
 import { Logo } from "./logo";
 
@@ -18,6 +19,7 @@ const NAV = [
   { href: "/appointments", key: "appointments", icon: CalendarDays, permission: "appointments.view" },
   { href: "/patients", key: "patients", icon: Users, permission: "patients.view" },
   { href: "/leads", key: "leads", icon: Inbox, permission: "leads.view" },
+  { href: "/settings", key: "settings", icon: Settings, any: SETTINGS_PERMISSIONS },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -29,7 +31,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { user, branch, locale } = session;
 
-  const items = NAV.filter((item) => ("role" in item ? session.hasRole(item.role) : session.can(item.permission)));
+  const items = NAV.filter((item) =>
+    "role" in item ? session.hasRole(item.role) : "any" in item ? item.any.some((p) => session.can(p)) : session.can(item.permission),
+  );
 
   async function logout() {
     await apiFetch("/auth/logout", { method: "POST" }).catch(() => {});

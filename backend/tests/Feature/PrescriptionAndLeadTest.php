@@ -41,3 +41,31 @@ it('drops bot submissions caught by the honeypot', function () {
     $this->postJson('/api/public/booking-requests', ['name' => 'bot', 'phone' => '01099998888', 'website' => 'spam'])
         ->assertUnprocessable();
 });
+
+it('warns about a possible duplicate patient by phone', function () {
+    $existing = makePatient(['phone' => '01011112222']);
+    $reception = makeUser('reception');
+
+    actingInBranch($reception)->postJson('/api/patients', ['full_name' => 'نفس المريض', 'phone' => '01011112222'])
+        ->assertStatus(409)
+        ->assertJsonPath('code', 'possible_duplicate')
+        ->assertJsonPath('matches.0.id', $existing->id);
+
+    actingInBranch($reception)->postJson('/api/patients', ['full_name' => 'أخوه', 'phone' => '01011112222', 'confirm_duplicate' => true])
+        ->assertCreated();
+});
+
+it('edits and deactivates drugs and templates', function () {
+    $this->seed(CatalogSeeder::class);
+    $doctor = makeUser('doctor');
+    $drug = \App\Models\Drug::first();
+
+    actingInBranch($doctor)->patchJson("/api/drugs/{$drug->id}", ['is_active' => false])->assertOk();
+    expect(actingInBranch($doctor)->getJson('/api/drugs')->json())->not->toContain(fn ($d) => $d['id'] === $drug->id);
+    actingInBranch($doctor)->getJson('/api/drugs/all')->assertOk()->assertJsonFragment(['id' => $drug->id]);
+
+    $template = \App\Models\PrescriptionTemplate::first();
+    actingInBranch($doctor)->patchJson("/api/prescription-templates/{$template->id}", ['name' => 'جراحة', 'items' => [['drug_name' => 'X']]])
+        ->assertOk()->assertJsonPath('name', 'جراحة');
+    actingInBranch($doctor)->deleteJson("/api/prescription-templates/{$template->id}")->assertOk();
+});

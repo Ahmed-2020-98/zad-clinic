@@ -1,57 +1,371 @@
 {
-  "app": { "name": "Zad Center", "tagline": "Center management" },
+  "app": {
+    "name": "Zad Center",
+    "tagline": "Center management"
+  },
   "common": {
-    "save": "Save", "cancel": "Cancel", "close": "Close", "search": "Search", "loading": "Loading…",
-    "empty": "Nothing here yet", "edit": "Edit", "add": "Add", "back": "Back", "print": "Print",
-    "yes": "Yes", "no": "No", "optional": "optional", "error": "Something went wrong, please try again", "saved": "Saved",
-    "today": "Today", "minutes": "{count} min", "years": "{count} y", "all": "All", "next": "Next", "previous": "Previous"
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "search": "Search",
+    "loading": "Loading…",
+    "empty": "Nothing here yet",
+    "edit": "Edit",
+    "add": "Add",
+    "back": "Back",
+    "print": "Print",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "optional",
+    "error": "Something went wrong, please try again",
+    "saved": "Saved",
+    "today": "Today",
+    "minutes": "{count} min",
+    "years": "{count} y",
+    "all": "All",
+    "next": "Next",
+    "previous": "Previous",
+    "delete": "Delete",
+    "active": "Active",
+    "inactive": "Inactive",
+    "actions": "Actions",
+    "confirm": "Confirm",
+    "none": "None",
+    "saving": "Saving…",
+    "from": "From",
+    "to": "To",
+    "filter": "Filter"
   },
   "nav": {
-    "today": "Today", "queue": "My queue", "appointments": "Appointments", "patients": "Patients", "leads": "Booking requests",
-    "logout": "Log out", "branch": "Branch", "language": "العربية", "theme": "Dark mode"
+    "today": "Today",
+    "queue": "My queue",
+    "appointments": "Appointments",
+    "patients": "Patients",
+    "leads": "Booking requests",
+    "logout": "Log out",
+    "branch": "Branch",
+    "language": "العربية",
+    "theme": "Dark mode",
+    "settings": "Settings"
   },
   "auth": {
-    "title": "Sign in", "login": "Mobile or email", "password": "Password", "remember": "Remember me",
-    "submit": "Sign in", "code": "Authenticator code (6 digits)", "codeTitle": "Two-factor check", "codeHint": "Open your authenticator app and enter the code.",
-    "verify": "Verify", "setupTitle": "Set up two-factor authentication", "setupHint": "Your account needs two-factor authentication. Scan the code with Google or Microsoft Authenticator, then enter the code.",
+    "title": "Sign in",
+    "login": "Mobile or email",
+    "password": "Password",
+    "remember": "Remember me",
+    "submit": "Sign in",
+    "code": "Authenticator code (6 digits)",
+    "codeTitle": "Two-factor check",
+    "codeHint": "Open your authenticator app and enter the code.",
+    "verify": "Verify",
+    "setupTitle": "Set up two-factor authentication",
+    "setupHint": "Your account needs two-factor authentication. Scan the code with Google or Microsoft Authenticator, then enter the code.",
     "manualKey": "Or enter this key manually:"
   },
-  "roles": { "owner": "Owner", "admin": "Admin", "doctor": "Doctor", "reception": "Reception", "assistant": "Assistant" },
+  "roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "doctor": "Doctor",
+    "reception": "Reception",
+    "assistant": "Assistant"
+  },
   "patients": {
-    "title": "Patients", "new": "New patient", "searchHint": "Search by name, mobile or file number", "fileNumber": "File no.",
-    "fullName": "Full name", "birthYear": "Birth year", "age": "Age", "gender": "Gender", "male": "Male", "female": "Female",
-    "phone": "Mobile", "phoneAlt": "Other mobile", "referral": "Referral source", "diseases": "Chronic diseases", "allergies": "Allergies",
-    "medicalNotes": "Medical notes", "notes": "Notes", "allergyWarning": "Allergy alert", "noAllergies": "No recorded allergies",
-    "tabs": { "overview": "Overview", "visits": "Visits", "files": "Medical file", "prescriptions": "Prescriptions" },
+    "title": "Patients",
+    "new": "New patient",
+    "searchHint": "Search by name, mobile or file number",
+    "fileNumber": "File no.",
+    "fullName": "Full name",
+    "birthYear": "Birth year",
+    "age": "Age",
+    "gender": "Gender",
+    "male": "Male",
+    "female": "Female",
+    "phone": "Mobile",
+    "phoneAlt": "Other mobile",
+    "referral": "Referral source",
+    "diseases": "Chronic diseases",
+    "allergies": "Allergies",
+    "medicalNotes": "Medical notes",
+    "notes": "Notes",
+    "allergyWarning": "Allergy alert",
+    "noAllergies": "No recorded allergies",
+    "tabs": {
+      "overview": "Overview",
+      "visits": "Visits",
+      "files": "Medical file",
+      "prescriptions": "Prescriptions"
+    },
     "commaHint": "Separate items with commas",
-    "sources": { "facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "google": "Google", "friend": "Friend/relative", "doctor": "Doctor referral", "walk_in": "Walk-in", "other": "Other" }
+    "sources": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "google": "Google",
+      "friend": "Friend/relative",
+      "doctor": "Doctor referral",
+      "walk_in": "Walk-in",
+      "other": "Other"
+    },
+    "duplicateTitle": "A patient with this number exists",
+    "duplicateHint": "This is probably the same patient (or a relative). Open their file instead of creating a duplicate.",
+    "openFile": "Open file",
+    "createAnyway": "Different patient, create a new file"
   },
   "appointments": {
-    "title": "Appointments", "new": "Book appointment", "patient": "Patient", "doctor": "Doctor", "clinic": "Clinic", "date": "Date",
-    "from": "From", "to": "To", "duration": "Duration", "notes": "Notes", "cancel": "Cancel appointment", "noShow": "No-show",
-    "checkIn": "Check in", "free": "Free",
-    "status": { "booked": "Booked", "attended": "Attended", "cancelled": "Cancelled", "no_show": "No-show" }
+    "title": "Appointments",
+    "new": "Book appointment",
+    "patient": "Patient",
+    "doctor": "Doctor",
+    "clinic": "Clinic",
+    "date": "Date",
+    "from": "From",
+    "to": "To",
+    "duration": "Duration",
+    "notes": "Notes",
+    "cancel": "Cancel appointment",
+    "noShow": "No-show",
+    "checkIn": "Check in",
+    "free": "Free",
+    "status": {
+      "booked": "Booked",
+      "attended": "Attended",
+      "cancelled": "Cancelled",
+      "no_show": "No-show"
+    },
+    "slots": "Available times",
+    "noHours": "The doctor has no hours in this branch on this day. You can still set a time manually.",
+    "noSlots": "No free times left in the doctor's hours on this day.",
+    "hours": "Doctor's hours: {hours}"
   },
   "visits": {
-    "board": "Today's flow", "walkIn": "Walk-in patient", "waiting": "Waiting", "inside": "With doctor", "out": "Checked out",
-    "closed": "Closed", "wait": "Wait time", "start": "Call in", "checkOut": "Check out", "complete": "Case complete",
-    "followUp": "Needs follow-up", "arrivedAt": "Arrived", "queueTitle": "My queue", "nobodyWaiting": "Nobody is waiting",
-    "newArrival": "New arrival: {name}", "soundOn": "Sound alert on", "soundOff": "Enable sound alert",
-    "status": { "arrived": "Arrived", "in_progress": "With doctor", "checked_out": "Checked out", "completed": "Completed", "needs_follow_up": "Needs follow-up" }
+    "board": "Today's flow",
+    "walkIn": "Walk-in patient",
+    "waiting": "Waiting",
+    "inside": "With doctor",
+    "out": "Checked out",
+    "closed": "Closed",
+    "wait": "Wait time",
+    "start": "Call in",
+    "checkOut": "Check out",
+    "complete": "Case complete",
+    "followUp": "Needs follow-up",
+    "arrivedAt": "Arrived",
+    "queueTitle": "My queue",
+    "nobodyWaiting": "Nobody is waiting",
+    "newArrival": "New arrival: {name}",
+    "soundOn": "Sound alert on",
+    "soundOff": "Enable sound alert",
+    "status": {
+      "arrived": "Arrived",
+      "in_progress": "With doctor",
+      "checked_out": "Checked out",
+      "completed": "Completed",
+      "needs_follow_up": "Needs follow-up"
+    }
   },
   "files": {
-    "upload": "Upload file", "type": "File type", "title": "Title", "takenOn": "Taken on", "choose": "Choose a file",
-    "uploading": "Uploading {percent}%", "processing": "Saving…", "done": "File uploaded", "open": "Open", "download": "Download",
-    "viewer": "3D viewer", "noPreview": "No preview for this type; download it instead.", "permanent": "Medical files are kept permanently and are never deleted.",
-    "types": { "panorama": "Panorama", "cbct": "CBCT", "photo_before": "Before photo", "photo_after": "After photo", "stl": "STL", "dicom": "DICOM", "other": "Other" }
+    "upload": "Upload file",
+    "type": "File type",
+    "title": "Title",
+    "takenOn": "Taken on",
+    "choose": "Choose a file",
+    "uploading": "Uploading {percent}%",
+    "processing": "Saving…",
+    "done": "File uploaded",
+    "open": "Open",
+    "download": "Download",
+    "viewer": "3D viewer",
+    "noPreview": "No preview for this type; download it instead.",
+    "permanent": "Medical files are kept permanently and are never deleted.",
+    "types": {
+      "panorama": "Panorama",
+      "cbct": "CBCT",
+      "photo_before": "Before photo",
+      "photo_after": "After photo",
+      "stl": "STL",
+      "dicom": "DICOM",
+      "other": "Other"
+    }
   },
   "prescriptions": {
-    "new": "New prescription", "template": "Template", "applyTemplate": "Apply template", "drug": "Drug", "dose": "Dose", "frequency": "Frequency",
-    "duration": "Duration", "instructions": "Instructions", "addDrug": "Add drug", "issue": "Issue prescription", "issuedBy": "Dr. {name}", "rx": "Prescription"
+    "new": "New prescription",
+    "template": "Template",
+    "applyTemplate": "Apply template",
+    "drug": "Drug",
+    "dose": "Dose",
+    "frequency": "Frequency",
+    "duration": "Duration",
+    "instructions": "Instructions",
+    "addDrug": "Add drug",
+    "issue": "Issue prescription",
+    "issuedBy": "Dr. {name}",
+    "rx": "Prescription"
   },
   "leads": {
-    "title": "Booking requests", "name": "Name", "phone": "Mobile", "service": "Service", "preferredDate": "Preferred date",
-    "message": "Message", "source": "Source", "createdAt": "Requested",
-    "status": { "new": "New", "contacted": "Contacted", "booked": "Booked", "lost": "Lost" }
+    "title": "Booking requests",
+    "name": "Name",
+    "phone": "Mobile",
+    "service": "Service",
+    "preferredDate": "Preferred date",
+    "message": "Message",
+    "source": "Source",
+    "createdAt": "Requested",
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "booked": "Booked",
+      "lost": "Lost"
+    }
+  },
+  "settings": {
+    "tabs": {
+      "users": "Users",
+      "schedules": "Doctor schedules",
+      "branches": "Branches & clinics",
+      "roles": "Permissions",
+      "catalog": "Drugs & templates",
+      "activity": "Activity log"
+    },
+    "users": {
+      "new": "New user",
+      "edit": "Edit user",
+      "name": "Name",
+      "phone": "Mobile",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 8 characters",
+      "role": "Role",
+      "branches": "Branches",
+      "branchesHint": "Owner and admin see every branch automatically",
+      "status": "Status",
+      "twoFactor": "2FA",
+      "resetPassword": "New password",
+      "resetTwoFactor": "Reset 2FA",
+      "resetTwoFactorConfirm": "The user will be asked to set up 2FA again on next sign-in. Continue?",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "contactHint": "A mobile number or email is needed to sign in",
+      "passwordDone": "Password changed and the user was signed out everywhere"
+    },
+    "schedules": {
+      "doctor": "Doctor",
+      "chooseDoctor": "Choose a doctor",
+      "add": "Add shift",
+      "day": "Day",
+      "branch": "Branch",
+      "clinic": "Clinic",
+      "anyClinic": "Any free clinic",
+      "noShifts": "No shifts",
+      "days": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ]
+    },
+    "branches": {
+      "nameAr": "Arabic name",
+      "nameEn": "English name",
+      "address": "Address",
+      "phone": "Phone",
+      "maps": "Google Maps link",
+      "clinics": "Clinics",
+      "addClinic": "Add clinic",
+      "clinicName": "Clinic name",
+      "rename": "Rename"
+    },
+    "roles": {
+      "hint": "Only the owner can change permissions. The owner role always has every permission.",
+      "permission": "Permission",
+      "saved": "Saved permissions for {role}",
+      "labels": {
+        "patients": {
+          "view": "View patients",
+          "create": "Add patient",
+          "update": "Edit patient"
+        },
+        "appointments": {
+          "view": "View appointments",
+          "manage": "Book & change appointments"
+        },
+        "visits": {
+          "view": "View visits",
+          "manage": "Run the visit flow"
+        },
+        "files": {
+          "view": "View medical files",
+          "upload": "Upload medical files"
+        },
+        "prescriptions": {
+          "view": "View prescriptions",
+          "create": "Write prescriptions"
+        },
+        "catalog": {
+          "manage": "Manage drugs & templates"
+        },
+        "leads": {
+          "view": "View booking requests",
+          "manage": "Follow up booking requests"
+        },
+        "users": {
+          "manage": "Manage users & schedules"
+        },
+        "settings": {
+          "manage": "Settings & branches"
+        },
+        "activity": {
+          "view": "Activity log"
+        },
+        "reports": {
+          "profit": "Center profit report"
+        }
+      }
+    },
+    "catalog": {
+      "drugs": "Drugs",
+      "templates": "Prescription templates",
+      "newDrug": "New drug",
+      "form": "Form",
+      "newTemplate": "New template",
+      "templateName": "Template name",
+      "deleteTemplateConfirm": "Delete template “{name}”? Prescriptions already written are not affected."
+    },
+    "activity": {
+      "when": "When",
+      "who": "User",
+      "what": "Event",
+      "on": "On",
+      "log": "Type",
+      "details": "Details",
+      "system": "System",
+      "events": {
+        "created": "Created",
+        "updated": "Updated",
+        "deleted": "Deleted",
+        "stored": "File stored",
+        "issued": "Prescription issued",
+        "password_reset": "Password reset",
+        "two_factor_reset": "2FA reset",
+        "two_factor_enabled": "2FA enabled",
+        "branch_updated": "Branch updated",
+        "clinic_created": "Clinic added",
+        "clinic_updated": "Clinic updated",
+        "role_permissions_updated": "Permissions changed"
+      },
+      "subjects": {
+        "Patient": "Patient",
+        "Appointment": "Appointment",
+        "Visit": "Visit",
+        "MedicalFile": "Medical file",
+        "Prescription": "Prescription",
+        "User": "User",
+        "Branch": "Branch",
+        "Clinic": "Clinic",
+        "DoctorSchedule": "Doctor schedule"
+      }
+    }
   }
 }

@@ -21,9 +21,28 @@ class PatientController extends Controller
             ->paginate(min((int) $request->query('per_page', 20), 100));
     }
 
+    /**
+     * A phone number already on file usually means the patient exists (e.g. booked by a relative
+     * or in the other branch). Creation is refused with the matches unless the user confirms.
+     */
     public function store(Request $request): JsonResponse
     {
-        $patient = Patient::create($this->validated($request) + ['created_by' => $request->user()->id]);
+        $data = $this->validated($request);
+        $matches = Patient::query()
+            ->where(fn ($q) => $q->whereIn('phone', array_filter([$data['phone'], $data['phone_alt'] ?? null]))
+                ->orWhereIn('phone_alt', array_filter([$data['phone'], $data['phone_alt'] ?? null])))
+            ->limit(5)
+            ->get(['id', 'file_number', 'full_name', 'phone', 'phone_alt', 'birth_year']);
+
+        if ($matches->isNotEmpty() && ! $request->boolean('confirm_duplicate')) {
+            return response()->json([
+                'message' => __('A patient with this phone number already exists.'),
+                'code' => 'possible_duplicate',
+                'matches' => $matches,
+            ], 409);
+        }
+
+        $patient = Patient::create($data + ['created_by' => $request->user()->id]);
 
         return response()->json($patient, 201);
     }

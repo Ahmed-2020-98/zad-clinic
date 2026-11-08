@@ -1,57 +1,371 @@
 {
-  "app": { "name": "مركز زاد", "tagline": "نظام إدارة المركز" },
+  "app": {
+    "name": "مركز زاد",
+    "tagline": "نظام إدارة المركز"
+  },
   "common": {
-    "save": "حفظ", "cancel": "إلغاء", "close": "إغلاق", "search": "بحث", "loading": "جارٍ التحميل…",
-    "empty": "لا توجد بيانات", "edit": "تعديل", "add": "إضافة", "back": "رجوع", "print": "طباعة",
-    "yes": "نعم", "no": "لا", "optional": "اختياري", "error": "حدث خطأ، حاول مرة أخرى", "saved": "تم الحفظ",
-    "today": "اليوم", "minutes": "{count} د", "years": "{count} سنة", "all": "الكل", "next": "التالي", "previous": "السابق"
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "search": "بحث",
+    "loading": "جارٍ التحميل…",
+    "empty": "لا توجد بيانات",
+    "edit": "تعديل",
+    "add": "إضافة",
+    "back": "رجوع",
+    "print": "طباعة",
+    "yes": "نعم",
+    "no": "لا",
+    "optional": "اختياري",
+    "error": "حدث خطأ، حاول مرة أخرى",
+    "saved": "تم الحفظ",
+    "today": "اليوم",
+    "minutes": "{count} د",
+    "years": "{count} سنة",
+    "all": "الكل",
+    "next": "التالي",
+    "previous": "السابق",
+    "delete": "حذف",
+    "active": "نشط",
+    "inactive": "موقوف",
+    "actions": "إجراءات",
+    "confirm": "تأكيد",
+    "none": "لا يوجد",
+    "saving": "جارٍ الحفظ…",
+    "from": "من",
+    "to": "إلى",
+    "filter": "تصفية"
   },
   "nav": {
-    "today": "اليوم", "queue": "قائمة انتظاري", "appointments": "المواعيد", "patients": "المرضى", "leads": "طلبات الحجز",
-    "logout": "تسجيل الخروج", "branch": "الفرع", "language": "English", "theme": "الوضع الليلي"
+    "today": "اليوم",
+    "queue": "قائمة انتظاري",
+    "appointments": "المواعيد",
+    "patients": "المرضى",
+    "leads": "طلبات الحجز",
+    "logout": "تسجيل الخروج",
+    "branch": "الفرع",
+    "language": "English",
+    "theme": "الوضع الليلي",
+    "settings": "الإعدادات"
   },
   "auth": {
-    "title": "تسجيل الدخول", "login": "رقم الموبايل أو البريد", "password": "كلمة المرور", "remember": "تذكرني",
-    "submit": "دخول", "code": "كود التطبيق (6 أرقام)", "codeTitle": "التحقق الثنائي", "codeHint": "افتح تطبيق Authenticator واكتب الكود الظاهر.",
-    "verify": "تحقق", "setupTitle": "تفعيل التحقق الثنائي", "setupHint": "حسابك يحتاج تحقق ثنائي. امسح الكود بتطبيق Google Authenticator أو Microsoft Authenticator، ثم اكتب الكود.",
+    "title": "تسجيل الدخول",
+    "login": "رقم الموبايل أو البريد",
+    "password": "كلمة المرور",
+    "remember": "تذكرني",
+    "submit": "دخول",
+    "code": "كود التطبيق (6 أرقام)",
+    "codeTitle": "التحقق الثنائي",
+    "codeHint": "افتح تطبيق Authenticator واكتب الكود الظاهر.",
+    "verify": "تحقق",
+    "setupTitle": "تفعيل التحقق الثنائي",
+    "setupHint": "حسابك يحتاج تحقق ثنائي. امسح الكود بتطبيق Google Authenticator أو Microsoft Authenticator، ثم اكتب الكود.",
     "manualKey": "أو أدخل المفتاح يدويًا:"
   },
-  "roles": { "owner": "مالك", "admin": "أدمن", "doctor": "طبيب", "reception": "استقبال", "assistant": "مساعدة" },
+  "roles": {
+    "owner": "مالك",
+    "admin": "أدمن",
+    "doctor": "طبيب",
+    "reception": "استقبال",
+    "assistant": "مساعدة"
+  },
   "patients": {
-    "title": "المرضى", "new": "مريض جديد", "searchHint": "ابحث بالاسم أو الموبايل أو رقم الملف", "fileNumber": "رقم الملف",
-    "fullName": "الاسم الرباعي", "birthYear": "سنة الميلاد", "age": "السن", "gender": "النوع", "male": "ذكر", "female": "أنثى",
-    "phone": "الموبايل", "phoneAlt": "موبايل آخر", "referral": "مصدر المعرفة", "diseases": "الأمراض المزمنة", "allergies": "الحساسية",
-    "medicalNotes": "ملاحظات طبية", "notes": "ملاحظات", "allergyWarning": "تنبيه حساسية", "noAllergies": "لا توجد حساسية مسجلة",
-    "tabs": { "overview": "نظرة عامة", "visits": "الزيارات", "files": "الملف الطبي", "prescriptions": "الروشتات" },
+    "title": "المرضى",
+    "new": "مريض جديد",
+    "searchHint": "ابحث بالاسم أو الموبايل أو رقم الملف",
+    "fileNumber": "رقم الملف",
+    "fullName": "الاسم الرباعي",
+    "birthYear": "سنة الميلاد",
+    "age": "السن",
+    "gender": "النوع",
+    "male": "ذكر",
+    "female": "أنثى",
+    "phone": "الموبايل",
+    "phoneAlt": "موبايل آخر",
+    "referral": "مصدر المعرفة",
+    "diseases": "الأمراض المزمنة",
+    "allergies": "الحساسية",
+    "medicalNotes": "ملاحظات طبية",
+    "notes": "ملاحظات",
+    "allergyWarning": "تنبيه حساسية",
+    "noAllergies": "لا توجد حساسية مسجلة",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "visits": "الزيارات",
+      "files": "الملف الطبي",
+      "prescriptions": "الروشتات"
+    },
     "commaHint": "افصل بين العناصر بفاصلة",
-    "sources": { "facebook": "فيسبوك", "instagram": "إنستجرام", "tiktok": "تيك توك", "google": "جوجل", "friend": "صديق/قريب", "doctor": "ترشيح طبيب", "walk_in": "مرّ على المركز", "other": "أخرى" }
+    "sources": {
+      "facebook": "فيسبوك",
+      "instagram": "إنستجرام",
+      "tiktok": "تيك توك",
+      "google": "جوجل",
+      "friend": "صديق/قريب",
+      "doctor": "ترشيح طبيب",
+      "walk_in": "مرّ على المركز",
+      "other": "أخرى"
+    },
+    "duplicateTitle": "فيه مريض مسجل بنفس الرقم",
+    "duplicateHint": "غالبًا ده نفس المريض (أو حد من عيلته). افتح ملفه بدل ما تعمل ملف مكرر.",
+    "openFile": "فتح الملف",
+    "createAnyway": "ده مريض مختلف، أنشئ ملف جديد"
   },
   "appointments": {
-    "title": "المواعيد", "new": "حجز موعد", "patient": "المريض", "doctor": "الطبيب", "clinic": "العيادة", "date": "التاريخ",
-    "from": "من", "to": "إلى", "duration": "المدة", "notes": "ملاحظات", "cancel": "إلغاء الموعد", "noShow": "لم يحضر",
-    "checkIn": "تسجيل وصول", "free": "متاح",
-    "status": { "booked": "محجوز", "attended": "حضر", "cancelled": "ملغي", "no_show": "لم يحضر" }
+    "title": "المواعيد",
+    "new": "حجز موعد",
+    "patient": "المريض",
+    "doctor": "الطبيب",
+    "clinic": "العيادة",
+    "date": "التاريخ",
+    "from": "من",
+    "to": "إلى",
+    "duration": "المدة",
+    "notes": "ملاحظات",
+    "cancel": "إلغاء الموعد",
+    "noShow": "لم يحضر",
+    "checkIn": "تسجيل وصول",
+    "free": "متاح",
+    "status": {
+      "booked": "محجوز",
+      "attended": "حضر",
+      "cancelled": "ملغي",
+      "no_show": "لم يحضر"
+    },
+    "slots": "الأوقات المتاحة",
+    "noHours": "الطبيب مش في جدوله اليوم ده في الفرع ده. تقدر تحدد وقت يدوي.",
+    "noSlots": "مفيش أوقات فاضية في جدول الطبيب اليوم ده.",
+    "hours": "مواعيد الطبيب: {hours}"
   },
   "visits": {
-    "board": "حركة اليوم", "walkIn": "مريض بدون موعد", "waiting": "في الانتظار", "inside": "عند الطبيب", "out": "خرج",
-    "closed": "انتهت", "wait": "وقت الانتظار", "start": "دخول المريض", "checkOut": "خروج", "complete": "اكتملت الحالة",
-    "followUp": "تحتاج متابعة", "arrivedAt": "وصل", "queueTitle": "قائمة انتظاري", "nobodyWaiting": "لا يوجد مرضى في الانتظار",
-    "newArrival": "وصل مريض جديد: {name}", "soundOn": "التنبيه الصوتي مفعل", "soundOff": "فعّل التنبيه الصوتي",
-    "status": { "arrived": "وصل", "in_progress": "عند الطبيب", "checked_out": "خرج", "completed": "اكتملت", "needs_follow_up": "تحتاج متابعة" }
+    "board": "حركة اليوم",
+    "walkIn": "مريض بدون موعد",
+    "waiting": "في الانتظار",
+    "inside": "عند الطبيب",
+    "out": "خرج",
+    "closed": "انتهت",
+    "wait": "وقت الانتظار",
+    "start": "دخول المريض",
+    "checkOut": "خروج",
+    "complete": "اكتملت الحالة",
+    "followUp": "تحتاج متابعة",
+    "arrivedAt": "وصل",
+    "queueTitle": "قائمة انتظاري",
+    "nobodyWaiting": "لا يوجد مرضى في الانتظار",
+    "newArrival": "وصل مريض جديد: {name}",
+    "soundOn": "التنبيه الصوتي مفعل",
+    "soundOff": "فعّل التنبيه الصوتي",
+    "status": {
+      "arrived": "وصل",
+      "in_progress": "عند الطبيب",
+      "checked_out": "خرج",
+      "completed": "اكتملت",
+      "needs_follow_up": "تحتاج متابعة"
+    }
   },
   "files": {
-    "upload": "رفع ملف", "type": "نوع الملف", "title": "عنوان", "takenOn": "تاريخ التصوير", "choose": "اختر ملفًا",
-    "uploading": "جارٍ الرفع {percent}%", "processing": "جارٍ الحفظ…", "done": "تم رفع الملف", "open": "فتح", "download": "تنزيل",
-    "viewer": "عارض ثلاثي الأبعاد", "noPreview": "لا يوجد عرض لهذا النوع، يمكنك تنزيله.", "permanent": "الملفات الطبية محفوظة بشكل دائم ولا تُحذف.",
-    "types": { "panorama": "بانوراما", "cbct": "CBCT", "photo_before": "صورة قبل", "photo_after": "صورة بعد", "stl": "STL", "dicom": "DICOM", "other": "أخرى" }
+    "upload": "رفع ملف",
+    "type": "نوع الملف",
+    "title": "عنوان",
+    "takenOn": "تاريخ التصوير",
+    "choose": "اختر ملفًا",
+    "uploading": "جارٍ الرفع {percent}%",
+    "processing": "جارٍ الحفظ…",
+    "done": "تم رفع الملف",
+    "open": "فتح",
+    "download": "تنزيل",
+    "viewer": "عارض ثلاثي الأبعاد",
+    "noPreview": "لا يوجد عرض لهذا النوع، يمكنك تنزيله.",
+    "permanent": "الملفات الطبية محفوظة بشكل دائم ولا تُحذف.",
+    "types": {
+      "panorama": "بانوراما",
+      "cbct": "CBCT",
+      "photo_before": "صورة قبل",
+      "photo_after": "صورة بعد",
+      "stl": "STL",
+      "dicom": "DICOM",
+      "other": "أخرى"
+    }
   },
   "prescriptions": {
-    "new": "روشتة جديدة", "template": "قالب", "applyTemplate": "تطبيق قالب", "drug": "الدواء", "dose": "الجرعة", "frequency": "التكرار",
-    "duration": "المدة", "instructions": "تعليمات", "addDrug": "إضافة دواء", "issue": "إصدار الروشتة", "issuedBy": "د. {name}", "rx": "روشتة طبية"
+    "new": "روشتة جديدة",
+    "template": "قالب",
+    "applyTemplate": "تطبيق قالب",
+    "drug": "الدواء",
+    "dose": "الجرعة",
+    "frequency": "التكرار",
+    "duration": "المدة",
+    "instructions": "تعليمات",
+    "addDrug": "إضافة دواء",
+    "issue": "إصدار الروشتة",
+    "issuedBy": "د. {name}",
+    "rx": "روشتة طبية"
   },
   "leads": {
-    "title": "طلبات الحجز", "name": "الاسم", "phone": "الموبايل", "service": "الخدمة", "preferredDate": "التاريخ المفضل",
-    "message": "رسالة", "source": "المصدر", "createdAt": "وقت الطلب",
-    "status": { "new": "جديد", "contacted": "تم التواصل", "booked": "تم الحجز", "lost": "لم يكمل" }
+    "title": "طلبات الحجز",
+    "name": "الاسم",
+    "phone": "الموبايل",
+    "service": "الخدمة",
+    "preferredDate": "التاريخ المفضل",
+    "message": "رسالة",
+    "source": "المصدر",
+    "createdAt": "وقت الطلب",
+    "status": {
+      "new": "جديد",
+      "contacted": "تم التواصل",
+      "booked": "تم الحجز",
+      "lost": "لم يكمل"
+    }
+  },
+  "settings": {
+    "tabs": {
+      "users": "المستخدمين",
+      "schedules": "جداول الأطباء",
+      "branches": "الفروع والعيادات",
+      "roles": "الصلاحيات",
+      "catalog": "الأدوية والقوالب",
+      "activity": "سجل النشاط"
+    },
+    "users": {
+      "new": "مستخدم جديد",
+      "edit": "تعديل المستخدم",
+      "name": "الاسم",
+      "phone": "الموبايل",
+      "email": "البريد",
+      "password": "كلمة المرور",
+      "passwordHint": "8 حروف على الأقل",
+      "role": "الدور",
+      "branches": "الفروع",
+      "branchesHint": "المالك والأدمن يشوفوا كل الفروع تلقائيًا",
+      "status": "الحالة",
+      "twoFactor": "تحقق ثنائي",
+      "resetPassword": "كلمة مرور جديدة",
+      "resetTwoFactor": "إعادة ضبط التحقق الثنائي",
+      "resetTwoFactorConfirm": "المستخدم هيطلب منه تفعيل التحقق الثنائي من جديد في أول دخول. متأكد؟",
+      "deactivate": "إيقاف الحساب",
+      "activate": "تفعيل الحساب",
+      "contactHint": "لازم موبايل أو بريد للدخول",
+      "passwordDone": "تم تغيير كلمة المرور وتسجيل خروج المستخدم من كل الأجهزة"
+    },
+    "schedules": {
+      "doctor": "الطبيب",
+      "chooseDoctor": "اختر طبيبًا",
+      "add": "إضافة فترة عمل",
+      "day": "اليوم",
+      "branch": "الفرع",
+      "clinic": "العيادة",
+      "anyClinic": "أي عيادة متاحة",
+      "noShifts": "لا توجد فترات",
+      "days": [
+        "الأحد",
+        "الاثنين",
+        "الثلاثاء",
+        "الأربعاء",
+        "الخميس",
+        "الجمعة",
+        "السبت"
+      ]
+    },
+    "branches": {
+      "nameAr": "الاسم بالعربي",
+      "nameEn": "الاسم بالإنجليزي",
+      "address": "العنوان",
+      "phone": "التليفون",
+      "maps": "رابط جوجل ماب",
+      "clinics": "العيادات",
+      "addClinic": "إضافة عيادة",
+      "clinicName": "اسم العيادة",
+      "rename": "إعادة تسمية"
+    },
+    "roles": {
+      "hint": "المالك بس يقدر يعدّل الصلاحيات. دور المالك عنده كل الصلاحيات دايمًا.",
+      "permission": "الصلاحية",
+      "saved": "تم حفظ صلاحيات {role}",
+      "labels": {
+        "patients": {
+          "view": "عرض المرضى",
+          "create": "إضافة مريض",
+          "update": "تعديل بيانات المريض"
+        },
+        "appointments": {
+          "view": "عرض المواعيد",
+          "manage": "حجز وتعديل المواعيد"
+        },
+        "visits": {
+          "view": "عرض الزيارات",
+          "manage": "إدارة حركة الزيارات"
+        },
+        "files": {
+          "view": "عرض الملفات الطبية",
+          "upload": "رفع ملفات طبية"
+        },
+        "prescriptions": {
+          "view": "عرض الروشتات",
+          "create": "كتابة روشتة"
+        },
+        "catalog": {
+          "manage": "إدارة الأدوية والقوالب"
+        },
+        "leads": {
+          "view": "عرض طلبات الحجز",
+          "manage": "متابعة طلبات الحجز"
+        },
+        "users": {
+          "manage": "إدارة المستخدمين والجداول"
+        },
+        "settings": {
+          "manage": "الإعدادات والفروع"
+        },
+        "activity": {
+          "view": "سجل النشاط"
+        },
+        "reports": {
+          "profit": "تقرير ربح المركز"
+        }
+      }
+    },
+    "catalog": {
+      "drugs": "الأدوية",
+      "templates": "قوالب الروشتات",
+      "newDrug": "دواء جديد",
+      "form": "الشكل",
+      "newTemplate": "قالب جديد",
+      "templateName": "اسم القالب",
+      "deleteTemplateConfirm": "حذف القالب «{name}»؟ الروشتات المكتوبة قبل كده مش هتتأثر."
+    },
+    "activity": {
+      "when": "الوقت",
+      "who": "المستخدم",
+      "what": "الحدث",
+      "on": "على",
+      "log": "النوع",
+      "details": "التفاصيل",
+      "system": "النظام",
+      "events": {
+        "created": "إنشاء",
+        "updated": "تعديل",
+        "deleted": "حذف",
+        "stored": "رفع ملف",
+        "issued": "إصدار روشتة",
+        "password_reset": "تغيير كلمة مرور",
+        "two_factor_reset": "إعادة ضبط التحقق الثنائي",
+        "two_factor_enabled": "تفعيل التحقق الثنائي",
+        "branch_updated": "تعديل فرع",
+        "clinic_created": "إضافة عيادة",
+        "clinic_updated": "تعديل عيادة",
+        "role_permissions_updated": "تعديل صلاحيات"
+      },
+      "subjects": {
+        "Patient": "مريض",
+        "Appointment": "موعد",
+        "Visit": "زيارة",
+        "MedicalFile": "ملف طبي",
+        "Prescription": "روشتة",
+        "User": "مستخدم",
+        "Branch": "فرع",
+        "Clinic": "عيادة",
+        "DoctorSchedule": "جدول طبيب"
+      }
+    }
   }
 }

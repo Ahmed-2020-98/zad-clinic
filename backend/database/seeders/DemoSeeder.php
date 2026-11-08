@@ -29,8 +29,16 @@ class DemoSeeder extends Seeder
 
         $make('د. محمد عبدالغني', '01000000001', 'owner', [$mn, $ms]);
         $make('أدمن المركز', '01000000002', 'admin', [$mn, $ms]);
-        $make('د. أحمد سمير', '01000000003', 'doctor', [$mn, $ms]);
-        $make('د. سارة علي', '01000000004', 'doctor', [$mn]);
+        $ahmed = $make('د. أحمد سمير', '01000000003', 'doctor', [$mn, $ms]);
+        $sara = $make('د. سارة علي', '01000000004', 'doctor', [$mn]);
+
+        // Weekly hours (0 = Sunday): Dr. Ahmed in Monyet El-Nasr Sun–Thu, Mansoura on Saturday.
+        $shift = fn (User $doctor, Branch $branch, array $days, string $from, string $to) => collect($days)->each(
+            fn ($d) => $doctor->schedules()->firstOrCreate(['branch_id' => $branch->id, 'weekday' => $d, 'starts_at' => $from], ['ends_at' => $to])
+        );
+        $shift($ahmed, $mn, [0, 1, 2, 3, 4], '10:00', '16:00');
+        $shift($ahmed, $ms, [6], '12:00', '20:00');
+        $shift($sara, $mn, [6, 0, 1, 2, 3], '14:00', '21:00');
         $make('استقبال منية النصر', '01000000005', 'reception', [$mn]);
         $make('استقبال المنصورة', '01000000006', 'reception', [$ms]);
         $make('مساعدة منية النصر', '01000000007', 'assistant', [$mn]);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DirectoryController;
@@ -7,6 +8,9 @@ use App\Http\Controllers\Api\LeadController;
 use App\Http\Controllers\Api\MedicalFileController;
 use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PrescriptionController;
+use App\Http\Controllers\Api\ScheduleController;
+use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VisitController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,9 +66,35 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('patients/{patient}/prescriptions', [PrescriptionController::class, 'store'])->middleware('permission:prescriptions.create');
         Route::get('prescriptions/{prescription}', [PrescriptionController::class, 'show'])->middleware('permission:prescriptions.view');
         Route::get('drugs', [PrescriptionController::class, 'drugs'])->middleware('permission:prescriptions.view');
+        Route::get('drugs/all', [PrescriptionController::class, 'allDrugs'])->middleware('permission:catalog.manage');
         Route::post('drugs', [PrescriptionController::class, 'storeDrug'])->middleware('permission:catalog.manage');
+        Route::patch('drugs/{drug}', [PrescriptionController::class, 'updateDrug'])->middleware('permission:catalog.manage');
         Route::get('prescription-templates', [PrescriptionController::class, 'templates'])->middleware('permission:prescriptions.view');
         Route::post('prescription-templates', [PrescriptionController::class, 'storeTemplate'])->middleware('permission:catalog.manage');
+        Route::patch('prescription-templates/{template}', [PrescriptionController::class, 'updateTemplate'])->middleware('permission:catalog.manage');
+        Route::delete('prescription-templates/{template}', [PrescriptionController::class, 'destroyTemplate'])->middleware('permission:catalog.manage');
+
+        // M-02 doctor schedules and free slots
+        Route::get('schedules', [ScheduleController::class, 'index'])->middleware('permission:appointments.view');
+        Route::post('schedules', [ScheduleController::class, 'store'])->middleware('permission:users.manage');
+        Route::patch('schedules/{schedule}', [ScheduleController::class, 'update'])->middleware('permission:users.manage');
+        Route::delete('schedules/{schedule}', [ScheduleController::class, 'destroy'])->middleware('permission:users.manage');
+        Route::get('availability', [ScheduleController::class, 'availability'])->middleware('permission:appointments.view');
+
+        // M-18 staff, settings and audit trail
+        Route::get('users', [UserController::class, 'index'])->middleware('permission:users.manage');
+        Route::post('users', [UserController::class, 'store'])->middleware('permission:users.manage');
+        Route::patch('users/{user}', [UserController::class, 'update'])->middleware('permission:users.manage');
+        Route::post('users/{user}/password', [UserController::class, 'resetPassword'])->middleware('permission:users.manage');
+        Route::post('users/{user}/two-factor-reset', [UserController::class, 'resetTwoFactor'])->middleware('permission:users.manage');
+        Route::get('settings/roles', [SettingsController::class, 'roles'])->middleware('permission:users.manage|settings.manage');
+        Route::put('settings/roles/{role:name}', [SettingsController::class, 'updateRole'])->middleware('permission:settings.manage');
+        Route::get('settings/branches', [SettingsController::class, 'branches'])->middleware('permission:settings.manage');
+        Route::patch('settings/branches/{branch}', [SettingsController::class, 'updateBranch'])->middleware('permission:settings.manage');
+        Route::post('settings/branches/{branch}/clinics', [SettingsController::class, 'storeClinic'])->middleware('permission:settings.manage');
+        Route::patch('settings/clinics/{clinic}', [SettingsController::class, 'updateClinic'])->middleware('permission:settings.manage');
+        Route::get('activity', [ActivityController::class, 'index'])->middleware('permission:activity.view');
+        Route::get('activity/logs', [ActivityController::class, 'logs'])->middleware('permission:activity.view');
 
         // M-15 leads
         Route::get('leads', [LeadController::class, 'index'])->middleware('permission:leads.view');

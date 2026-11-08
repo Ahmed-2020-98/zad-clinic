@@ -81,6 +81,27 @@ class PrescriptionController extends Controller
         return response()->json($drug, 201);
     }
 
+    public function updateDrug(Request $request, Drug $drug): Drug
+    {
+        $drug->update($request->validate([
+            'name' => ['sometimes', 'string', 'max:255', Rule::unique('drugs', 'name')->ignore($drug)],
+            'form' => ['nullable', 'string', 'max:50'],
+            'default_dose' => ['nullable', 'string', 'max:255'],
+            'default_frequency' => ['nullable', 'string', 'max:255'],
+            'default_duration' => ['nullable', 'string', 'max:255'],
+            'default_instructions' => ['nullable', 'string', 'max:255'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]));
+
+        return $drug;
+    }
+
+    /** Catalogue view for managers, including inactive drugs. */
+    public function allDrugs()
+    {
+        return Drug::query()->orderByDesc('is_active')->orderBy('name')->get();
+    }
+
     public function templates()
     {
         return PrescriptionTemplate::query()->orderBy('name')->get();
@@ -88,7 +109,29 @@ class PrescriptionController extends Controller
 
     public function storeTemplate(Request $request): JsonResponse
     {
-        $template = PrescriptionTemplate::create($request->validate([
+        $template = PrescriptionTemplate::create($this->templateData($request));
+
+        return response()->json($template, 201);
+    }
+
+    public function updateTemplate(Request $request, PrescriptionTemplate $template): PrescriptionTemplate
+    {
+        $template->update($this->templateData($request));
+
+        return $template;
+    }
+
+    /** Templates are presets, not medical records, so they may be removed. */
+    public function destroyTemplate(PrescriptionTemplate $template): JsonResponse
+    {
+        $template->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
+    private function templateData(Request $request): array
+    {
+        return $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.drug_id' => ['nullable', 'exists:drugs,id'],
@@ -97,8 +140,6 @@ class PrescriptionController extends Controller
             'items.*.frequency' => ['nullable', 'string'],
             'items.*.duration' => ['nullable', 'string'],
             'items.*.instructions' => ['nullable', 'string'],
-        ]));
-
-        return response()->json($template, 201);
+        ]);
     }
 }
