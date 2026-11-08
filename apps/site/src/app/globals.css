@@ -7,6 +7,11 @@
   --paper-deep: #efe6d3;
   --ink: #0b2a31;
   --petrol-deep: #013540;
+  /* Accessible golds for light backgrounds (measured against --paper / --paper-deep):
+     gold-ink ≥ 4.5:1 for text, gold-line ≥ 3:1 for large outlined numerals. */
+  --gold-ink: #86600f;
+  --gold-line: #a8761a;
+  --focus: var(--zad-petrol);
 }
 
 @theme inline {
@@ -14,11 +19,38 @@
   --color-paper-deep: var(--paper-deep);
   --color-ink: var(--ink);
   --color-petrol-deep: var(--petrol-deep);
+  --color-gold-ink: var(--gold-ink);
   --font-display: var(--font-reem-kufi), var(--font-plex-arabic), serif;
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Keep focused fields clear of the mobile booking bar (WCAG 2.4.11). */
+@media (max-width: 767px) {
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+}
+
+/* Focus: petrol ring on light surfaces, gold ring on dark ones. */
+.on-dark {
+  --focus: var(--zad-gold);
+}
+.on-light {
+  --focus: var(--zad-petrol);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+button:not(:disabled),
+[role="button"],
+label:has(> input[type="radio"]) {
+  cursor: pointer;
 }
 
 ::selection {
@@ -55,7 +87,7 @@ html {
 
 /* Outlined numerals in the services list. */
 .numeral {
-  -webkit-text-stroke: 1.5px var(--zad-gold-600);
+  -webkit-text-stroke: 1.5px var(--gold-line);
   color: transparent;
 }
 
@@ -66,6 +98,15 @@ html {
   }
   to {
     opacity: 1;
+    transform: none;
+  }
+}
+/* Headline (largest paint) only moves; it is never hidden while animating. */
+@keyframes nudge {
+  from {
+    transform: translateY(14px);
+  }
+  to {
     transform: none;
   }
 }
@@ -101,13 +142,17 @@ html {
 .load-in {
   animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+.load-in-lcp {
+  animation: nudge 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 .twinkle {
   transform-origin: center;
   transform-box: fill-box;
   animation: twinkle 3.2s ease-in-out infinite;
 }
 .float {
-  animation: float 6s ease-in-out infinite;
+  /* A few gentle cycles, then rest: decoration should not move forever. */
+  animation: float 6s ease-in-out 3;
 }
 .marquee {
   animation: marquee 38s linear infinite;
@@ -126,8 +171,17 @@ html {
   }
 }
 
+/* The ribbon's pause button stops every decorative loop on the page (WCAG 2.2.2). */
+:root[data-motion="paused"] .twinkle,
+:root[data-motion="paused"] .float,
+:root[data-motion="paused"] .marquee,
+:root[data-motion="paused"] .dash-flow {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .load-in,
+  .load-in-lcp,
   .twinkle,
   .float,
   .marquee,

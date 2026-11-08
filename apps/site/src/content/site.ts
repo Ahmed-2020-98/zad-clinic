@@ -22,3 +22,9 @@ export const steps = [
   { title: "اتعالج", body: "خطوة بخطوة في العيادة، ومعاك تعليمات واضحة بعد كل إجراء." },
   { title: "تابع", body: "نفكّرك بمواعيد المتابعة، وملفك محفوظ في الفرعين." },
 ];
+
+/**
+ * Real patient reviews only (e.g. copied from the branches' Google Maps pages, with permission).
+ * The section stays hidden while this list is empty.
+ */
+export const testimonials: { quote: string; name: string; source?: string }[] = [];
