@@ -1,6 +1,138 @@
 @import "tailwindcss";
 @import "@zad/ui/tokens.css";
 
+/* Site-only palette: warm paper and ink sit around the brand petrol and gold. */
+:root {
+  --paper: #f7f2e8;
+  --paper-deep: #efe6d3;
+  --ink: #0b2a31;
+  --petrol-deep: #013540;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-petrol-deep: var(--petrol-deep);
+  --font-display: var(--font-reem-kufi), var(--font-plex-arabic), serif;
+}
+
 html {
   scroll-behavior: smooth;
+}
+
+::selection {
+  background: var(--zad-gold);
+  color: var(--petrol-deep);
+}
+
+/* Film grain over dark sections, generated in CSS so no image request is needed. */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Arch: the hero window and branch cards, a nod to a smile / tooth crown. */
+.arch {
+  border-radius: 999px 999px 2rem 2rem;
+}
+
+/* Gold hand-drawn underline under key words. */
+.ink-underline {
+  background-image: linear-gradient(transparent 62%, color-mix(in oklab, var(--zad-gold) 85%, transparent) 62%, color-mix(in oklab, var(--zad-gold) 85%, transparent) 88%, transparent 88%);
+  padding-inline: 0.08em;
+}
+
+/* Outlined numerals in the services list. */
+.numeral {
+  -webkit-text-stroke: 1.5px var(--zad-gold-600);
+  color: transparent;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes twinkle {
+  0%, 100% {
+    transform: scale(0.6) rotate(0deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+}
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--tilt, 0deg));
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+.load-in {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.twinkle {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+.marquee {
+  animation: marquee 38s linear infinite;
+}
+.dash-flow {
+  stroke-dasharray: 6 8;
+  animation: dash 1.6s linear infinite;
+}
+
+/* Sections rise in as they scroll into view (Chromium/Safari 26+); elsewhere they simply show. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .load-in,
+  .twinkle,
+  .float,
+  .marquee,
+  .dash-flow,
+  .reveal {
+    animation: none !important;
+  }
 }
