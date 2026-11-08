@@ -522,6 +522,189 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/inventory/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inventory.items"];
+        put?: never;
+        post: operations["inventory.storeItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/items/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["inventory.updateItem"];
+        trace?: never;
+    };
+    "/inventory/stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The branch's store tree with each item's balance and levels; low = below min */
+        get: operations["inventory.stores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/stores/{store}/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inventory.movements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/stores/{store}/refill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What a store needs from its parent to reach par levels (consumable ← sub ← main) */
+        get: operations["inventory.refillPlan"];
+        put?: never;
+        post: operations["inventory.refill"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/stores/{store}/levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["inventory.levels"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Direct receipt into the branch's main store (e.g. opening stock or a purchase without an order) */
+        post: operations["inventory.receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pull / refill between stores. Cross-branch transfers go main → main and need inventory.manage */
+        post: operations["inventory.transfer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stock count correction with a reason; added stock needs its unit cost */
+        post: operations["inventory.adjust"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/inventory/valuation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stock value at batch cost for the current branch (or all branches for owner/admin). Zakat basis */
+        get: operations["inventory.valuation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/procedures/{procedure}/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["inventory.components"];
+        /** "A syringe serves 4 cases" is entered as quantity 0.25 per procedure */
+        put: operations["inventory.setComponents"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/labs": {
         parameters: {
             query?: never;
@@ -996,6 +1179,88 @@ export interface paths {
         head?: never;
         /** Price changes apply to new diagnoses only; existing plan items keep their snapshot price */
         patch: operations["procedure.update"];
+        trace?: never;
+    };
+    "/purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["purchaseOrder.index"];
+        put?: never;
+        post: operations["purchaseOrder.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchase-orders/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Main-store items below their minimum, with the quantity to reach par */
+        get: operations["purchaseOrder.suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchase-orders/{po}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["purchaseOrder.order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchase-orders/{po}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Each line becomes a batch at its unit cost in the branch's main store */
+        post: operations["purchaseOrder.receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchase-orders/{po}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["purchaseOrder.cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/schedules": {
@@ -1512,6 +1777,18 @@ export interface components {
             status: string;
             notes: string | null;
             created_by: number;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** InventoryItem */
+        InventoryItem: {
+            id: number;
+            name: string;
+            unit: string;
+            category: string | null;
+            is_active: boolean;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -3079,6 +3356,415 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "inventory.items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryItem"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "inventory.storeItem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryItem"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "inventory.updateItem": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item ID */
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `InventoryItem` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryItem"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "inventory.stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: string;
+                        stores: unknown[][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "inventory.movements": {
+        parameters: {
+            query?: {
+                item_id?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The store ID */
+                store: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "inventory.refillPlan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The store ID */
+                store: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[][] | {
+                        [key: string]: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "inventory.refill": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The store ID */
+                store: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[][] | {
+                        [key: string]: unknown[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "inventory.levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The store ID */
+                store: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    levels: {
+                        item_id: number;
+                        min: number;
+                        par: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ok: boolean;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "inventory.receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    item_id: number;
+                    quantity: number;
+                    unit_cost: number;
+                    /** Format: date-time */
+                    expires_on?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ok: boolean;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "inventory.transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    from_store_id: number;
+                    to_store_id: number;
+                    lines: {
+                        item_id: number;
+                        quantity: number;
+                    }[];
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ok: boolean;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "inventory.adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    store_id: number;
+                    item_id: number;
+                    quantity: number;
+                    unit_cost?: number | null;
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        ok: boolean;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "inventory.valuation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: string[];
+                        total: string;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "inventory.components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The procedure ID */
+                procedure: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        item_id: number;
+                        item: components["schemas"]["InventoryItem"];
+                        quantity: number;
+                    }[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "inventory.setComponents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The procedure ID */
+                procedure: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    components: {
+                        item_id: number;
+                        quantity: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        item_id: number;
+                        item: components["schemas"]["InventoryItem"];
+                        quantity: number;
+                    }[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "lab.labs": {
         parameters: {
             query?: never;
@@ -4264,6 +4950,173 @@ export interface operations {
             404: components["responses"]["ModelNotFoundException"];
         };
     };
+    "purchaseOrder.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "purchaseOrder.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    supplier: string;
+                    notes?: string | null;
+                    lines: {
+                        item_id: number;
+                        quantity: number;
+                        unit_cost: number;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "purchaseOrder.suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        item: components["schemas"]["InventoryItem"];
+                        have: number;
+                        min: number;
+                        quantity: number;
+                        /** @description Last price paid, as a starting point. */
+                        unit_cost: number;
+                    }[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "purchaseOrder.order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The po ID */
+                po: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "purchaseOrder.receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The po ID */
+                po: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "purchaseOrder.cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The po ID */
+                po: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            /** @description An error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example أمر الشراء ده ماينفعش يتلغي دلوقتي.
+                         */
+                        message: string;
+                    };
+                };
+            };
+        };
+    };
     "schedule.index": {
         parameters: {
             query?: {
@@ -4434,6 +5287,9 @@ export interface operations {
                             "earnings.view",
                             "earnings.manage",
                             "earnings.own",
+                            "inventory.view",
+                            "inventory.move",
+                            "inventory.manage",
                             "leads.view",
                             "leads.manage",
                             "users.manage",
@@ -4465,7 +5321,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "leads.view" | "leads.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
+                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "inventory.view" | "inventory.move" | "inventory.manage" | "leads.view" | "leads.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
                 };
             };
         };
@@ -4505,6 +5361,9 @@ export interface operations {
                             "earnings.view",
                             "earnings.manage",
                             "earnings.own",
+                            "inventory.view",
+                            "inventory.move",
+                            "inventory.manage",
                             "leads.view",
                             "leads.manage",
                             "users.manage",

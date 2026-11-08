@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\DirectoryController;
 use App\Http\Controllers\Api\LabController;
 use App\Http\Controllers\Api\InstallmentController;
+use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\EarningsController;
 use App\Http\Controllers\Api\LeadController;
@@ -137,6 +139,28 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('expenses/export', [ExpenseController::class, 'export'])->middleware('permission:expenses.manage');
         Route::post('expenses', [ExpenseController::class, 'store'])->middleware('permission:expenses.manage');
         Route::post('expenses/{expense}/void', [ExpenseController::class, 'void'])->middleware('permission:expenses.manage');
+
+        // M-12 inventory and purchasing
+        Route::get('inventory/items', [InventoryController::class, 'items'])->middleware('permission:inventory.view');
+        Route::post('inventory/items', [InventoryController::class, 'storeItem'])->middleware('permission:inventory.manage');
+        Route::patch('inventory/items/{item}', [InventoryController::class, 'updateItem'])->middleware('permission:inventory.manage');
+        Route::get('inventory/stores', [InventoryController::class, 'stores'])->middleware('permission:inventory.view');
+        Route::get('inventory/stores/{store}/movements', [InventoryController::class, 'movements'])->middleware('permission:inventory.view');
+        Route::get('inventory/stores/{store}/refill', [InventoryController::class, 'refillPlan'])->middleware('permission:inventory.view');
+        Route::post('inventory/stores/{store}/refill', [InventoryController::class, 'refill'])->middleware('permission:inventory.move');
+        Route::put('inventory/stores/{store}/levels', [InventoryController::class, 'levels'])->middleware('permission:inventory.manage');
+        Route::post('inventory/receive', [InventoryController::class, 'receive'])->middleware('permission:inventory.manage');
+        Route::post('inventory/transfer', [InventoryController::class, 'transfer'])->middleware('permission:inventory.move');
+        Route::post('inventory/adjust', [InventoryController::class, 'adjust'])->middleware('permission:inventory.manage');
+        Route::get('inventory/valuation', [InventoryController::class, 'valuation'])->middleware('permission:inventory.manage');
+        Route::get('procedures/{procedure}/components', [InventoryController::class, 'components'])->middleware('permission:inventory.view');
+        Route::put('procedures/{procedure}/components', [InventoryController::class, 'setComponents'])->middleware('permission:inventory.manage');
+        Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])->middleware('permission:inventory.manage');
+        Route::get('purchase-orders/suggestions', [PurchaseOrderController::class, 'suggestions'])->middleware('permission:inventory.manage');
+        Route::post('purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('permission:inventory.manage');
+        Route::post('purchase-orders/{po}/order', [PurchaseOrderController::class, 'order'])->middleware('permission:inventory.manage');
+        Route::post('purchase-orders/{po}/receive', [PurchaseOrderController::class, 'receive'])->middleware('permission:inventory.manage');
+        Route::post('purchase-orders/{po}/cancel', [PurchaseOrderController::class, 'cancel'])->middleware('permission:inventory.manage');
 
         // M-02 doctor schedules and free slots
         Route::get('schedules', [ScheduleController::class, 'index'])->middleware('permission:appointments.view');

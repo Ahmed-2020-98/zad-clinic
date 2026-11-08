@@ -19,6 +19,7 @@ final class Permissions
         'billing.view', 'billing.collect', 'billing.discount', 'billing.override', 'billing.void',
         'installments.manage', 'labs.view', 'labs.manage', 'expenses.manage',
         'earnings.view', 'earnings.manage', 'earnings.own',
+        'inventory.view', 'inventory.move', 'inventory.manage',
         'leads.view', 'leads.manage',
         'users.manage', 'settings.manage', 'activity.view',
         'reports.profit',
@@ -34,7 +35,7 @@ final class Permissions
                 'patients.view', 'patients.update', 'appointments.view', 'visits.view', 'visits.manage',
                 'files.view', 'files.upload', 'prescriptions.view', 'prescriptions.create', 'catalog.manage',
                 'treatment.view', 'treatment.manage', 'ortho.manage', 'billing.view',
-                'labs.view', 'earnings.own',
+                'labs.view', 'earnings.own', 'inventory.view',
             ],
             'reception' => [
                 'patients.view', 'patients.create', 'patients.update', 'appointments.view', 'appointments.manage',
@@ -43,9 +44,10 @@ final class Permissions
                 // Reception collects money and may approve a pay-before-service exception (spec).
                 'treatment.view', 'billing.view', 'billing.collect', 'billing.override',
                 // Spec: reception handles installments and labs for its branch.
-                'installments.manage', 'labs.view', 'labs.manage',
+                'installments.manage', 'labs.view', 'labs.manage', 'inventory.view',
             ],
-            'assistant' => ['patients.view', 'visits.view', 'files.view', 'files.upload', 'treatment.view'],
+            // Spec: the assistant pulls from and refills the stores.
+            'assistant' => ['patients.view', 'visits.view', 'files.view', 'files.upload', 'treatment.view', 'inventory.view', 'inventory.move'],
         ];
     }
 }

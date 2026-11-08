@@ -58,3 +58,8 @@ export function formatMonth(month: string, locale: string) {
 export function formatPercent(bp: number | null | undefined) {
   return bp == null ? "—" : `${(bp / 100).toLocaleString("en", { maximumFractionDigits: 2 })}%`;
 }
+
+/** Stock quantities can be fractional (0.25 syringe). */
+export function formatQty(n: number | null | undefined, locale: string) {
+  return (n ?? 0).toLocaleString(locale === "ar" ? "ar-EG" : "en-GB", { maximumFractionDigits: 2 });
+}

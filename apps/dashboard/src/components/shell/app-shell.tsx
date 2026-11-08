@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { CalendarDays, ClipboardList, Coins, HandCoins, Inbox, LogOut, Menu, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
+import { Boxes, CalendarDays, ClipboardList, Coins, HandCoins, Inbox, LogOut, Menu, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,6 +21,7 @@ const NAV = [
   { href: "/patients", key: "patients", icon: Users, permission: "patients.view" },
   { href: "/cashbox", key: "cashbox", icon: Wallet, any: ["billing.collect", "billing.void"] },
   { href: "/finance", key: "finance", icon: Coins, any: FINANCE_PERMISSIONS },
+  { href: "/inventory", key: "inventory", icon: Boxes, permission: "inventory.view" },
   { href: "/my-earnings", key: "myEarnings", icon: HandCoins, role: "doctor" },
   { href: "/leads", key: "leads", icon: Inbox, permission: "leads.view" },
   { href: "/settings", key: "settings", icon: Settings, any: SETTINGS_PERMISSIONS },

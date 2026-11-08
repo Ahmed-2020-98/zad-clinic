@@ -9,6 +9,7 @@ use App\Models\Procedure;
 use App\Models\TreatmentItem;
 use App\Models\User;
 use App\Models\Visit;
+use App\Services\Inventory;
 use App\Services\PatientAccount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -181,6 +182,9 @@ class TreatmentController extends Controller
                     'created_by' => $request->user()->id,
                 ]);
             }
+
+            // M-12: closing the procedure deducts its materials from the clinic's consumable store.
+            (new Inventory($request->user()->id))->consume($item);
 
             return response()->json([
                 'item' => $item->load(self::WITH),

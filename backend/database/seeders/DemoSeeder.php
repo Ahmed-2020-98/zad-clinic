@@ -5,6 +5,11 @@ namespace Database\Seeders;
 use App\Models\Branch;
 use App\Models\Patient;
 use App\Models\DoctorCompensation;
+use App\Models\InventoryItem;
+use App\Models\ProcedureComponent;
+use App\Models\StockMovement;
+use App\Models\Store;
+use App\Services\Inventory;
 use App\Models\Lab;
 use App\Models\LabPrice;
 use App\Models\Procedure;
@@ -78,6 +83,32 @@ class DemoSeeder extends Seeder
         $lab = Lab::firstOrCreate(['name' => 'معمل تجريبي'], ['phone' => '0500000000']);
         foreach (['تاج زيركون' => 1200, 'تاج بورسلين' => 600] as $name => $egp) {
             LabPrice::updateOrCreate(['lab_id' => $lab->id, 'procedure_id' => Procedure::where('name_ar', $name)->value('id')], ['price' => $egp * 100]);
+        }
+
+        // Demo inventory: items, what each procedure uses, opening stock in the main stores, and levels.
+        $items = [
+            'سرنجة حشو عصب' => ['سرنجة', 150, ['حشو عصب' => 0.25]],
+            'كومبوزيت' => ['أنبوبة', 400, ['حشو كومبوزيت' => 0.1, 'حشو أسنان لبنية' => 0.05]],
+            'بنج كاربيول' => ['كاربيول', 15, ['حشو عصب' => 1, 'خلع عادي' => 1, 'خلع جراحي' => 2, 'حشو كومبوزيت' => 1]],
+            'جوانتي' => ['علبة', 180, ['كشف واستشارة' => 0.02, 'حشو عصب' => 0.02, 'خلع عادي' => 0.02]],
+        ];
+        $inv = new Inventory($owner->id);
+        foreach ($items as $name => [$unit, $cost, $uses]) {
+            $item = InventoryItem::firstOrCreate(['name' => $name], ['unit' => $unit]);
+            foreach ($uses as $procedure => $qty) {
+                ProcedureComponent::updateOrCreate(['procedure_id' => Procedure::where('name_ar', $procedure)->value('id'), 'item_id' => $item->id], ['qty' => (int) round($qty * 10000)]);
+            }
+            foreach ([$mn, $ms] as $branch) {
+                $main = Store::where('branch_id', $branch->id)->where('type', 'main')->first();
+                if (! StockMovement::where('store_id', $main->id)->where('item_id', $item->id)->exists()) {
+                    $inv->receive($main, $item->id, 20 * 10000, $cost * 100, notes: 'جرد افتتاحي تجريبي');
+                }
+                $main->levels()->updateOrCreate(['item_id' => $item->id], ['min_qty' => 5 * 10000, 'par_qty' => 20 * 10000]);
+                Store::where('branch_id', $branch->id)->where('type', 'sub')->first()->levels()->updateOrCreate(['item_id' => $item->id], ['min_qty' => 3 * 10000, 'par_qty' => 8 * 10000]);
+                foreach (Store::where('branch_id', $branch->id)->where('type', 'consumable')->get() as $store) {
+                    $store->levels()->updateOrCreate(['item_id' => $item->id], ['min_qty' => 1 * 10000, 'par_qty' => 2 * 10000]);
+                }
+            }
         }
 
         $patients = [

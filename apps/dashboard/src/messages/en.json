@@ -49,7 +49,8 @@
     "settings": "Settings",
     "cashbox": "Cash box",
     "finance": "Finance",
-    "myEarnings": "My earnings"
+    "myEarnings": "My earnings",
+    "inventory": "Inventory"
   },
   "auth": {
     "title": "Sign in",
@@ -362,6 +363,11 @@
           "view": "All doctors' earnings",
           "manage": "Pay schemes & payouts",
           "own": "Own earnings (doctor)"
+        },
+        "inventory": {
+          "view": "View inventory",
+          "move": "Pull & refill between stores",
+          "manage": "Manage inventory & purchasing"
         }
       }
     },
@@ -719,5 +725,75 @@
     "formula": "Net = price − discount − lab cost",
     "noCases": "No completed cases this month",
     "details": "Details"
+  },
+  "inventory": {
+    "tabs": {
+      "stores": "Stores",
+      "purchasing": "Purchasing",
+      "items": "Items & components",
+      "valuation": "Stock value"
+    },
+    "types": {
+      "main": "Main",
+      "sub": "Sub",
+      "consumable": "Consumable"
+    },
+    "item": "Item",
+    "unit": "Unit",
+    "qty": "Qty",
+    "min": "Min",
+    "par": "Par",
+    "low": "Low",
+    "shortage": "Shortage",
+    "none": "This store is empty",
+    "refill": "Refill from {store}",
+    "refillTitle": "Refill store",
+    "refillHint": "Quantities to bring each item up to par, limited to what {store} holds.",
+    "refillNothing": "Everything is at par.",
+    "refillDo": "Refill now",
+    "transfer": "Transfer",
+    "to": "To",
+    "from": "From",
+    "levels": "Levels",
+    "receive": "Direct receipt",
+    "adjust": "Stock adjustment",
+    "adjustHint": "Positive adds (needs unit cost), negative removes.",
+    "unitCost": "Unit cost (EGP)",
+    "reason": "Reason",
+    "movements": "Movements",
+    "moveTypes": {
+      "receipt": "Receipt",
+      "transfer_in": "Transfer in",
+      "transfer_out": "Transfer out",
+      "consumption": "Used",
+      "adjustment": "Adjustment"
+    },
+    "newItem": "New item",
+    "name": "Item name",
+    "category": "Category",
+    "components": "Procedure components",
+    "componentsHint": "Quantity of each item used per procedure. E.g. a syringe for 4 cases = 0.25",
+    "procedure": "Procedure",
+    "addComponent": "Add item",
+    "suggestions": "Items below minimum in the main store",
+    "createPo": "Order the suggestions",
+    "newPo": "New purchase order",
+    "supplier": "Supplier",
+    "po": "PO #{id}",
+    "order": "Mark ordered",
+    "receivePo": "Receive goods",
+    "cancelPo": "Cancel",
+    "total": "Total",
+    "noSuggestions": "Nothing is low",
+    "addLine": "Add item",
+    "poStatus": {
+      "draft": "Draft",
+      "ordered": "Ordered",
+      "received": "Received",
+      "cancelled": "Cancelled"
+    },
+    "valuationHint": "Stock valued at each batch's purchase price (Zakat basis).",
+    "allBranches": "All branches",
+    "value": "Value"
   }
 }

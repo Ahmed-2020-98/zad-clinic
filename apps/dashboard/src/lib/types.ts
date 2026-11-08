@@ -296,3 +296,36 @@ export type EarningsReport = {
   payouts: { id: number; amount: number; method: PaymentMethod; notes: string | null; created_at: string; creator: Person }[];
 };
 export type EarningsIndex = { month: string; doctors: { doctor: Person; scheme: Scheme | null; totals: EarningsTotals; missing_rates: string[] }[] };
+
+export type InventoryItem = { id: number; name: string; unit: string; category: string | null; is_active: boolean };
+export type StoreType = "main" | "sub" | "consumable";
+export type StockLine = { item_id: number; qty: number; min: number | null; par: number | null; low: boolean };
+export type StoreStock = { id: number; type: StoreType; name: string; parent_id: number | null; clinic_id: number | null; stock: StockLine[] };
+export type StoresResponse = { items: InventoryItem[]; stores: StoreStock[] };
+export type RefillRow = { item_id: number; have: number; par: number; need: number; available: number; qty: number };
+export type StockMove = {
+  id: number;
+  type: "receipt" | "transfer_in" | "transfer_out" | "consumption" | "adjustment";
+  quantity: number;
+  notes: string | null;
+  created_at: string;
+  batch_id: number | null;
+  item: { id: number; name: string; unit: string };
+  creator: Person;
+  batch: { id: number; unit_cost: number } | null;
+};
+export type PurchaseOrder = {
+  id: number;
+  supplier: string;
+  status: "draft" | "ordered" | "received" | "cancelled";
+  ordered_on: string | null;
+  received_on: string | null;
+  notes: string | null;
+  created_at: string;
+  total: number;
+  creator: Person;
+  lines: { id: number; item: { id: number; name: string; unit: string }; quantity: number; unit_cost: number }[];
+};
+export type PoSuggestion = { item: { id: number; name: string; unit: string }; have: number; min: number; quantity: number; unit_cost: number };
+export type Valuation = { items: { item_id: number; name: string; quantity: number; value: number }[]; total: number };
+export type Component = { item_id: number; item: { id: number; name: string; unit: string }; quantity: number };

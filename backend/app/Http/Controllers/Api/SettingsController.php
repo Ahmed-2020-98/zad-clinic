@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\Clinic;
+use App\Models\Store;
 use App\Support\Permissions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,6 +39,7 @@ class SettingsController extends Controller
     {
         $data = $request->validate(['name' => ['required', 'string', 'max:100', Rule::unique('clinics')->where('branch_id', $branch->id)]]);
         $clinic = $branch->clinics()->create($data);
+        Store::ensureForBranch($branch); // every clinic gets its consumable store
         activity('settings')->performedOn($clinic)->causedBy($request->user())->log('clinic_created');
 
         return response()->json($clinic, 201);

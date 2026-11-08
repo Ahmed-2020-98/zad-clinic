@@ -276,5 +276,15 @@
     "This installment plan is not active.": "خطة التقسيط دي مش شغالة.",
     "This installment is already paid.": "القسط ده اتدفع بالفعل.",
     "Installment :n of plan #:id": "القسط :n من خطة رقم :id",
-    "The payout is larger than what is still owed for this month.": "المبلغ أكبر من المتبقي للطبيب عن الشهر ده."
+    "The payout is larger than what is still owed for this month.": "المبلغ أكبر من المتبقي للطبيب عن الشهر ده.",
+    "Not enough stock in :store.": "الكمية مش كفاية في :store.",
+    "Shortage": "عجز",
+    "Enter the unit cost for added stock.": "اكتب تكلفة الوحدة للكمية المضافة.",
+    "Transfers between branches go from main store to main store.": "التحويل بين الفروع بيكون من المخزن الرئيسي للمخزن الرئيسي.",
+    "Refill to par level": "تعويض للحد المطلوب",
+    "Switch to the store's branch first.": "اختار فرع المخزن الأول.",
+    "Purchase order #:id": "أمر شراء رقم :id",
+    "This purchase order can no longer be cancelled.": "أمر الشراء ده ماينفعش يتلغي دلوقتي.",
+    "This purchase order is not in the right state.": "أمر الشراء مش في الحالة المناسبة للخطوة دي.",
+    "Shortage settled": "تسوية العجز"
 }
