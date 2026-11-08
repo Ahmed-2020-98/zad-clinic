@@ -1,0 +1,14 @@
+{
+  "name": "zad",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "scripts": {
+    "dev": "pnpm --parallel --filter dashboard --filter site dev",
+    "dev:api": "cd backend && php artisan serve",
+    "build": "pnpm -r --filter ./apps/* build",
+    "lint": "pnpm -r --filter ./apps/* lint",
+    "typecheck": "pnpm -r typecheck",
+    "test:api": "cd backend && ./vendor/bin/pest",
+    "api:types": "cd backend && php artisan scramble:export --path=../packages/api-client/openapi.json && cd .. && pnpm --filter @zad/api-client generate"
+  }
+}

@@ -1,0 +1,72 @@
+/*
+ * Zad brand tokens, taken from the logo: petrol #02505F and gold #FFC352.
+ * Shared by the dashboard and the public site. Import after "tailwindcss".
+ */
+:root {
+  --zad-petrol: #02505f;
+  --zad-petrol-700: #01404c;
+  --zad-petrol-50: #e8f2f3;
+  --zad-gold: #ffc352;
+  --zad-gold-600: #e9a92c;
+
+  --background: #f6f8f8;
+  --surface: #ffffff;
+  --surface-muted: #eef3f4;
+  --foreground: #0f2a30;
+  --muted: #5b7076;
+  --border: #dbe4e6;
+  --primary: var(--zad-petrol);
+  --primary-foreground: #ffffff;
+  --accent: var(--zad-gold);
+  --accent-foreground: #3a2a00;
+  --danger: #c0392b;
+  --danger-soft: #fdecea;
+  --success: #1e8a5a;
+  --success-soft: #e6f5ee;
+  --warning: #b7791f;
+  --warning-soft: #fff6e0;
+  --ring: #2b8494;
+}
+
+:root[data-theme="dark"] {
+  --background: #071a1f;
+  --surface: #0c252b;
+  --surface-muted: #11313a;
+  --foreground: #e6f0f1;
+  --muted: #93aab0;
+  --border: #1d3d45;
+  --primary: #3fa3b4;
+  --primary-foreground: #04161a;
+  --accent: var(--zad-gold);
+  --accent-foreground: #2a1e00;
+  --danger: #ff7b6b;
+  --danger-soft: #3a1714;
+  --success: #4cc38a;
+  --success-soft: #0f2e22;
+  --warning: #f2b84b;
+  --warning-soft: #33270c;
+  --ring: #5cc0d0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-ring: var(--ring);
+  --color-petrol: var(--zad-petrol);
+  --color-gold: var(--zad-gold);
+  --font-sans: var(--font-plex-arabic), system-ui, sans-serif;
+}

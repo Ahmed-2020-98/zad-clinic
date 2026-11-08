@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@zad/ui/tokens.css";
+
+html {
+  scroll-behavior: smooth;
+}

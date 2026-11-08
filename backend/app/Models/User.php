@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Spatie\Permission\Traits\HasRoles;
+
+class User extends Authenticatable
+{
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, HasRoles, Notifiable;
+
+    /** Roles that may see every branch. */
+    public const GLOBAL_ROLES = ['owner', 'admin'];
+
+    /** Roles that must use two-factor authentication. */
+    public const TWO_FACTOR_ROLES = ['owner', 'admin'];
+
+    protected $fillable = ['name', 'email', 'phone', 'password', 'locale', 'is_active'];
+
+    protected $hidden = ['password', 'remember_token', 'two_factor_secret'];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_confirmed_at' => 'datetime',
+        ];
+    }
+
+    public function branches(): BelongsToMany
+    {
+        return $this->belongsToMany(Branch::class);
+    }
+
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(DoctorSchedule::class);
+    }
+
+    public function seesAllBranches(): bool
+    {
+        return $this->hasAnyRole(self::GLOBAL_ROLES);
+    }
+
+    public function requiresTwoFactor(): bool
+    {
+        return $this->hasAnyRole(self::TWO_FACTOR_ROLES);
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
+    }
+
+    /** Branch ids this user may work in. */
+    public function accessibleBranchIds(): array
+    {
+        return $this->seesAllBranches()
+            ? Branch::query()->pluck('id')->all()
+            : $this->branches()->pluck('branches.id')->all();
+    }
+
+    public function canAccessBranch(int $branchId): bool
+    {
+        return in_array($branchId, $this->accessibleBranchIds(), true);
+    }
+}

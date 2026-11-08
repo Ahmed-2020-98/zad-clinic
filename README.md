@@ -1,0 +1,48 @@
+# Zad Dental Center system
+
+Operating system for Zad Dental Center (two branches, seven clinics). Spec: `.scratch/zad-system/spec.md`. Decisions: `docs/adr/`. Vocabulary: `GLOSSARY.md`.
+
+| Part | Path | Stack |
+|---|---|---|
+| API | `backend/` | Laravel 13, MySQL 8, Sanctum (cookie), spatie permission & activity log, Pest |
+| Dashboard | `apps/dashboard` | Next.js 16, Tailwind 4, TanStack Query, next-intl (ar/en, RTL) |
+| Public site | `apps/site` | Next.js 16, static |
+| Shared | `packages/ui`, `packages/api-client` | brand tokens; types generated from the API's OpenAPI |
+
+## Run locally
+
+Requirements: PHP 8.3+, Composer, MySQL 8+, Node 22+, pnpm 9.
+
+```bash
+cd backend && composer install && cp .env.example .env && php artisan key:generate
+mysql -uroot -e "CREATE DATABASE zad CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+php artisan migrate --seed
+cd .. && pnpm install
+```
+
+Start the API with upload limits large enough for 4 MB chunks (the CLI often has no php.ini):
+
+```bash
+cd backend/public && php -d upload_max_filesize=16M -d post_max_size=20M -S 127.0.0.1:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+```
+
+Then `pnpm dev` (dashboard on :3000, site on :3001). For local work set `QUEUE_CONNECTION=sync` in `backend/.env`, or run `php artisan queue:work`.
+
+Demo accounts (password `password`, development seed only): owner `01000000001` (asks to set up 2FA), admin `01000000002`, doctors `01000000003` / `01000000004`, reception `01000000005` (Monyet El-Nasr) / `01000000006` (Mansoura), assistant `01000000007`.
+
+## Checks
+
+```bash
+pnpm test:api      # Pest
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm api:types     # regenerate packages/api-client after API changes
+```
+
+## Production notes (Hostinger Cloud)
+
+- PHP: `upload_max_filesize` ≥ 8M, `post_max_size` ≥ 10M.
+- Queue: `QUEUE_CONNECTION=database`, cron every minute: `php artisan schedule:run` and `php artisan queue:work --stop-when-empty` (ADR 0008).
+- Dashboard and API must share a parent domain; the dashboard proxies `/api` and `/sanctum` to `API_URL`.
+- Medical file storage for production is still open (issue 09).

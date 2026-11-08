@@ -1,0 +1,57 @@
+{
+  "app": { "name": "Zad Center", "tagline": "Center management" },
+  "common": {
+    "save": "Save", "cancel": "Cancel", "close": "Close", "search": "Search", "loading": "Loading…",
+    "empty": "Nothing here yet", "edit": "Edit", "add": "Add", "back": "Back", "print": "Print",
+    "yes": "Yes", "no": "No", "optional": "optional", "error": "Something went wrong, please try again", "saved": "Saved",
+    "today": "Today", "minutes": "{count} min", "years": "{count} y", "all": "All", "next": "Next", "previous": "Previous"
+  },
+  "nav": {
+    "today": "Today", "queue": "My queue", "appointments": "Appointments", "patients": "Patients", "leads": "Booking requests",
+    "logout": "Log out", "branch": "Branch", "language": "العربية", "theme": "Dark mode"
+  },
+  "auth": {
+    "title": "Sign in", "login": "Mobile or email", "password": "Password", "remember": "Remember me",
+    "submit": "Sign in", "code": "Authenticator code (6 digits)", "codeTitle": "Two-factor check", "codeHint": "Open your authenticator app and enter the code.",
+    "verify": "Verify", "setupTitle": "Set up two-factor authentication", "setupHint": "Your account needs two-factor authentication. Scan the code with Google or Microsoft Authenticator, then enter the code.",
+    "manualKey": "Or enter this key manually:"
+  },
+  "roles": { "owner": "Owner", "admin": "Admin", "doctor": "Doctor", "reception": "Reception", "assistant": "Assistant" },
+  "patients": {
+    "title": "Patients", "new": "New patient", "searchHint": "Search by name, mobile or file number", "fileNumber": "File no.",
+    "fullName": "Full name", "birthYear": "Birth year", "age": "Age", "gender": "Gender", "male": "Male", "female": "Female",
+    "phone": "Mobile", "phoneAlt": "Other mobile", "referral": "Referral source", "diseases": "Chronic diseases", "allergies": "Allergies",
+    "medicalNotes": "Medical notes", "notes": "Notes", "allergyWarning": "Allergy alert", "noAllergies": "No recorded allergies",
+    "tabs": { "overview": "Overview", "visits": "Visits", "files": "Medical file", "prescriptions": "Prescriptions" },
+    "commaHint": "Separate items with commas",
+    "sources": { "facebook": "Facebook", "instagram": "Instagram", "tiktok": "TikTok", "google": "Google", "friend": "Friend/relative", "doctor": "Doctor referral", "walk_in": "Walk-in", "other": "Other" }
+  },
+  "appointments": {
+    "title": "Appointments", "new": "Book appointment", "patient": "Patient", "doctor": "Doctor", "clinic": "Clinic", "date": "Date",
+    "from": "From", "to": "To", "duration": "Duration", "notes": "Notes", "cancel": "Cancel appointment", "noShow": "No-show",
+    "checkIn": "Check in", "free": "Free",
+    "status": { "booked": "Booked", "attended": "Attended", "cancelled": "Cancelled", "no_show": "No-show" }
+  },
+  "visits": {
+    "board": "Today's flow", "walkIn": "Walk-in patient", "waiting": "Waiting", "inside": "With doctor", "out": "Checked out",
+    "closed": "Closed", "wait": "Wait time", "start": "Call in", "checkOut": "Check out", "complete": "Case complete",
+    "followUp": "Needs follow-up", "arrivedAt": "Arrived", "queueTitle": "My queue", "nobodyWaiting": "Nobody is waiting",
+    "newArrival": "New arrival: {name}", "soundOn": "Sound alert on", "soundOff": "Enable sound alert",
+    "status": { "arrived": "Arrived", "in_progress": "With doctor", "checked_out": "Checked out", "completed": "Completed", "needs_follow_up": "Needs follow-up" }
+  },
+  "files": {
+    "upload": "Upload file", "type": "File type", "title": "Title", "takenOn": "Taken on", "choose": "Choose a file",
+    "uploading": "Uploading {percent}%", "processing": "Saving…", "done": "File uploaded", "open": "Open", "download": "Download",
+    "viewer": "3D viewer", "noPreview": "No preview for this type; download it instead.", "permanent": "Medical files are kept permanently and are never deleted.",
+    "types": { "panorama": "Panorama", "cbct": "CBCT", "photo_before": "Before photo", "photo_after": "After photo", "stl": "STL", "dicom": "DICOM", "other": "Other" }
+  },
+  "prescriptions": {
+    "new": "New prescription", "template": "Template", "applyTemplate": "Apply template", "drug": "Drug", "dose": "Dose", "frequency": "Frequency",
+    "duration": "Duration", "instructions": "Instructions", "addDrug": "Add drug", "issue": "Issue prescription", "issuedBy": "Dr. {name}", "rx": "Prescription"
+  },
+  "leads": {
+    "title": "Booking requests", "name": "Name", "phone": "Mobile", "service": "Service", "preferredDate": "Preferred date",
+    "message": "Message", "source": "Source", "createdAt": "Requested",
+    "status": { "new": "New", "contacted": "Contacted", "booked": "Booked", "lost": "Lost" }
+  }
+}

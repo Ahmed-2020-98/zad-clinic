@@ -1,0 +1,57 @@
+{
+  "app": { "name": "مركز زاد", "tagline": "نظام إدارة المركز" },
+  "common": {
+    "save": "حفظ", "cancel": "إلغاء", "close": "إغلاق", "search": "بحث", "loading": "جارٍ التحميل…",
+    "empty": "لا توجد بيانات", "edit": "تعديل", "add": "إضافة", "back": "رجوع", "print": "طباعة",
+    "yes": "نعم", "no": "لا", "optional": "اختياري", "error": "حدث خطأ، حاول مرة أخرى", "saved": "تم الحفظ",
+    "today": "اليوم", "minutes": "{count} د", "years": "{count} سنة", "all": "الكل", "next": "التالي", "previous": "السابق"
+  },
+  "nav": {
+    "today": "اليوم", "queue": "قائمة انتظاري", "appointments": "المواعيد", "patients": "المرضى", "leads": "طلبات الحجز",
+    "logout": "تسجيل الخروج", "branch": "الفرع", "language": "English", "theme": "الوضع الليلي"
+  },
+  "auth": {
+    "title": "تسجيل الدخول", "login": "رقم الموبايل أو البريد", "password": "كلمة المرور", "remember": "تذكرني",
+    "submit": "دخول", "code": "كود التطبيق (6 أرقام)", "codeTitle": "التحقق الثنائي", "codeHint": "افتح تطبيق Authenticator واكتب الكود الظاهر.",
+    "verify": "تحقق", "setupTitle": "تفعيل التحقق الثنائي", "setupHint": "حسابك يحتاج تحقق ثنائي. امسح الكود بتطبيق Google Authenticator أو Microsoft Authenticator، ثم اكتب الكود.",
+    "manualKey": "أو أدخل المفتاح يدويًا:"
+  },
+  "roles": { "owner": "مالك", "admin": "أدمن", "doctor": "طبيب", "reception": "استقبال", "assistant": "مساعدة" },
+  "patients": {
+    "title": "المرضى", "new": "مريض جديد", "searchHint": "ابحث بالاسم أو الموبايل أو رقم الملف", "fileNumber": "رقم الملف",
+    "fullName": "الاسم الرباعي", "birthYear": "سنة الميلاد", "age": "السن", "gender": "النوع", "male": "ذكر", "female": "أنثى",
+    "phone": "الموبايل", "phoneAlt": "موبايل آخر", "referral": "مصدر المعرفة", "diseases": "الأمراض المزمنة", "allergies": "الحساسية",
+    "medicalNotes": "ملاحظات طبية", "notes": "ملاحظات", "allergyWarning": "تنبيه حساسية", "noAllergies": "لا توجد حساسية مسجلة",
+    "tabs": { "overview": "نظرة عامة", "visits": "الزيارات", "files": "الملف الطبي", "prescriptions": "الروشتات" },
+    "commaHint": "افصل بين العناصر بفاصلة",
+    "sources": { "facebook": "فيسبوك", "instagram": "إنستجرام", "tiktok": "تيك توك", "google": "جوجل", "friend": "صديق/قريب", "doctor": "ترشيح طبيب", "walk_in": "مرّ على المركز", "other": "أخرى" }
+  },
+  "appointments": {
+    "title": "المواعيد", "new": "حجز موعد", "patient": "المريض", "doctor": "الطبيب", "clinic": "العيادة", "date": "التاريخ",
+    "from": "من", "to": "إلى", "duration": "المدة", "notes": "ملاحظات", "cancel": "إلغاء الموعد", "noShow": "لم يحضر",
+    "checkIn": "تسجيل وصول", "free": "متاح",
+    "status": { "booked": "محجوز", "attended": "حضر", "cancelled": "ملغي", "no_show": "لم يحضر" }
+  },
+  "visits": {
+    "board": "حركة اليوم", "walkIn": "مريض بدون موعد", "waiting": "في الانتظار", "inside": "عند الطبيب", "out": "خرج",
+    "closed": "انتهت", "wait": "وقت الانتظار", "start": "دخول المريض", "checkOut": "خروج", "complete": "اكتملت الحالة",
+    "followUp": "تحتاج متابعة", "arrivedAt": "وصل", "queueTitle": "قائمة انتظاري", "nobodyWaiting": "لا يوجد مرضى في الانتظار",
+    "newArrival": "وصل مريض جديد: {name}", "soundOn": "التنبيه الصوتي مفعل", "soundOff": "فعّل التنبيه الصوتي",
+    "status": { "arrived": "وصل", "in_progress": "عند الطبيب", "checked_out": "خرج", "completed": "اكتملت", "needs_follow_up": "تحتاج متابعة" }
+  },
+  "files": {
+    "upload": "رفع ملف", "type": "نوع الملف", "title": "عنوان", "takenOn": "تاريخ التصوير", "choose": "اختر ملفًا",
+    "uploading": "جارٍ الرفع {percent}%", "processing": "جارٍ الحفظ…", "done": "تم رفع الملف", "open": "فتح", "download": "تنزيل",
+    "viewer": "عارض ثلاثي الأبعاد", "noPreview": "لا يوجد عرض لهذا النوع، يمكنك تنزيله.", "permanent": "الملفات الطبية محفوظة بشكل دائم ولا تُحذف.",
+    "types": { "panorama": "بانوراما", "cbct": "CBCT", "photo_before": "صورة قبل", "photo_after": "صورة بعد", "stl": "STL", "dicom": "DICOM", "other": "أخرى" }
+  },
+  "prescriptions": {
+    "new": "روشتة جديدة", "template": "قالب", "applyTemplate": "تطبيق قالب", "drug": "الدواء", "dose": "الجرعة", "frequency": "التكرار",
+    "duration": "المدة", "instructions": "تعليمات", "addDrug": "إضافة دواء", "issue": "إصدار الروشتة", "issuedBy": "د. {name}", "rx": "روشتة طبية"
+  },
+  "leads": {
+    "title": "طلبات الحجز", "name": "الاسم", "phone": "الموبايل", "service": "الخدمة", "preferredDate": "التاريخ المفضل",
+    "message": "رسالة", "source": "المصدر", "createdAt": "وقت الطلب",
+    "status": { "new": "جديد", "contacted": "تم التواصل", "booked": "تم الحجز", "lost": "لم يكمل" }
+  }
+}

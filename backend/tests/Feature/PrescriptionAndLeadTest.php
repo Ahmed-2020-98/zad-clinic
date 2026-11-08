@@ -1,0 +1,43 @@
+<?php
+
+use App\Models\Lead;
+use Database\Seeders\CatalogSeeder;
+
+it('issues a prescription from the surgery template with an edited dose', function () {
+    $this->seed(CatalogSeeder::class);
+    $doctor = makeUser('doctor', ['MN']);
+    $patient = makePatient();
+
+    $template = actingInBranch($doctor)->getJson('/api/prescription-templates')->assertOk()->json('0');
+    expect($template['name'])->toBe('روشتة الجراحة');
+
+    $items = $template['items'];
+    $items[1]['dose'] = '2 قرص';
+
+    actingInBranch($doctor)->postJson("/api/patients/{$patient->id}/prescriptions", ['items' => $items])
+        ->assertCreated()
+        ->assertJsonPath('doctor_id', $doctor->id)
+        ->assertJsonCount(3, 'items')
+        ->assertJsonPath('items.1.dose', '2 قرص');
+});
+
+it('reception cannot issue prescriptions', function () {
+    actingInBranch(makeUser('reception'))->postJson('/api/patients/'.makePatient()->id.'/prescriptions', [
+        'items' => [['drug_name' => 'X']],
+    ])->assertForbidden();
+});
+
+it('turns a website booking request into a lead', function () {
+    $this->postJson('/api/public/booking-requests', [
+        'name' => 'هبة محمد', 'phone' => '01099998888', 'branch_code' => 'MS', 'service' => 'تقويم',
+    ])->assertCreated();
+
+    expect(Lead::first())->branch_id->toBe(branch('MS')->id)->source->toBe('website');
+
+    actingInBranch(makeUser('reception', ['MS']), 'MS')->getJson('/api/leads')->assertJsonPath('data.0.name', 'هبة محمد');
+});
+
+it('drops bot submissions caught by the honeypot', function () {
+    $this->postJson('/api/public/booking-requests', ['name' => 'bot', 'phone' => '01099998888', 'website' => 'spam'])
+        ->assertUnprocessable();
+});
