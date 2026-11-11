@@ -44,6 +44,15 @@ pnpm api:types     # regenerate packages/api-client after API changes
 
 ## Production notes (Hostinger Cloud)
 
+Demo deployment: site https://a7mdgmal.online, dashboard https://app.a7mdgmal.online, API https://api.a7mdgmal.online. Redeploy with one command (the API ships the last commit; the apps ship the working tree):
+
+```bash
+scripts/deploy-hostinger.sh all        # or: api | site | dashboard
+```
+
+It needs ssh access to the hosting account (`ZAD_SSH_HOST`, an `~/.ssh/config` alias) and a Hostinger API token (`HOSTINGER_API_TOKEN`). The Next apps are built locally as standalone output because Hostinger's build sandbox cannot run Turbopack's Tailwind step; the header of the script explains the details.
+
+
 - PHP: `upload_max_filesize` ≥ 8M, `post_max_size` ≥ 10M.
 - Queue: `QUEUE_CONNECTION=database`, cron every minute: `php artisan schedule:run` and `php artisan queue:work --stop-when-empty` (ADR 0008).
 - Patient messages (P6): the scheduler sends due reminders every minute (`messages:send`). `MESSAGING_CHANNEL=log` until the WhatsApp provider is chosen; for the Cloud API set `MESSAGING_CHANNEL=whatsapp`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and `MESSAGING_WHATSAPP_TEMPLATES` (see `config/messaging.php`).
