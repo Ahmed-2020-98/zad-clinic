@@ -60,3 +60,20 @@ it('asks for the authenticator code when two-factor is enabled', function () {
         ->assertOk()
         ->assertJsonPath('user.id', $owner->id);
 });
+
+it('skips two-factor entirely when it is switched off', function () {
+    config(['auth.two_factor' => false]);
+    $owner = makeUser('owner', ['MN', 'MS'], ['phone' => '01000000009', 'password' => 'secret123']);
+    $owner->forceFill(['two_factor_secret' => 'x', 'two_factor_confirmed_at' => now()])->save();
+
+    $this->postJson('/api/auth/login', ['login' => '01000000009', 'password' => 'secret123'])
+        ->assertOk()
+        ->assertJsonPath('two_factor', false)
+        ->assertJsonPath('user.two_factor_setup_required', false);
+
+});
+
+it('lets an admin without two-factor use the API when it is switched off', function () {
+    config(['auth.two_factor' => false]);
+    actingInBranch(makeUser('admin', ['MN']))->getJson('/api/patients')->assertOk();
+});

@@ -51,14 +51,18 @@ class User extends Authenticatable
         return $this->hasAnyRole(self::GLOBAL_ROLES);
     }
 
+    /**
+     * TWO_FACTOR_ENABLED=false switches 2FA off for everyone (demo period): nobody is asked to
+     * set it up or for a code. Secrets already saved are kept, so switching it back on restores them.
+     */
     public function requiresTwoFactor(): bool
     {
-        return $this->hasAnyRole(self::TWO_FACTOR_ROLES);
+        return config('auth.two_factor') && $this->hasAnyRole(self::TWO_FACTOR_ROLES);
     }
 
     public function hasTwoFactorEnabled(): bool
     {
-        return $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
+        return config('auth.two_factor') && $this->two_factor_confirmed_at !== null && $this->two_factor_secret !== null;
     }
 
     /** Branch ids this user may work in. */

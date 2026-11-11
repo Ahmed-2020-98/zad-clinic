@@ -4,6 +4,9 @@ use App\Models\User;
 
 return [
 
+    // Two-factor sign-in for owner and admin (spec). Off only while demoing.
+    'two_factor' => (bool) env('TWO_FACTOR_ENABLED', true),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults
