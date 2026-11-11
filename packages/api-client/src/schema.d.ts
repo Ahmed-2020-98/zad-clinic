@@ -304,6 +304,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["contact.index"];
+        put?: never;
+        post: operations["contact.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contacts/{contact}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["contact.update"];
+        trace?: never;
+    };
     "/public/branches": {
         parameters: {
             query?: never;
@@ -895,6 +927,24 @@ export interface paths {
         };
         get: operations["lead.index"];
         put?: never;
+        /** Reception adds a lead from a call, a message or a walk-in */
+        post: operations["lead.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/leads/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which source brings bookings: leads by source and outcome, and new patients by referral */
+        get: operations["lead.report"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -916,6 +966,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["lead.update"];
+        trace?: never;
+    };
+    "/leads/{lead}/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * One click from lead to patient: links the patient with the same mobile, or opens a new file.
+         *     The dashboard then opens the booking dialog; booking marks the lead as booked
+         */
+        post: operations["lead.convert"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/patients/{patient}/files": {
@@ -1577,6 +1647,172 @@ export interface paths {
         patch: operations["settings.updateClinic"];
         trace?: never;
     };
+    "/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/{user}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/{user}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["staff.updateProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/staff/{user}/contracts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new contract closes the one still running the day before it starts */
+        post: operations["staff.storeContract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contracts/{contract}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["staff.endContract"];
+        trace?: never;
+    };
+    "/contracts/{contract}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["staff.document"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * `mine=1` (default for people without tasks.manage): my tasks due on the day plus anything
+         *     still open from before. Managers can list any day, person or status
+         */
+        get: operations["task.index"];
+        put?: never;
+        post: operations["task.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks/{task}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** The assignee moves the task forward: received → started → done. Managers can also cancel */
+        patch: operations["task.transition"];
+        trace?: never;
+    };
+    "/task-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["task.templates"];
+        put?: never;
+        post: operations["task.storeTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/task-templates/{template}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["task.updateTemplate"];
+        trace?: never;
+    };
     "/patients/{patient}/treatment": {
         parameters: {
             query?: never;
@@ -1832,6 +2068,24 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /** Contact */
+        Contact: {
+            id: number;
+            kind: string;
+            name: string;
+            company: string | null;
+            phone: string;
+            phone_alt: string | null;
+            email: string | null;
+            specialty: string | null;
+            notes: string | null;
+            is_active: boolean;
+            created_by: number;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** DoctorCompensation */
         DoctorCompensation: {
             id: number;
@@ -1888,6 +2142,46 @@ export interface components {
             default_duration: string | null;
             default_instructions: string | null;
             is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** EmployeeContract */
+        EmployeeContract: {
+            id: number;
+            user_id: number;
+            type: string;
+            /** Format: date-time */
+            starts_on: string | null;
+            /** Format: date-time */
+            ends_on: string | null;
+            salary: number | null;
+            working_hours: string | null;
+            terms: string | null;
+            document_name: string | null;
+            created_by: number;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            /** @enum {string} */
+            state: "ended" | "active" | "upcoming";
+            has_document: boolean;
+        };
+        /** EmployeeProfile */
+        EmployeeProfile: {
+            id: number;
+            user_id: number;
+            job_title: string | null;
+            national_id: string | null;
+            /** Format: date-time */
+            birth_date: string | null;
+            /** Format: date-time */
+            hired_on: string | null;
+            address: string | null;
+            emergency_contact: string | null;
+            notes: string | null;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -2025,6 +2319,14 @@ export interface components {
             preferred_date: string | null;
             message: string | null;
             status: string;
+            patient_id: number | null;
+            lost_reason: string | null;
+            notes: string | null;
+            created_by: number | null;
+            /** Format: date-time */
+            contacted_at: string | null;
+            /** Format: date-time */
+            converted_at: string | null;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -2175,6 +2477,50 @@ export interface components {
             requires_lab: boolean;
             is_implant: boolean;
             is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** Task */
+        Task: {
+            id: number;
+            branch_id: number;
+            task_template_id: number | null;
+            title: string;
+            description: string | null;
+            assignee_id: number;
+            /** Format: date-time */
+            due_on: string | null;
+            priority: string;
+            status: string;
+            /** Format: date-time */
+            received_at: string | null;
+            /** Format: date-time */
+            started_at: string | null;
+            /** Format: date-time */
+            done_at: string | null;
+            note: string | null;
+            created_by: number | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+            overdue: boolean;
+        };
+        /** TaskTemplate */
+        TaskTemplate: {
+            id: number;
+            branch_id: number;
+            title: string;
+            description: string | null;
+            assignee_id: number;
+            recurrence: string;
+            weekday: number | null;
+            month_day: number | null;
+            priority: string;
+            is_active: boolean;
+            created_by: number;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -3061,6 +3407,75 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "contact.index": {
+        parameters: {
+            query?: {
+                kind?: "supplier" | "technician" | "maintenance" | "lab" | "other" | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contact"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "contact.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contact"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "contact.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The contact ID */
+                contact: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `Contact` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Contact"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
         };
     };
     "directory.publicBranches": {
@@ -4321,7 +4736,9 @@ export interface operations {
     "lead.index": {
         parameters: {
             query?: {
-                status?: string;
+                status?: "new" | "contacted" | "booked" | "lost" | null;
+                source?: "website" | "phone" | "whatsapp" | "facebook" | "instagram" | "tiktok" | "google" | "friend" | "walk_in" | "other" | null;
+                q?: string | null;
             };
             header?: never;
             path?: never;
@@ -4329,39 +4746,92 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Paginated set of `Lead` */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        current_page: number;
                         data: components["schemas"]["Lead"][];
-                        first_page_url: string | null;
-                        from: number | null;
-                        last_page_url: string | null;
-                        last_page: number;
-                        /** @description Generated paginator links. */
-                        links: {
-                            url: string | null;
-                            label: string;
-                            active: boolean;
-                        }[];
-                        next_page_url: string | null;
-                        /** @description Base path for paginator generated URLs. */
-                        path: string | null;
-                        /** @description Number of items shown per page. */
-                        per_page: number;
-                        prev_page_url: string | null;
-                        /** @description Number of the last item in the slice. */
-                        to: number | null;
-                        /** @description Total number of items being paginated. */
-                        total: number;
+                        meta: {
+                            total: number;
+                            last_page: number;
+                        };
+                        counts: unknown[];
                     };
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lead.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    phone: string;
+                    /** @enum {string} */
+                    source: "website" | "phone" | "whatsapp" | "facebook" | "instagram" | "tiktok" | "google" | "friend" | "walk_in" | "other";
+                    service?: string | null;
+                    /** Format: date-time */
+                    preferred_date?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lead"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lead.report": {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        leads: string;
+                        patients: {
+                            source: string;
+                            count: number;
+                        }[];
+                        totals: {
+                            leads: string;
+                            booked: string;
+                            patients: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "lead.update": {
@@ -4374,11 +4844,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    status: "new" | "contacted" | "booked" | "lost";
+                    status?: "new" | "contacted" | "booked" | "lost";
+                    lost_reason?: string | null;
+                    notes?: string | null;
                 };
             };
         };
@@ -4390,6 +4862,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Lead"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "lead.convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The lead ID */
+                lead: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    full_name: string;
+                    phone?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
             401: components["responses"]["AuthenticationException"];
@@ -5822,6 +6326,11 @@ export interface operations {
                             "messages.send",
                             "messages.templates",
                             "followups.view",
+                            "tasks.view",
+                            "tasks.manage",
+                            "hr.manage",
+                            "directory.view",
+                            "directory.manage",
                             "users.manage",
                             "settings.manage",
                             "activity.view",
@@ -5851,7 +6360,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "inventory.view" | "inventory.move" | "inventory.manage" | "leads.view" | "leads.manage" | "messages.view" | "messages.send" | "messages.templates" | "followups.view" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
+                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "inventory.view" | "inventory.move" | "inventory.manage" | "leads.view" | "leads.manage" | "messages.view" | "messages.send" | "messages.templates" | "followups.view" | "tasks.view" | "tasks.manage" | "hr.manage" | "directory.view" | "directory.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
                 };
             };
         };
@@ -5900,6 +6409,11 @@ export interface operations {
                             "messages.send",
                             "messages.templates",
                             "followups.view",
+                            "tasks.view",
+                            "tasks.manage",
+                            "hr.manage",
+                            "directory.view",
+                            "directory.manage",
                             "users.manage",
                             "settings.manage",
                             "activity.view",
@@ -6049,6 +6563,420 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Clinic"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "staff.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        name: string;
+                        phone: string | null;
+                        is_active: boolean;
+                        roles: unknown[];
+                        job_title: string | null;
+                        hired_on: string | null;
+                        contract: {
+                            id: number;
+                            type: string;
+                            /** Format: date-time */
+                            starts_on: string | null;
+                            /** Format: date-time */
+                            ends_on: string | null;
+                            /** @enum {string} */
+                            state: "ended" | "active" | "upcoming";
+                        } | null;
+                        tasks: {
+                            total: number;
+                            done: number;
+                            done_on_time: number;
+                            done_late: number;
+                            open: number;
+                            overdue: number;
+                            /** @description Basis points like every other percentage in the API (ADR 0005). */
+                            completion_rate: number | null;
+                            on_time_rate: number | null;
+                        };
+                    }[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "staff.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user ID */
+                user: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        user: unknown[];
+                        profile: components["schemas"]["EmployeeProfile"] | null;
+                        contracts: components["schemas"]["EmployeeContract"][];
+                        performance: {
+                            tasks: {
+                                total: number;
+                                done: number;
+                                done_on_time: number;
+                                done_late: number;
+                                open: number;
+                                overdue: number;
+                                /** @description Basis points like every other percentage in the API (ADR 0005). */
+                                completion_rate: number | null;
+                                on_time_rate: number | null;
+                            };
+                            work: {
+                                patients_registered: number;
+                                appointments_booked: number;
+                                payments_count: number;
+                                payments_total: number;
+                                procedures_done: number;
+                            };
+                        };
+                        month: string;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "staff.updateProfile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user ID */
+                user: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    job_title?: string | null;
+                    national_id?: string | null;
+                    /** Format: date-time */
+                    birth_date?: string | null;
+                    /** Format: date-time */
+                    hired_on?: string | null;
+                    address?: string | null;
+                    emergency_contact?: string | null;
+                    notes?: string | null;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeProfile"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "staff.storeContract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The user ID */
+                user: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @enum {string} */
+                    type: "full_time" | "part_time" | "contractor" | "trainee";
+                    /** Format: date-time */
+                    starts_on: string;
+                    /** Format: date-time */
+                    ends_on?: string | null;
+                    salary?: number | null;
+                    working_hours?: string | null;
+                    terms?: string | null;
+                    /**
+                     * Format: binary
+                     * @description Maximum file size: 10240 kilobytes.
+                     */
+                    document?: string | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeContract"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "staff.endContract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The contract ID */
+                contract: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    ends_on: string;
+                };
+            };
+        };
+        responses: {
+            /** @description `EmployeeContract` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeContract"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "staff.document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The contract ID */
+                contract: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "task.index": {
+        parameters: {
+            query?: {
+                date?: string | null;
+                assignee_id?: number | null;
+                status?: "open" | "done" | "cancelled" | "overdue" | null;
+                mine?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "task.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: date-time */
+                    due_on: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "task.transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The task ID */
+                task: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "received" | "started" | "done" | "cancelled";
+                    note?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description `Task` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            /** @description An error */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Error overview.
+                         * @example
+                         */
+                        message: string;
+                    };
+                };
+            };
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "task.templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTemplate"][];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "task.storeTemplate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTemplate"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "task.updateTemplate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The template ID */
+                template: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    is_active?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description `TaskTemplate` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskTemplate"];
                 };
             };
             401: components["responses"]["AuthenticationException"];

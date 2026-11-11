@@ -49,18 +49,21 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 });
 
 const control =
-  "w-full rounded-lg border border-border bg-surface px-3 text-sm placeholder:text-muted focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/30 aria-[invalid=true]:border-danger";
+  "rounded-lg border border-border bg-surface px-3 text-sm placeholder:text-muted focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/30 aria-[invalid=true]:border-danger";
+
+/** Full width unless the caller sets a width (w-44, w-auto…): both in one class list would fight. */
+const width = (className?: string) => (/(^|\s)(w-|min-w-|flex-)/.test(className ?? "") ? null : "w-full");
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...props }, ref) {
-  return <input ref={ref} className={clsx(control, "h-10", className)} {...props} />;
+  return <input ref={ref} className={clsx(control, width(className), "h-10", className)} {...props} />;
 });
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...props }, ref) {
-  return <textarea ref={ref} className={clsx(control, "py-2 min-h-20", className)} {...props} />;
+  return <textarea ref={ref} className={clsx(control, width(className), "py-2 min-h-20", className)} {...props} />;
 });
 
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, ...props }, ref) {
-  return <select ref={ref} className={clsx(control, "h-10", className)} {...props} />;
+  return <select ref={ref} className={clsx(control, width(className), "h-10", className)} {...props} />;
 });
 
 export function Field({ label, error, hint, children, className }: { label: ReactNode; error?: string; hint?: ReactNode; children: ReactNode; className?: string }) {

@@ -29,6 +29,20 @@
         "dev"
       ],
       "port": 3001
+    },
+    {
+      "name": "dashboard-3002",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "dashboard",
+        "exec",
+        "next",
+        "dev",
+        "-p",
+        "3002"
+      ],
+      "port": 3002
     }
   ]
 }

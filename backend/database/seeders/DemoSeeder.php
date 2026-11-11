@@ -4,20 +4,26 @@ namespace Database\Seeders;
 
 use App\Models\Appointment;
 use App\Models\Branch;
-use App\Models\InstallmentPlan;
-use App\Models\OrthoCase;
-use App\Models\TreatmentItem;
-use App\Models\Patient;
+use App\Models\Contact;
 use App\Models\DoctorCompensation;
+use App\Models\EmployeeContract;
+use App\Models\EmployeeProfile;
+use App\Models\InstallmentPlan;
 use App\Models\InventoryItem;
+use App\Models\Lab;
+use App\Models\LabPrice;
+use App\Models\Lead;
+use App\Models\OrthoCase;
+use App\Models\Patient;
+use App\Models\Procedure;
 use App\Models\ProcedureComponent;
 use App\Models\StockMovement;
 use App\Models\Store;
-use App\Services\Inventory;
-use App\Models\Lab;
-use App\Models\LabPrice;
-use App\Models\Procedure;
+use App\Models\TaskTemplate;
+use App\Models\TreatmentItem;
 use App\Models\User;
+use App\Services\Inventory;
+use App\Services\TaskGenerator;
 use Illuminate\Database\Seeder;
 
 /**
@@ -130,6 +136,7 @@ class DemoSeeder extends Seeder
         }
 
         $this->leakageCases($mn, $ahmed);
+        $this->hrTasksAndCrm($mn);
     }
 
     /** P6 demo: one case of each leakage alert in Monyet El-Nasr. Created once, then left to age. */
@@ -163,6 +170,54 @@ class DemoSeeder extends Seeder
             foreach ([-20, 10, 40] as $i => $days) {
                 $plan->installments()->create(['number' => $i + 1, 'due_on' => today()->addDays($days), 'amount' => 300000]);
             }
+        }
+    }
+
+    /** P7 demo: recurring tasks, an employee file, the phone directory and leads from several sources. */
+    private function hrTasksAndCrm(Branch $mn): void
+    {
+        $admin = User::where('phone', '01000000002')->first();
+        $reception = User::where('phone', '01000000005')->first();
+        $assistant = User::where('phone', '01000000007')->first();
+
+        foreach ([
+            ['تعقيم الأدوات وتشغيل الأوتوكلاف', $assistant, 'daily', null, null, 'high'],
+            ['مراجعة مواعيد بكرة والاتصال بالمرضى', $reception, 'daily', null, null, 'normal'],
+            ['جرد مستهلك العيادات', $assistant, 'weekly', 4, null, 'normal'],
+            ['تقفيل الخزينة الشهري ومراجعة المصروفات', $reception, 'monthly', null, 1, 'high'],
+        ] as [$title, $who, $recurrence, $weekday, $monthDay, $priority]) {
+            TaskTemplate::firstOrCreate(['branch_id' => $mn->id, 'title' => $title], [
+                'assignee_id' => $who->id, 'recurrence' => $recurrence, 'weekday' => $weekday, 'month_day' => $monthDay,
+                'priority' => $priority, 'created_by' => $admin->id,
+            ]);
+        }
+        TaskGenerator::forDay(today(), $mn->id);
+
+        foreach ([[$reception, 'موظفة استقبال', 650000], [$assistant, 'مساعدة طبيب أسنان', 550000]] as [$user, $title, $salary]) {
+            EmployeeProfile::firstOrCreate(['user_id' => $user->id], ['job_title' => $title, 'hired_on' => '2025-03-01']);
+            EmployeeContract::firstOrCreate(['user_id' => $user->id, 'starts_on' => '2026-01-01'], [
+                'type' => 'full_time', 'salary' => $salary, 'working_hours' => '10 ص – 6 م، 6 أيام', 'created_by' => $admin->id,
+            ]);
+        }
+
+        foreach ([
+            ['supplier', 'شركة المستلزمات (تجريبي)', '01011110001', 'مستلزمات حشو وتخدير'],
+            ['technician', 'فني صيانة الكراسي (تجريبي)', '01011110002', 'صيانة كراسي وكمبروسر'],
+            ['maintenance', 'فني تكييف (تجريبي)', '01011110003', 'تكييف وكهرباء'],
+        ] as [$kind, $name, $phone, $specialty]) {
+            Contact::firstOrCreate(['phone' => $phone], ['kind' => $kind, 'name' => $name, 'specialty' => $specialty, 'created_by' => $admin->id]);
+        }
+
+        foreach ([
+            ['هاني مصطفى', '01066660001', 'facebook', 'new', 'زراعة'],
+            ['ياسمين عادل', '01066660002', 'instagram', 'contacted', 'تبييض'],
+            ['محمد رضا', '01066660003', 'phone', 'lost', 'تقويم'],
+            ['سلمى فتحي', '01066660004', 'whatsapp', 'new', 'حشو عصب'],
+        ] as [$name, $phone, $source, $status, $service]) {
+            Lead::firstOrCreate(['phone' => $phone], [
+                'branch_id' => $mn->id, 'name' => $name, 'source' => $source, 'status' => $status, 'service' => $service,
+                'lost_reason' => $status === 'lost' ? 'السعر' : null, 'created_by' => $reception->id,
+            ]);
         }
     }
 }

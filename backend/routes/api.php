@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AppointmentController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BillingController;
+use App\Http\Controllers\Api\ContactController;
 use App\Http\Controllers\Api\DirectoryController;
 use App\Http\Controllers\Api\EarningsController;
 use App\Http\Controllers\Api\ExpenseController;
@@ -21,6 +22,8 @@ use App\Http\Controllers\Api\ProcedureController;
 use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\SettingsController;
+use App\Http\Controllers\Api\StaffController;
+use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TreatmentController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VisitController;
@@ -202,6 +205,31 @@ Route::middleware('auth:sanctum')->group(function () {
 
         // M-15 leads
         Route::get('leads', [LeadController::class, 'index'])->middleware('permission:leads.view');
+        Route::get('leads/report', [LeadController::class, 'report'])->middleware('permission:leads.view');
+        Route::post('leads', [LeadController::class, 'store'])->middleware('permission:leads.manage');
         Route::patch('leads/{lead}', [LeadController::class, 'update'])->middleware('permission:leads.manage');
+        Route::post('leads/{lead}/convert', [LeadController::class, 'convert'])->middleware('permission:leads.manage');
+
+        // M-15 phone directory
+        Route::get('contacts', [ContactController::class, 'index'])->middleware('permission:directory.view');
+        Route::post('contacts', [ContactController::class, 'store'])->middleware('permission:directory.manage');
+        Route::patch('contacts/{contact}', [ContactController::class, 'update'])->middleware('permission:directory.manage');
+
+        // M-14 tasks
+        Route::get('tasks', [TaskController::class, 'index'])->middleware('permission:tasks.view');
+        Route::get('tasks/assignees', [TaskController::class, 'assignees'])->middleware('permission:tasks.manage');
+        Route::post('tasks', [TaskController::class, 'store'])->middleware('permission:tasks.manage');
+        Route::patch('tasks/{task}/status', [TaskController::class, 'transition'])->middleware('permission:tasks.view');
+        Route::get('task-templates', [TaskController::class, 'templates'])->middleware('permission:tasks.manage');
+        Route::post('task-templates', [TaskController::class, 'storeTemplate'])->middleware('permission:tasks.manage');
+        Route::patch('task-templates/{template}', [TaskController::class, 'updateTemplate'])->middleware('permission:tasks.manage');
+
+        // M-14 employee file, contracts and performance
+        Route::get('staff', [StaffController::class, 'index'])->middleware('permission:hr.manage');
+        Route::get('staff/{user}', [StaffController::class, 'show'])->middleware('permission:hr.manage');
+        Route::put('staff/{user}/profile', [StaffController::class, 'updateProfile'])->middleware('permission:hr.manage');
+        Route::post('staff/{user}/contracts', [StaffController::class, 'storeContract'])->middleware('permission:hr.manage');
+        Route::patch('contracts/{contract}', [StaffController::class, 'endContract'])->middleware('permission:hr.manage');
+        Route::get('contracts/{contract}/document', [StaffController::class, 'document'])->middleware('permission:hr.manage');
     });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { BellRing, Boxes, CalendarDays, ClipboardList, Coins, HandCoins, Inbox, LogOut, Menu, MessageCircle, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
+import { BellRing, BookUser, Boxes, CalendarDays, ClipboardList, Coins, HandCoins, IdCard, Inbox, ListChecks, LogOut, Menu, MessageCircle, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -26,6 +26,9 @@ const NAV = [
   { href: "/follow-ups", key: "followUps", icon: BellRing, permission: "followups.view" },
   { href: "/messages", key: "messages", icon: MessageCircle, permission: "messages.view" },
   { href: "/leads", key: "leads", icon: Inbox, permission: "leads.view" },
+  { href: "/tasks", key: "tasks", icon: ListChecks, permission: "tasks.view" },
+  { href: "/staff", key: "staff", icon: IdCard, permission: "hr.manage" },
+  { href: "/directory", key: "directory", icon: BookUser, permission: "directory.view" },
   { href: "/settings", key: "settings", icon: Settings, any: SETTINGS_PERMISSIONS },
 ] as const;
 

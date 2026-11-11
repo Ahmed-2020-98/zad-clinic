@@ -360,3 +360,131 @@ export type OrthoAlert = FollowUpBase & { doctor: string | null; appliance: stri
 export type ImplantAlert = FollowUpBase & { open_items: string[]; last_contact_on: string; days_since_contact: number };
 export type InstallmentAlert = FollowUpBase & { overdue_count: number; overdue_amount: number; oldest_due_on: string; days_overdue: number };
 export type FollowUpList = { ortho: OrthoAlert[]; implant: ImplantAlert[]; installments: InstallmentAlert[]; total: number };
+
+export type TaskStatus = "assigned" | "received" | "started" | "done" | "cancelled";
+export type TaskItem = {
+  id: number;
+  task_template_id: number | null;
+  title: string;
+  description: string | null;
+  assignee_id: number;
+  due_on: string;
+  priority: "normal" | "high";
+  status: TaskStatus;
+  received_at: string | null;
+  started_at: string | null;
+  done_at: string | null;
+  note: string | null;
+  overdue: boolean;
+  assignee: Person;
+  creator: Person | null;
+};
+export type TaskTemplate = {
+  id: number;
+  title: string;
+  description: string | null;
+  assignee_id: number;
+  recurrence: "daily" | "weekly" | "monthly";
+  weekday: number | null;
+  month_day: number | null;
+  priority: "normal" | "high";
+  is_active: boolean;
+  assignee: Person;
+};
+export type Assignee = Person & { roles: string[] };
+
+export type TaskStats = {
+  total: number;
+  done: number;
+  done_on_time: number;
+  done_late: number;
+  open: number;
+  overdue: number;
+  completion_rate: number | null;
+  on_time_rate: number | null;
+};
+export type WorkStats = { patients_registered: number; appointments_booked: number; payments_count: number; payments_total: number; procedures_done: number };
+export type ContractType = "full_time" | "part_time" | "contractor" | "trainee";
+export type EmployeeContract = {
+  id: number;
+  type: ContractType;
+  starts_on: string;
+  ends_on: string | null;
+  salary: number | null;
+  working_hours: string | null;
+  terms: string | null;
+  document_name: string | null;
+  has_document: boolean;
+  state: "upcoming" | "active" | "ended";
+  created_at: string;
+  creator: Person;
+};
+export type EmployeeProfile = {
+  job_title: string | null;
+  national_id: string | null;
+  birth_date: string | null;
+  hired_on: string | null;
+  address: string | null;
+  emergency_contact: string | null;
+  notes: string | null;
+};
+export type StaffRow = {
+  id: number;
+  name: string;
+  phone: string | null;
+  is_active: boolean;
+  roles: string[];
+  job_title: string | null;
+  hired_on: string | null;
+  contract: Pick<EmployeeContract, "id" | "type" | "starts_on" | "ends_on" | "state"> | null;
+  tasks: TaskStats;
+};
+export type StaffDetail = {
+  user: { id: number; name: string; phone: string | null; email: string | null; is_active: boolean; roles: string[] };
+  profile: EmployeeProfile | null;
+  contracts: EmployeeContract[];
+  performance: { tasks: TaskStats; work: WorkStats };
+  month: string;
+};
+
+export type LeadStatus = "new" | "contacted" | "booked" | "lost";
+export type LeadSource = "website" | "phone" | "whatsapp" | "facebook" | "instagram" | "tiktok" | "google" | "friend" | "walk_in" | "other";
+export type CrmLead = {
+  id: number;
+  branch_id: number | null;
+  name: string;
+  phone: string;
+  source: LeadSource;
+  service: string | null;
+  preferred_date: string | null;
+  message: string | null;
+  notes: string | null;
+  status: LeadStatus;
+  lost_reason: string | null;
+  patient_id: number | null;
+  contacted_at: string | null;
+  converted_at: string | null;
+  created_at: string;
+  patient: Pick<Patient, "id" | "file_number" | "full_name" | "phone"> | null;
+  creator: Person | null;
+};
+export type LeadPage = { data: CrmLead[]; meta: { total: number; last_page: number }; counts: Partial<Record<LeadStatus, number>> };
+export type LeadReport = {
+  leads: { source: LeadSource; total: number; new: number; contacted: number; booked: number; lost: number; conversion: number }[];
+  patients: { source: string; count: number }[];
+  totals: { leads: number; booked: number; patients: number };
+};
+
+export type ContactKind = "supplier" | "technician" | "maintenance" | "lab" | "other";
+export type Contact = {
+  id: number;
+  kind: ContactKind;
+  name: string;
+  company: string | null;
+  phone: string;
+  phone_alt: string | null;
+  email: string | null;
+  specialty: string | null;
+  notes: string | null;
+  is_active: boolean;
+};

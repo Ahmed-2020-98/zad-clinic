@@ -28,6 +28,8 @@ export function TodayView() {
   const appointments = useQuery({
     queryKey: ["appointments", branch?.id, today],
     queryFn: () => apiFetch<Appointment[]>(`/appointments?from=${today}&to=${today}`),
+    // The assistant follows the visit board but has no access to the appointment book.
+    enabled: can("appointments.view"),
     refetchInterval: 30_000,
   });
   const visits = useQuery({
@@ -104,7 +106,8 @@ export function TodayView() {
         </Link>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[22rem_1fr]">
+      <div className={can("appointments.view") ? "grid gap-6 xl:grid-cols-[22rem_1fr]" : "grid gap-6"}>
+        {can("appointments.view") && (
         <Card className="p-4">
           <h2 className="mb-3 font-semibold">
             {t("appointments.title")} <Badge>{upcoming.length}</Badge>
@@ -136,6 +139,7 @@ export function TodayView() {
             </ul>
           )}
         </Card>
+        )}
 
         <div className="grid gap-4 md:grid-cols-2">
           {groups.map((group) => {

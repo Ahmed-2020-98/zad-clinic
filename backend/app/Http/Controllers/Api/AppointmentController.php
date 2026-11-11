@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Clinic;
+use App\Models\Lead;
 use App\Models\User;
 use App\Models\Visit;
 use Illuminate\Http\JsonResponse;
@@ -55,6 +56,8 @@ class AppointmentController extends Controller
 
         $appointment = $this->book($data + ['branch_id' => $branchId, 'created_by' => $request->user()->id]);
         $this->patientMessages($request)->appointmentSaved($appointment);
+        // M-15: a booking closes the patient's open leads as "booked".
+        Lead::where('patient_id', $appointment->patient_id)->whereIn('status', ['new', 'contacted'])->update(['status' => 'booked']);
 
         return response()->json($appointment->load(['patient:id,file_number,full_name,phone', 'doctor:id,name', 'clinic:id,name']), 201);
     }

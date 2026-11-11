@@ -22,6 +22,7 @@ final class Permissions
         'inventory.view', 'inventory.move', 'inventory.manage',
         'leads.view', 'leads.manage',
         'messages.view', 'messages.send', 'messages.templates', 'followups.view',
+        'tasks.view', 'tasks.manage', 'hr.manage', 'directory.view', 'directory.manage',
         'users.manage', 'settings.manage', 'activity.view',
         'reports.profit',
     ];
@@ -36,7 +37,7 @@ final class Permissions
                 'patients.view', 'patients.update', 'appointments.view', 'visits.view', 'visits.manage',
                 'files.view', 'files.upload', 'prescriptions.view', 'prescriptions.create', 'catalog.manage',
                 'treatment.view', 'treatment.manage', 'ortho.manage', 'billing.view',
-                'labs.view', 'earnings.own', 'inventory.view',
+                'labs.view', 'earnings.own', 'inventory.view', 'tasks.view', 'directory.view',
             ],
             'reception' => [
                 'patients.view', 'patients.create', 'patients.update', 'appointments.view', 'appointments.manage',
@@ -48,9 +49,11 @@ final class Permissions
                 'installments.manage', 'labs.view', 'labs.manage', 'inventory.view',
                 // Spec P6: reception follows up leaking cases and sees what was sent to patients.
                 'messages.view', 'messages.send', 'followups.view',
+                // Spec P7: reception keeps the supplier and technician directory.
+                'tasks.view', 'directory.view', 'directory.manage',
             ],
             // Spec: the assistant pulls from and refills the stores.
-            'assistant' => ['patients.view', 'visits.view', 'files.view', 'files.upload', 'treatment.view', 'inventory.view', 'inventory.move'],
+            'assistant' => ['patients.view', 'visits.view', 'files.view', 'files.upload', 'treatment.view', 'inventory.view', 'inventory.move', 'tasks.view', 'directory.view'],
         ];
     }
 }
