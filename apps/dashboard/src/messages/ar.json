@@ -503,7 +503,8 @@
       "cosmetic": "تجميل",
       "pediatric": "أطفال",
       "other": "أخرى",
-      "implant": "زراعة"
+      "implant": "زراعة",
+      "legacy": "مستورد من Dentalore"
     },
     "scopes": {
       "tooth": "لكل سن",

@@ -103,6 +103,16 @@ it('keeps the employee file and contract history', function () {
 
     // The Monyet El-Nasr reception is not in the Mansoura staff list.
     actingInBranch($this->admin, 'MS')->getJson("/api/staff/{$this->reception->id}")->assertNotFound();
+
+    // Spec: the admin manages everyone but the owner and admins; only the owner opens their files.
+    $owner = makeUser('owner', ['MN', 'MS']);
+    $owner->forceFill(['two_factor_secret' => 'x', 'two_factor_confirmed_at' => now()])->save();
+    $otherAdmin = makeUser('admin', ['MN']);
+    actingInBranch($this->admin)->getJson("/api/staff/{$owner->id}")->assertForbidden();
+    actingInBranch($this->admin)->postJson("/api/staff/{$otherAdmin->id}/contracts", ['type' => 'full_time', 'starts_on' => '2026-01-01', 'salary' => 900000])->assertForbidden();
+    expect(collect(actingInBranch($this->admin)->getJson('/api/staff')->json())->pluck('id'))->not->toContain($owner->id)->not->toContain($otherAdmin->id);
+    actingInBranch($owner)->putJson("/api/staff/{$otherAdmin->id}/profile", ['job_title' => 'مدير الفرع'])->assertOk();
+    expect(collect(actingInBranch($owner)->getJson('/api/staff')->json())->pluck('id'))->toContain($otherAdmin->id);
 });
 
 it('adds a lead by hand, converts it to a patient and closes it when booked', function () {
@@ -120,11 +130,14 @@ it('adds a lead by hand, converts it to a patient and closes it when booked', fu
     // Converting again links the same patient.
     actingInBranch($this->reception)->postJson("/api/leads/{$lead['id']}/convert", ['full_name' => 'x'])->assertOk()->assertJsonPath('existing', true);
 
+    // The same patient also asked the Mansoura branch; a booking in Monyet El-Nasr leaves that lead open.
+    $msLead = Lead::create(['branch_id' => branch('MS')->id, 'name' => 'منى', 'phone' => '01099990000', 'source' => 'phone', 'status' => 'contacted', 'patient_id' => $patient->id]);
+
     actingInBranch($this->reception)->postJson('/api/appointments', [
         'clinic_id' => branch('MN')->clinics()->first()->id, 'doctor_id' => $doctor->id, 'patient_id' => $patient->id,
         'starts_at' => '2026-11-12 10:00', 'ends_at' => '2026-11-12 10:30',
     ])->assertCreated();
-    expect(Lead::find($lead['id'])->status)->toBe('booked');
+    expect(Lead::find($lead['id'])->status)->toBe('booked')->and($msLead->fresh()->status)->toBe('contacted');
 
     actingInBranch($this->reception)->patchJson("/api/leads/{$lead['id']}", ['status' => 'lost'])->assertJsonValidationErrors('lost_reason');
 });

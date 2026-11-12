@@ -23,7 +23,7 @@ class LeadController extends Controller
         ]);
         $branchId = $request->attributes->get('branch_id');
 
-        $query = Lead::query()->where(fn ($q) => $q->where('branch_id', $branchId)->orWhereNull('branch_id'));
+        $query = Lead::query()->inBranch($branchId);
         $counts = (clone $query)->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
         $page = $query
@@ -119,7 +119,7 @@ class LeadController extends Controller
         $range = [Carbon::parse($data['from'])->startOfDay(), Carbon::parse($data['to'])->endOfDay()];
         $branchId = $request->attributes->get('branch_id');
 
-        $leads = Lead::query()->where(fn ($q) => $q->where('branch_id', $branchId)->orWhereNull('branch_id'))
+        $leads = Lead::query()->inBranch($branchId)
             ->whereBetween('created_at', $range)
             ->selectRaw('source, status, count(*) as n')->groupBy('source', 'status')->get();
 

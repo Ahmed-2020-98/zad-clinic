@@ -503,7 +503,8 @@
       "cosmetic": "Cosmetic",
       "pediatric": "Pediatric",
       "other": "Other",
-      "implant": "Implant"
+      "implant": "Implant",
+      "legacy": "Imported from Dentalore"
     },
     "scopes": {
       "tooth": "Per tooth",

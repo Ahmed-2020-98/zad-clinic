@@ -36,7 +36,10 @@ class LegacyImport
 
     private array $branches;
 
-    public function __construct(private string $dir, private bool $dryRun = false, private ?int $userId = null)
+    /**
+     * @param  bool  $skipInvalid  keep the valid rows when some rows have errors; by default one bad row saves nothing
+     */
+    public function __construct(private string $dir, private bool $dryRun = false, private ?int $userId = null, private bool $skipInvalid = false)
     {
         $this->branches = Branch::pluck('id', 'code')->all();
         $this->userId ??= User::role('owner')->value('id');
@@ -50,14 +53,16 @@ class LegacyImport
             }
         }
 
-        // A dry run goes through every row inside a transaction that is rolled back.
+        // Every row goes through one transaction. It is kept only on a real run with no bad rows
+        // (or with --skip-invalid), so a failed cut-over leaves the database as it was.
         DB::beginTransaction();
         try {
             $this->patients();
             $this->ledger('charges', 'charge');
             $this->ledger('payments', 'payment');
             $report = $this->report();
-            $this->dryRun ? DB::rollBack() : DB::commit();
+            $report['saved'] = ! $this->dryRun && ($this->errors === [] || $this->skipInvalid);
+            $report['saved'] ? DB::commit() : DB::rollBack();
         } catch (Throwable $e) {
             DB::rollBack();
             throw $e;
@@ -169,17 +174,51 @@ class LegacyImport
         $sourceCharges = $this->counts['charges']['amount'];
         $systemCharges = (int) LedgerEntry::where('legacy_id', 'like', 'charges:%')->sum('amount');
 
+        $reconciliation = [
+            'patients' => ['source' => $sourcePatients, 'system' => $systemPatients, 'match' => $sourcePatients === $systemPatients],
+            'payments' => ['source' => $sourcePayments, 'system' => $systemPayments, 'match' => $sourcePayments === $systemPayments],
+            'charges' => ['source' => $sourceCharges, 'system' => $systemCharges, 'match' => $sourceCharges === $systemCharges],
+        ];
+        // The acceptance check proper: Dentalore's own totals (read off its screens) against this system,
+        // so rows lost while reshaping the export into CSV are caught too.
+        if ($totals = $this->dentaloreTotals()) {
+            $reconciliation['dentalore_patients'] = ['source' => $totals['patients'], 'system' => $systemPatients, 'match' => $totals['patients'] === $systemPatients];
+            $reconciliation['dentalore_payments'] = ['source' => $totals['payments'], 'system' => $systemPayments, 'match' => $totals['payments'] === $systemPayments];
+        }
+
         return [
             'dry_run' => $this->dryRun,
+            'dentalore_totals' => $totals !== null,
             'counts' => $this->counts,
-            'reconciliation' => [
-                'patients' => ['source' => $sourcePatients, 'system' => $systemPatients, 'match' => $sourcePatients === $systemPatients],
-                'payments' => ['source' => $sourcePayments, 'system' => $systemPayments, 'match' => $sourcePayments === $systemPayments],
-                'charges' => ['source' => $sourceCharges, 'system' => $systemCharges, 'match' => $sourceCharges === $systemCharges],
-            ],
+            'reconciliation' => $reconciliation,
             'errors' => array_slice($this->errors, 0, 200),
             'error_count' => count($this->errors),
         ];
+    }
+
+    /**
+     * Optional dentalore-totals.json next to the CSVs: {"patients": 5120, "payments": "1,234,567.50"}.
+     *
+     * @return array{patients: int, payments: int}|null
+     */
+    private function dentaloreTotals(): ?array
+    {
+        $file = "{$this->dir}/dentalore-totals.json";
+        if (! is_file($file)) {
+            return null;
+        }
+        $data = json_decode((string) file_get_contents($file), true);
+        $payments = $this->piasters((string) ($data['payments'] ?? ''));
+        if (! is_array($data) || ! ctype_digit((string) ($data['patients'] ?? '')) || $payments === null) {
+            throw new RuntimeException("{$file} must look like {\"patients\": 5120, \"payments\": \"1234567.50\"}");
+        }
+
+        return ['patients' => (int) $data['patients'], 'payments' => $payments];
+    }
+
+    public static function hasTotals(string $dir): bool
+    {
+        return is_file(rtrim($dir, '/').'/dentalore-totals.json');
     }
 
     /** @return \Generator<int, array<string, string>> line number → row keyed by header */
@@ -210,9 +249,14 @@ class LegacyImport
 
     private function piasters(string $value): ?int
     {
-        $value = str_replace([',', ' ', 'ج.م', 'EGP'], '', strtr(trim($value), self::DIGITS));
+        $value = str_replace([',', '٬', ' ', 'ج.م', 'EGP'], '', strtr(trim($value), self::DIGITS + ['٫' => '.']));
+        // Pounds and piasters are read as text, never through a float (ADR 0005): "1500.5" → 150050.
+        if (! preg_match('/^(\d{1,10})(?:\.(\d{1,2}))?$/', $value, $m)) {
+            return null;
+        }
+        $piasters = (int) $m[1] * 100 + (int) str_pad($m[2] ?? '0', 2, '0');
 
-        return is_numeric($value) && (float) $value > 0 ? (int) round((float) $value * 100) : null;
+        return $piasters > 0 ? $piasters : null;
     }
 
     private function phone(string $value): ?string

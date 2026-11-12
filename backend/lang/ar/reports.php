@@ -15,5 +15,6 @@ return [
         'pediatric' => 'أطفال',
         'other' => 'أخرى',
         'implant' => 'زراعة',
+        'legacy' => 'مستورد من Dentalore',
     ],
 ];

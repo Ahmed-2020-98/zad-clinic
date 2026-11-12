@@ -4927,12 +4927,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Lead"][];
+                        data: string;
                         meta: {
-                            total: number;
-                            last_page: number;
+                            total: string;
+                            last_page: string;
                         };
-                        counts: unknown[];
+                        counts: string;
                     };
                 };
             };
@@ -6875,6 +6875,7 @@ export interface operations {
                                 on_time_rate: number | null;
                             };
                             work: {
+                                /** @description Rows imported from Dentalore are recorded under the importer but are nobody's work here. */
                                 patients_registered: number;
                                 appointments_booked: number;
                                 payments_count: number;

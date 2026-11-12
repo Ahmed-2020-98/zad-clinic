@@ -56,8 +56,8 @@ class AppointmentController extends Controller
 
         $appointment = $this->book($data + ['branch_id' => $branchId, 'created_by' => $request->user()->id]);
         $this->patientMessages($request)->appointmentSaved($appointment);
-        // M-15: a booking closes the patient's open leads as "booked".
-        Lead::where('patient_id', $appointment->patient_id)->whereIn('status', ['new', 'contacted'])->update(['status' => 'booked']);
+        // M-15: a booking closes the patient's open leads in this branch (leads are branch-scoped) as "booked".
+        Lead::inBranch($branchId)->where('patient_id', $appointment->patient_id)->whereIn('status', ['new', 'contacted'])->update(['status' => 'booked']);
 
         return response()->json($appointment->load(['patient:id,file_number,full_name,phone', 'doctor:id,name', 'clinic:id,name']), 201);
     }

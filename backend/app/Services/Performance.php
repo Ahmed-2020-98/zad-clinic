@@ -47,10 +47,11 @@ class Performance
     {
         $range = [$this->from->copy()->startOfDay(), $this->to->copy()->endOfDay()];
         $payments = LedgerEntry::query()->valid()->where('type', 'payment')->where('branch_id', $this->branchId)
-            ->where('created_by', $user->id)->whereBetween('created_at', $range);
+            ->where('created_by', $user->id)->whereNull('legacy_id')->whereBetween('created_at', $range);
 
         return [
-            'patients_registered' => Patient::where('created_by', $user->id)->whereBetween('created_at', $range)->count(),
+            // Rows imported from Dentalore are recorded under the importer but are nobody's work here.
+            'patients_registered' => Patient::where('created_by', $user->id)->whereNull('legacy_id')->whereBetween('created_at', $range)->count(),
             'appointments_booked' => Appointment::inBranch($this->branchId)->where('created_by', $user->id)->whereBetween('created_at', $range)->count(),
             'payments_count' => (clone $payments)->count(),
             'payments_total' => (int) (clone $payments)->sum('amount'),

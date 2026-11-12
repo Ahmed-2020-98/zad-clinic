@@ -11,7 +11,9 @@ use App\Models\OrthoCase;
 use App\Models\Patient;
 use App\Models\Procedure;
 use App\Models\TreatmentItem;
+use App\Models\User;
 use App\Services\LegacyImport;
+use App\Services\Performance;
 use Illuminate\Support\Carbon;
 
 beforeEach(function () {
@@ -130,7 +132,16 @@ it('imports the old system repeatably and reconciles patients and payments (P8 a
         ->and($dry['error_count'])->toBe(2)
         ->and(Patient::count())->toBe(0);
 
-    $report = (new LegacyImport($dir))->run();
+    // A real run with bad rows saves nothing, so a failed cut-over leaves the database as it was.
+    $failed = (new LegacyImport($dir))->run();
+    expect($failed['saved'])->toBeFalse()->and(Patient::count())->toBe(0)->and(LedgerEntry::count())->toBe(0);
+
+    // Dentalore's own totals: one payment was lost while reshaping the export (200 EGP short).
+    file_put_contents("{$dir}/dentalore-totals.json", json_encode(['patients' => 2, 'payments' => '5,700.50']));
+    $report = (new LegacyImport($dir, skipInvalid: true))->run();
+    expect($report['saved'])->toBeTrue()
+        ->and($report['reconciliation']['dentalore_patients']['match'])->toBeTrue()
+        ->and($report['reconciliation']['dentalore_payments'])->toBe(['source' => 570050, 'system' => 550050, 'match' => false]);
     expect($report['reconciliation']['patients'])->toBe(['source' => 2, 'system' => 2, 'match' => true])
         ->and($report['reconciliation']['payments'])->toBe(['source' => 550050, 'system' => 550050, 'match' => true])
         ->and($report['reconciliation']['charges']['match'])->toBeTrue()
@@ -143,16 +154,46 @@ it('imports the old system repeatably and reconciles patients and payments (P8 a
 
     // Balances come out right: P1 was charged 4000 and paid 4000.
     actingInBranch($this->admin)->getJson("/api/patients/{$mahmoud->id}/ledger")->assertJsonPath('account.balance', 0);
+    // Reports for the old months show the imported charges as revenue of their own case type.
+    $march = actingInBranch($this->owner)->getJson('/api/reports/overview?from=2020-03-01&to=2020-03-31&branch=all')->json();
+    expect($march['summary'])->toMatchArray(['revenue' => 400000, 'net' => 400000, 'legacy_charges' => 400000, 'collections' => 300000])
+        ->and($march['by_category'])->toBe([['cases' => 1, 'revenue' => 400000, 'discounts' => 0, 'lab' => 0, 'net' => 400000, 'category' => 'legacy']])
+        ->and($march['by_branch'][0])->toMatchArray(['branch_id' => branch('MN')->id, 'cases' => 1, 'net' => 400000])
+        ->and($march['by_doctor'])->toBe([]);
+
     // Staff can still find patients by their old file number.
     actingInBranch($this->admin)->getJson('/api/patients?q=1002')->assertJsonPath('data.0.legacy_file_number', '1002');
     // Nobody was messaged about imported data.
     expect(Message::count())->toBe(0);
 
+    // Imported payments are recorded under the importer but count as nobody's work.
+    $owner = User::role('owner')->first();
+    expect(LedgerEntry::where('type', 'payment')->value('created_by'))->toBe($owner->id)
+        ->and((new Performance(branch('MN')->id, Carbon::parse('2020-01-01'), Carbon::parse('2021-12-31')))->work($owner)['payments_total'])->toBe(0);
+
     // Running it again adds nothing.
-    $again = (new LegacyImport($dir))->run();
+    $again = (new LegacyImport($dir, skipInvalid: true))->run();
     expect($again['counts']['patients']['created'])->toBe(0)->and($again['counts']['payments']['created'])->toBe(0)
         ->and(LedgerEntry::count())->toBe(5)
         ->and($again['reconciliation']['payments']['match'])->toBeTrue();
 
     $this->artisan('import:legacy', ['dir' => $dir, '--dry-run' => true])->assertFailed(); // errors present
+    unlink("{$dir}/dentalore-totals.json");
+    $this->artisan('import:legacy', ['dir' => $dir])->expectsOutputToContain('dentalore-totals.json')->assertFailed();
+});
+
+it('parses old-system amounts to piasters without floats', function () {
+    $dir = legacyFiles([
+        'patients' => [['legacy_id', 'full_name'], ['P1', 'محمود أحمد محمد علي']],
+        'charges' => [['legacy_id', 'patient_legacy_id', 'branch_code', 'amount', 'date']],
+        'payments' => [
+            ['legacy_id', 'patient_legacy_id', 'branch_code', 'amount', 'date', 'method'],
+            ['R1', 'P1', 'MN', '0.29', '2021-01-01', 'cash'],      // 0.29 * 100 is 28.999… as a float
+            ['R2', 'P1', 'MN', '١٬٢٣٤.٥', '2021-01-01', 'cash'],  // Arabic digits, one decimal
+            ['R3', 'P1', 'MN', '1,000.555', '2021-01-01', 'cash'], // three decimals: rejected
+        ],
+    ]);
+    $report = (new LegacyImport($dir, skipInvalid: true))->run();
+    expect(LedgerEntry::orderBy('id')->pluck('amount')->all())->toBe([29, 123450])
+        ->and($report['errors'])->toBe(['payments.csv line 4: amount must be a positive number']);
 });

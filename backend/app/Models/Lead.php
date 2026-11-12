@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Casts\DateOnly;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -22,6 +24,13 @@ class Lead extends Model
     protected function casts(): array
     {
         return ['preferred_date' => DateOnly::class, 'contacted_at' => 'datetime', 'converted_at' => 'datetime'];
+    }
+
+    /** Leads a branch works on: its own, plus website requests that named no branch. */
+    #[Scope]
+    protected function inBranch(Builder $query, int $branchId): void
+    {
+        $query->where(fn ($q) => $q->where('branch_id', $branchId)->orWhereNull('branch_id'));
     }
 
     public function patient(): BelongsTo

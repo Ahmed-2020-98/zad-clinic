@@ -12,31 +12,49 @@ use Illuminate\Support\Facades\Storage;
  */
 class ImportLegacy extends Command
 {
-    protected $signature = 'import:legacy {dir : folder holding patients.csv, charges.csv and payments.csv} {--dry-run : check everything and report, then roll back}';
+    protected $signature = 'import:legacy {dir : folder holding patients.csv, charges.csv and payments.csv} {--dry-run : check everything and report, then roll back} {--skip-invalid : save the valid rows even when some rows have errors}';
 
     protected $description = 'Import data from the old system and reconcile the totals';
 
     public function handle(): int
     {
-        $report = (new LegacyImport(rtrim($this->argument('dir'), '/'), (bool) $this->option('dry-run')))->run();
+        $dir = rtrim($this->argument('dir'), '/');
+        // Cut-over is accepted only against Dentalore's own totals (P8), so a real run needs them.
+        if (! $this->option('dry-run') && ! LegacyImport::hasTotals($dir)) {
+            $this->error("Put Dentalore's patient count and payments total in {$dir}/dentalore-totals.json first (see docs/migration.md).");
+
+            return self::FAILURE;
+        }
+        $report = (new LegacyImport($dir, (bool) $this->option('dry-run'), skipInvalid: (bool) $this->option('skip-invalid')))->run();
 
         $this->table(['File', 'Rows', 'Created', 'Already there', 'Errors'], collect($report['counts'])->map(
             fn ($c, $file) => [$file, $c['rows'], $c['created'], $c['existing'], $c['errors']]
         )->values());
 
-        $egp = fn (int $p) => number_format($p / 100, 2);
-        $this->table(['Check', 'Old system (files)', 'This system', 'Match'], [
-            ['Patients', $report['reconciliation']['patients']['source'], $report['reconciliation']['patients']['system'], $report['reconciliation']['patients']['match'] ? 'yes' : 'NO'],
-            ['Payments (EGP)', $egp($report['reconciliation']['payments']['source']), $egp($report['reconciliation']['payments']['system']), $report['reconciliation']['payments']['match'] ? 'yes' : 'NO'],
-            ['Charges (EGP)', $egp($report['reconciliation']['charges']['source']), $egp($report['reconciliation']['charges']['system']), $report['reconciliation']['charges']['match'] ? 'yes' : 'NO'],
-        ]);
+        $egp = fn (int $p) => intdiv($p, 100).'.'.str_pad((string) ($p % 100), 2, '0', STR_PAD_LEFT);
+        $labels = [
+            'patients' => ['Patients (files)', false], 'payments' => ['Payments EGP (files)', true], 'charges' => ['Charges EGP (files)', true],
+            'dentalore_patients' => ['Patients (Dentalore)', false], 'dentalore_payments' => ['Payments EGP (Dentalore)', true],
+        ];
+        $this->table(['Check', 'Old system', 'This system', 'Match'], collect($report['reconciliation'])->map(function ($r, $key) use ($labels, $egp) {
+            [$label, $money] = $labels[$key];
+
+            return [$label, $money ? $egp($r['source']) : $r['source'], $money ? $egp($r['system']) : $r['system'], $r['match'] ? 'yes' : 'NO'];
+        })->values());
+        if (! $report['dentalore_totals']) {
+            $this->warn('No dentalore-totals.json: only the files were checked, not Dentalore itself.');
+        }
 
         foreach (array_slice($report['errors'], 0, 20) as $error) {
             $this->warn($error);
         }
         $path = 'imports/report-'.now()->format('Ymd-His').($report['dry_run'] ? '-dry' : '').'.json';
         Storage::disk('local')->put($path, json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        $this->info(($report['dry_run'] ? 'Dry run — nothing was saved. ' : '')."Full report: storage/app/private/{$path}");
+        $this->info(match (true) {
+            $report['dry_run'] => 'Dry run — nothing was saved. ',
+            ! $report['saved'] => 'Some rows have errors — nothing was saved. Fix them, or rerun with --skip-invalid. ',
+            default => '',
+        }."Full report: storage/app/private/{$path}");
 
         $matched = collect($report['reconciliation'])->every(fn ($r) => $r['match']);
 

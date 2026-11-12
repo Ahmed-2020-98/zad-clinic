@@ -24,17 +24,20 @@ class StaffController extends Controller
         $branchId = $request->attributes->get('branch_id');
         $performance = new Performance($branchId, $from, $to);
 
-        return $this->staff($branchId)->map(fn (User $u) => [
-            'id' => $u->id,
-            'name' => $u->name,
-            'phone' => $u->phone,
-            'is_active' => $u->is_active,
-            'roles' => $u->roles->pluck('name'),
-            'job_title' => $u->profile?->job_title,
-            'hired_on' => $u->profile?->hired_on?->toDateString(),
-            'contract' => $u->contracts->first(fn ($c) => $c->state === 'active')?->only(['id', 'type', 'starts_on', 'ends_on', 'state']),
-            'tasks' => $performance->tasks($u),
-        ])->values()->all();
+        return $this->staff($branchId)
+            // Spec: the admin manages everyone except the owner and admins; their files are the owner's to see.
+            ->reject(fn (User $u) => ! $this->mayManage($request->user(), $u))
+            ->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'phone' => $u->phone,
+                'is_active' => $u->is_active,
+                'roles' => $u->roles->pluck('name'),
+                'job_title' => $u->profile?->job_title,
+                'hired_on' => $u->profile?->hired_on?->toDateString(),
+                'contract' => $u->contracts->first(fn ($c) => $c->state === 'active')?->only(['id', 'type', 'starts_on', 'ends_on', 'state']),
+                'tasks' => $performance->tasks($u),
+            ])->values()->all();
     }
 
     public function show(Request $request, User $user): array
@@ -136,9 +139,18 @@ class StaffController extends Controller
         return [$from, $from->copy()->endOfMonth()];
     }
 
-    /** Owner and admin see everyone; the employee must work in the branch being viewed. */
+    /**
+     * The employee must work in the branch being viewed, and only the owner opens the file of an
+     * owner or admin (national ID, contracts, salary): spec "Admin: everything except managing the owner/admins".
+     */
     private function ensureInBranch(Request $request, User $user): void
     {
         abort_unless($user->branches()->whereKey($request->attributes->get('branch_id'))->exists(), 404);
+        abort_unless($this->mayManage($request->user(), $user), 403, __('Only the owner can change this account.'));
+    }
+
+    private function mayManage(User $actor, User $target): bool
+    {
+        return $actor->hasRole('owner') || ! $target->hasAnyRole(User::GLOBAL_ROLES);
     }
 }

@@ -497,6 +497,7 @@ export type ManagementReport = {
     discounts: number;
     lab: number;
     net: number;
+    legacy_charges: number;
     collections: number;
     procedures: number;
     patients_treated: number;

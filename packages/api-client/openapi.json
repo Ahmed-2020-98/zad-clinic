@@ -4682,19 +4682,16 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/Lead"
-                                            }
+                                            "type": "string"
                                         },
                                         "meta": {
                                             "type": "object",
                                             "properties": {
                                                 "total": {
-                                                    "type": "integer"
+                                                    "type": "string"
                                                 },
                                                 "last_page": {
-                                                    "type": "integer"
+                                                    "type": "string"
                                                 }
                                             },
                                             "required": [
@@ -4703,8 +4700,7 @@
                                             ]
                                         },
                                         "counts": {
-                                            "type": "array",
-                                            "items": {}
+                                            "type": "string"
                                         }
                                     },
                                     "required": [
@@ -8871,6 +8867,7 @@
                                                     "properties": {
                                                         "patients_registered": {
                                                             "type": "integer",
+                                                            "description": "Rows imported from Dentalore are recorded under the importer but are nobody's work here.",
                                                             "minimum": 0
                                                         },
                                                         "appointments_booked": {
