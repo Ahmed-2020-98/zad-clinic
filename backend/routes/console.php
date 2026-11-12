@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\SystemController;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -16,3 +18,6 @@ Schedule::command('tasks:generate')->dailyAt('00:05');
 
 // P8: nightly database backup, kept 30 days (spec).
 Schedule::command('backup:database')->dailyAt('03:00');
+
+// P9: proves the cron is running; the System screen warns when this is older than 5 minutes.
+Schedule::call(fn () => Cache::forever(SystemController::HEARTBEAT, now()->toIso8601String()))->everyMinute()->name('heartbeat');

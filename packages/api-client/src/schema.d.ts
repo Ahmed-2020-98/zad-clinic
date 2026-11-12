@@ -1777,6 +1777,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/support-tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["support.index"];
+        put?: never;
+        post: operations["support.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support-tickets/{ticket}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["support.update"];
+        trace?: never;
+    };
+    "/client-errors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Errors the dashboard caught on screen (its error boundary posts here) */
+        post: operations["system.clientError"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["system.health"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/errors/{error}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["system.resolveError"];
+        trace?: never;
+    };
     "/tasks": {
         parameters: {
             query?: never;
@@ -2237,6 +2318,28 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
         };
+        /** ErrorReport */
+        ErrorReport: {
+            id: number;
+            source: string;
+            fingerprint: string;
+            type: string;
+            message: string;
+            location: string | null;
+            url: string | null;
+            user_id: number | null;
+            count: number;
+            /** Format: date-time */
+            first_seen_at: string;
+            /** Format: date-time */
+            last_seen_at: string;
+            /** Format: date-time */
+            resolved_at: string | null;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
         /** Expense */
         Expense: {
             id: number;
@@ -2530,6 +2633,25 @@ export interface components {
             requires_lab: boolean;
             is_implant: boolean;
             is_active: boolean;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
+        };
+        /** SupportTicket */
+        SupportTicket: {
+            id: number;
+            user_id: number;
+            branch_id: number | null;
+            kind: string;
+            page: string | null;
+            message: string;
+            status: string;
+            reply: string | null;
+            replied_by: number | null;
+            /** Format: date-time */
+            resolved_at: string | null;
+            meta: unknown[] | null;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
@@ -6429,7 +6551,9 @@ export interface operations {
                             "settings.manage",
                             "activity.view",
                             "reports.view",
-                            "reports.profit"
+                            "reports.profit",
+                            "support.manage",
+                            "system.view"
                         ];
                         roles: {
                             name: string;
@@ -6455,7 +6579,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "inventory.view" | "inventory.move" | "inventory.manage" | "leads.view" | "leads.manage" | "messages.view" | "messages.send" | "messages.templates" | "followups.view" | "tasks.view" | "tasks.manage" | "hr.manage" | "directory.view" | "directory.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.view" | "reports.profit")[];
+                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "inventory.view" | "inventory.move" | "inventory.manage" | "leads.view" | "leads.manage" | "messages.view" | "messages.send" | "messages.templates" | "followups.view" | "tasks.view" | "tasks.manage" | "hr.manage" | "directory.view" | "directory.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.view" | "reports.profit" | "support.manage" | "system.view")[];
                 };
             };
         };
@@ -6513,7 +6637,9 @@ export interface operations {
                             "settings.manage",
                             "activity.view",
                             "reports.view",
-                            "reports.profit"
+                            "reports.profit",
+                            "support.manage",
+                            "system.view"
                         ];
                         roles: {
                             name: string;
@@ -6899,6 +7025,209 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
+    "support.index": {
+        parameters: {
+            query?: {
+                status?: "open" | "in_progress" | "done" | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SupportTicket"][];
+                        counts: number[];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "support.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "problem" | "request" | "question";
+                    message: string;
+                    page?: string | null;
+                    meta?: (string | null)[] | null;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportTicket"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "support.update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The ticket ID */
+                ticket: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status?: "open" | "in_progress" | "done";
+                    reply?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description `SupportTicket` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportTicket"];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "system.clientError": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    message: string;
+                    type?: string | null;
+                    location?: string | null;
+                    url?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "system.health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        checks: {
+                            backup: {
+                                ok: boolean;
+                                last: {
+                                    name: string;
+                                    at: string;
+                                    size: number | Record<string, never>;
+                                } | null;
+                                count: number;
+                            };
+                            scheduler: {
+                                ok: boolean;
+                                last: unknown;
+                            };
+                            queue: {
+                                ok: boolean;
+                                pending: number;
+                                oldest: string | null;
+                                failed: number;
+                            };
+                            messages: {
+                                ok: boolean;
+                                failed_7d: number;
+                            };
+                        };
+                        errors: components["schemas"]["ErrorReport"][];
+                        errors_open: number;
+                        tickets_open: number;
+                        app: {
+                            environment: string;
+                            php: string;
+                            laravel: string;
+                            timezone: string;
+                            disk_free: string | null;
+                            /** Format: date-time */
+                            now: string;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "system.resolveError": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The error ID */
+                error: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ErrorReport` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorReport"];
                 };
             };
             401: components["responses"]["AuthenticationException"];

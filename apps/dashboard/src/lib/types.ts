@@ -516,3 +516,46 @@ export type ManagementReport = {
   profit: { net_revenue: number; doctor_pay: number; expenses: number; consumables: number; profit: number } | null;
   branches: Pick<Branch, "id" | "code" | "name_ar" | "name_en">[];
 };
+
+export type SupportKind = "problem" | "request" | "question";
+export type SupportStatus = "open" | "in_progress" | "done";
+export type SupportTicket = {
+  id: number;
+  kind: SupportKind;
+  page: string | null;
+  message: string;
+  status: SupportStatus;
+  reply: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
+  user: Person;
+  branch: Pick<Branch, "id" | "code" | "name_ar" | "name_en"> | null;
+  replier?: Person | null;
+};
+export type SupportList = { data: SupportTicket[]; counts: Partial<Record<SupportStatus, number>> };
+
+export type ErrorReport = {
+  id: number;
+  source: "api" | "dashboard";
+  type: string;
+  message: string;
+  location: string | null;
+  url: string | null;
+  count: number;
+  first_seen_at: string;
+  last_seen_at: string;
+  user: Person | null;
+};
+export type SystemHealth = {
+  checks: {
+    backup: { ok: boolean; last: { name: string; at: string; size: number } | null; count: number };
+    scheduler: { ok: boolean; last: string | null };
+    queue: { ok: boolean; pending: number; oldest: string | null; failed: number };
+    messages: { ok: boolean; failed_7d: number };
+  };
+  errors: ErrorReport[];
+  errors_open: number;
+  tickets_open: number;
+  app: { environment: string; php: string; laravel: string; timezone: string; disk_free: number | null; now: string };
+};

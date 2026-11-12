@@ -7954,10 +7954,18 @@
                                                 {
                                                     "type": "string",
                                                     "const": "reports.profit"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "support.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "system.view"
                                                 }
                                             ],
-                                            "minItems": 47,
-                                            "maxItems": 47
+                                            "minItems": 49,
+                                            "maxItems": 49
                                         },
                                         "roles": {
                                             "type": "array",
@@ -8073,7 +8081,9 @@
                                                 "settings.manage",
                                                 "activity.view",
                                                 "reports.view",
-                                                "reports.profit"
+                                                "reports.profit",
+                                                "support.manage",
+                                                "system.view"
                                             ]
                                         }
                                     }
@@ -8283,10 +8293,18 @@
                                                 {
                                                     "type": "string",
                                                     "const": "reports.profit"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "support.manage"
+                                                },
+                                                {
+                                                    "type": "string",
+                                                    "const": "system.view"
                                                 }
                                             ],
-                                            "minItems": 47,
-                                            "maxItems": 47
+                                            "minItems": 49,
+                                            "maxItems": 49
                                         },
                                         "roles": {
                                             "type": "array",
@@ -9210,6 +9228,493 @@
                                     "enum": [
                                         "chunked"
                                     ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/support-tickets": {
+            "get": {
+                "operationId": "support.index",
+                "tags": [
+                    "Support"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "open",
+                                "in_progress",
+                                "done",
+                                null
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/SupportTicket"
+                                            }
+                                        },
+                                        "counts": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "integer"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "counts"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "support.store",
+                "tags": [
+                    "Support"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                            "problem",
+                                            "request",
+                                            "question"
+                                        ]
+                                    },
+                                    "message": {
+                                        "type": "string",
+                                        "minLength": 5,
+                                        "maxLength": 5000
+                                    },
+                                    "page": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "meta": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "maxLength": 500
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "kind",
+                                    "message"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupportTicket"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/support-tickets/{ticket}": {
+            "patch": {
+                "operationId": "support.update",
+                "tags": [
+                    "Support"
+                ],
+                "parameters": [
+                    {
+                        "name": "ticket",
+                        "in": "path",
+                        "required": true,
+                        "description": "The ticket ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "open",
+                                            "in_progress",
+                                            "done"
+                                        ]
+                                    },
+                                    "reply": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 5000
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`SupportTicket`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SupportTicket"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/client-errors": {
+            "post": {
+                "operationId": "system.clientError",
+                "summary": "Errors the dashboard caught on screen (its error boundary posts here)",
+                "tags": [
+                    "System"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "message": {
+                                        "type": "string",
+                                        "maxLength": 2000
+                                    },
+                                    "type": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "location": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    },
+                                    "url": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 500
+                                    }
+                                },
+                                "required": [
+                                    "message"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/system/health": {
+            "get": {
+                "operationId": "system.health",
+                "tags": [
+                    "System"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "checks": {
+                                            "type": "object",
+                                            "properties": {
+                                                "backup": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "ok": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "last": {
+                                                            "type": [
+                                                                "object",
+                                                                "null"
+                                                            ],
+                                                            "properties": {
+                                                                "name": {
+                                                                    "type": "string"
+                                                                },
+                                                                "at": {
+                                                                    "type": "string"
+                                                                },
+                                                                "size": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "object"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "name",
+                                                                "at",
+                                                                "size"
+                                                            ]
+                                                        },
+                                                        "count": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "ok",
+                                                        "last",
+                                                        "count"
+                                                    ]
+                                                },
+                                                "scheduler": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "ok": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "last": {}
+                                                    },
+                                                    "required": [
+                                                        "ok",
+                                                        "last"
+                                                    ]
+                                                },
+                                                "queue": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "ok": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "pending": {
+                                                            "type": "integer"
+                                                        },
+                                                        "oldest": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "failed": {
+                                                            "type": "integer"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "ok",
+                                                        "pending",
+                                                        "oldest",
+                                                        "failed"
+                                                    ]
+                                                },
+                                                "messages": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "ok": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "failed_7d": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "ok",
+                                                        "failed_7d"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "backup",
+                                                "scheduler",
+                                                "queue",
+                                                "messages"
+                                            ]
+                                        },
+                                        "errors": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ErrorReport"
+                                            }
+                                        },
+                                        "errors_open": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "tickets_open": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "app": {
+                                            "type": "object",
+                                            "properties": {
+                                                "environment": {
+                                                    "type": "string"
+                                                },
+                                                "php": {
+                                                    "type": "string"
+                                                },
+                                                "laravel": {
+                                                    "type": "string"
+                                                },
+                                                "timezone": {
+                                                    "type": "string"
+                                                },
+                                                "disk_free": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "now": {
+                                                    "type": "string",
+                                                    "format": "date-time"
+                                                }
+                                            },
+                                            "required": [
+                                                "environment",
+                                                "php",
+                                                "laravel",
+                                                "timezone",
+                                                "disk_free",
+                                                "now"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "checks",
+                                        "errors",
+                                        "errors_open",
+                                        "tickets_open",
+                                        "app"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/system/errors/{error}": {
+            "patch": {
+                "operationId": "system.resolveError",
+                "tags": [
+                    "System"
+                ],
+                "parameters": [
+                    {
+                        "name": "error",
+                        "in": "path",
+                        "required": true,
+                        "description": "The error ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`ErrorReport`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorReport"
                                 }
                             }
                         }
@@ -11558,6 +12063,93 @@
                 ],
                 "title": "EmployeeProfile"
             },
+            "ErrorReport": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "source": {
+                        "type": "string"
+                    },
+                    "fingerprint": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "location": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "user_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "first_seen_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "last_seen_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "resolved_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "source",
+                    "fingerprint",
+                    "type",
+                    "message",
+                    "location",
+                    "url",
+                    "user_id",
+                    "count",
+                    "first_seen_at",
+                    "last_seen_at",
+                    "resolved_at",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "ErrorReport"
+            },
             "Expense": {
                 "type": "object",
                 "properties": {
@@ -12872,6 +13464,94 @@
                     "updated_at"
                 ],
                 "title": "Procedure"
+            },
+            "SupportTicket": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "user_id": {
+                        "type": "integer"
+                    },
+                    "branch_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "page": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "reply": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "replied_by": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "resolved_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "meta": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {}
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "user_id",
+                    "branch_id",
+                    "kind",
+                    "page",
+                    "message",
+                    "status",
+                    "reply",
+                    "replied_by",
+                    "resolved_at",
+                    "meta",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "SupportTicket"
             },
             "Task": {
                 "type": "object",

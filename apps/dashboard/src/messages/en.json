@@ -56,7 +56,10 @@
     "tasks": "Tasks",
     "staff": "Staff",
     "directory": "Directory",
-    "reports": "Reports"
+    "reports": "Reports",
+    "support": "Support",
+    "system": "System health",
+    "report": "Report a problem"
   },
   "auth": {
     "title": "Sign in",
@@ -1201,5 +1204,73 @@
     "empty": "No procedures were done in this period.",
     "implant": "Implant",
     "printedAt": "Printed {date}"
+  },
+  "support": {
+    "title": "Support",
+    "intro": "Any problem, request or question about the system. It reaches the managers and they reply here.",
+    "introManager": "Reports from staff on every screen. Reply and change the status when it is done.",
+    "new": "Report a problem",
+    "send": "Send",
+    "sent": "Report sent. You will get the reply under Support.",
+    "kind": "Type",
+    "kinds": {
+      "problem": "Problem",
+      "request": "Change request",
+      "question": "Question"
+    },
+    "message": "What happened?",
+    "messageHint": "Say what you were doing and what you saw. The current screen is sent automatically.",
+    "page": "Screen",
+    "statuses": {
+      "open": "New",
+      "in_progress": "In progress",
+      "done": "Resolved"
+    },
+    "reply": "Reply",
+    "replyPlaceholder": "Write a reply to the staff member…",
+    "repliedBy": "Reply from {name}",
+    "saveReply": "Save reply",
+    "empty": "No reports",
+    "from": "From {name}",
+    "all": "All",
+    "mine": "My reports",
+    "status": "Status"
+  },
+  "system": {
+    "title": "System health",
+    "intro": "Daily check during support: backups, scheduled jobs, messages and errors.",
+    "ok": "OK",
+    "problem": "Needs attention",
+    "backup": "Backups",
+    "backupLast": "Last backup {when} · {size}",
+    "backupNone": "No backups yet",
+    "backupCount": "{n} backups kept",
+    "scheduler": "Scheduled jobs (cron)",
+    "schedulerLast": "Last run {when}",
+    "schedulerNone": "Has not run yet",
+    "queue": "Job queue",
+    "queueDetail": "{pending} waiting · {failed} failed",
+    "messages": "Patient messages",
+    "messagesDetail": "{n} failed in the last 7 days",
+    "errors": "Open errors",
+    "errorsEmpty": "No open errors",
+    "times": "{n} times",
+    "lastSeen": "Last {when}",
+    "firstSeen": "First {when}",
+    "resolve": "Fixed",
+    "resolved": "Marked as fixed",
+    "sources": {
+      "api": "Server",
+      "dashboard": "Screen"
+    },
+    "tickets": "Open reports",
+    "app": "Server",
+    "diskFree": "Free disk space"
+  },
+  "errorPage": {
+    "title": "Something went wrong on this screen",
+    "body": "It was logged automatically. Try again, and if it keeps happening send a report saying what you were doing.",
+    "retry": "Try again",
+    "report": "Report a problem"
   }
 }

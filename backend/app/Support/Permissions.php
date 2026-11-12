@@ -25,6 +25,7 @@ final class Permissions
         'tasks.view', 'tasks.manage', 'hr.manage', 'directory.view', 'directory.manage',
         'users.manage', 'settings.manage', 'activity.view',
         'reports.view', 'reports.profit',
+        'support.manage', 'system.view',
     ];
 
     /** @return array<string, list<string>> */

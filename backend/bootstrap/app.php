@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureTwoFactorEnrolled;
 use App\Http\Middleware\ResolveBranch;
 use App\Http\Middleware\SetLocale;
+use App\Models\ErrorReport;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -28,6 +29,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // P9: every reportable error also lands on the System screen (validation, 404 and auth errors are not reportable).
+        $exceptions->report(fn (Throwable $e) => ErrorReport::capture($e));
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

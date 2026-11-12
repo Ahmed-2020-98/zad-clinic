@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { BarChart3, BellRing, BookUser, Boxes, CalendarDays, ClipboardList, Coins, HandCoins, IdCard, Inbox, ListChecks, LogOut, Menu, MessageCircle, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
+import { Activity, BarChart3, BellRing, BookUser, Boxes, CalendarDays, ClipboardList, Coins, HandCoins, IdCard, Inbox, LifeBuoy, ListChecks, LogOut, Menu, MessageCircle, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,8 +9,10 @@ import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
 import { useSession } from "@/lib/session";
+import type { SupportList } from "@/lib/types";
 import { FINANCE_PERMISSIONS } from "../finance/finance-tabs";
 import { SETTINGS_PERMISSIONS } from "../settings/settings-tabs";
+import { ReportDialog } from "../support/report-dialog";
 import { Select } from "../ui";
 import { Logo } from "./logo";
 
@@ -31,6 +33,9 @@ const NAV = [
   { href: "/staff", key: "staff", icon: IdCard, permission: "hr.manage" },
   { href: "/directory", key: "directory", icon: BookUser, permission: "directory.view" },
   { href: "/settings", key: "settings", icon: Settings, any: SETTINGS_PERMISSIONS },
+  { href: "/system", key: "system", icon: Activity, permission: "system.view" },
+  // P9: everyone can report a problem and read the replies.
+  { href: "/support", key: "support", icon: LifeBuoy, always: true },
 ] as const;
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -40,6 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const { user, branch, locale } = session;
 
   // Leakage alerts are counted in the menu so reception sees them from any screen.
@@ -49,10 +55,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     enabled: !!branch && session.can("followups.view"),
     refetchInterval: 300_000,
   });
-  const badges: Partial<Record<string, number>> = { followUps: followUps.data?.total };
+  // Managers see how many staff reports are still open.
+  const support = useQuery({
+    queryKey: ["support", "open"],
+    queryFn: () => apiFetch<SupportList>("/support-tickets?status=open"),
+    enabled: !!branch && session.can("support.manage"),
+    refetchInterval: 300_000,
+  });
+  const badges: Partial<Record<string, number>> = { followUps: followUps.data?.total, support: support.data?.counts.open };
 
   const items = NAV.filter((item) =>
-    "role" in item ? session.hasRole(item.role) : "any" in item ? item.any.some((p) => session.can(p)) : session.can(item.permission),
+    "always" in item ? true : "role" in item ? session.hasRole(item.role) : "any" in item ? item.any.some((p) => session.can(p)) : session.can(item.permission),
   );
 
   async function logout() {
@@ -120,6 +133,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="text-xs text-muted">{user.roles.map((r) => t(`roles.${r}`)).join("، ")}</div>
           </div>
         )}
+        <button
+          className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-surface-muted"
+          onClick={() => {
+            setOpen(false);
+            setReporting(true);
+          }}
+        >
+          <LifeBuoy className="size-4" aria-hidden />
+          {t("nav.report")}
+        </button>
         <button className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-surface-muted" onClick={() => session.setLocale(locale === "ar" ? "en" : "ar")}>
           <span className="w-4 text-center text-xs font-bold">{locale === "ar" ? "EN" : "ع"}</span>
           {t("nav.language")}
@@ -157,6 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 lg:p-8">{children}</main>
       </div>
+      <ReportDialog open={reporting} onClose={() => setReporting(false)} />
     </div>
   );
 }

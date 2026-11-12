@@ -24,6 +24,8 @@ use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StaffController;
+use App\Http\Controllers\Api\SupportController;
+use App\Http\Controllers\Api\SystemController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\TreatmentController;
 use App\Http\Controllers\Api\UserController;
@@ -50,6 +52,8 @@ Route::prefix('auth')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('me', [AuthController::class, 'me']);
     Route::patch('me', [AuthController::class, 'updatePreferences']);
+    // P9: errors the dashboard caught on screen; works even before a branch is picked.
+    Route::post('client-errors', [SystemController::class, 'clientError'])->middleware('throttle:20,1');
 
     Route::middleware(['2fa', 'branch'])->group(function () {
         Route::get('doctors', [DirectoryController::class, 'doctors']);
@@ -236,5 +240,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('staff/{user}/contracts', [StaffController::class, 'storeContract'])->middleware('permission:hr.manage');
         Route::patch('contracts/{contract}', [StaffController::class, 'endContract'])->middleware('permission:hr.manage');
         Route::get('contracts/{contract}/document', [StaffController::class, 'document'])->middleware('permission:hr.manage');
+
+        // P9 support: anyone reports a problem; the owner and admin answer. System health for them too.
+        Route::get('support-tickets', [SupportController::class, 'index']);
+        Route::post('support-tickets', [SupportController::class, 'store'])->middleware('throttle:10,1');
+        Route::patch('support-tickets/{ticket}', [SupportController::class, 'update'])->middleware('permission:support.manage');
+        Route::get('system/health', [SystemController::class, 'health'])->middleware('permission:system.view');
+        Route::patch('system/errors/{error}', [SystemController::class, 'resolveError'])->middleware('permission:system.view');
     });
 });
