@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { BellRing, BookUser, Boxes, CalendarDays, ClipboardList, Coins, HandCoins, IdCard, Inbox, ListChecks, LogOut, Menu, MessageCircle, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
+import { BarChart3, BellRing, BookUser, Boxes, CalendarDays, ClipboardList, Coins, HandCoins, IdCard, Inbox, ListChecks, LogOut, Menu, MessageCircle, Moon, Settings, Stethoscope, Sun, Users, Wallet, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,6 +21,7 @@ const NAV = [
   { href: "/patients", key: "patients", icon: Users, permission: "patients.view" },
   { href: "/cashbox", key: "cashbox", icon: Wallet, any: ["billing.collect", "billing.void"] },
   { href: "/finance", key: "finance", icon: Coins, any: FINANCE_PERMISSIONS },
+  { href: "/reports", key: "reports", icon: BarChart3, permission: "reports.view" },
   { href: "/inventory", key: "inventory", icon: Boxes, permission: "inventory.view" },
   { href: "/my-earnings", key: "myEarnings", icon: HandCoins, role: "doctor" },
   { href: "/follow-ups", key: "followUps", icon: BellRing, permission: "followups.view" },

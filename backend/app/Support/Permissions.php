@@ -24,7 +24,7 @@ final class Permissions
         'messages.view', 'messages.send', 'messages.templates', 'followups.view',
         'tasks.view', 'tasks.manage', 'hr.manage', 'directory.view', 'directory.manage',
         'users.manage', 'settings.manage', 'activity.view',
-        'reports.profit',
+        'reports.view', 'reports.profit',
     ];
 
     /** @return array<string, list<string>> */

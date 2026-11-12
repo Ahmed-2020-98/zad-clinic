@@ -55,7 +55,8 @@
     "messages": "Messages",
     "tasks": "Tasks",
     "staff": "Staff",
-    "directory": "Directory"
+    "directory": "Directory",
+    "reports": "Reports"
   },
   "auth": {
     "title": "Sign in",
@@ -498,7 +499,8 @@
       "orthodontic": "Orthodontic",
       "cosmetic": "Cosmetic",
       "pediatric": "Pediatric",
-      "other": "Other"
+      "other": "Other",
+      "implant": "Implant"
     },
     "scopes": {
       "tooth": "Per tooth",
@@ -1136,5 +1138,68 @@
     "empty": "No contacts yet.",
     "call": "Call",
     "edit": "Edit"
+  },
+  "reports": {
+    "title": "Reports",
+    "intro": "The centre's numbers for any period: revenue by case type, doctor and branch, collections and profit.",
+    "presets": {
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "last3": "Last 3 months",
+      "thisYear": "This year"
+    },
+    "from": "From",
+    "to": "To",
+    "scope": {
+      "current": "This branch",
+      "all": "Both branches"
+    },
+    "excel": "Excel",
+    "pdf": "PDF / Print",
+    "summary": {
+      "net": "Net revenue",
+      "revenue": "Procedures value",
+      "collections": "Collected",
+      "expenses": "Expenses",
+      "procedures": "Procedures",
+      "patients_treated": "Patients treated",
+      "new_patients": "New patients",
+      "visits": "Visits",
+      "avg_wait": "Average wait",
+      "no_show": "No-show rate",
+      "new_ortho": "New ortho cases",
+      "overdue": "Overdue installments now",
+      "discounts": "Discounts",
+      "lab": "Labs"
+    },
+    "minutes": "{n} min",
+    "netHint": "Value of procedures done minus discounts and lab costs",
+    "profit": {
+      "title": "Centre profit",
+      "owner": "Owner only",
+      "net_revenue": "Net revenue",
+      "doctor_pay": "Doctors' pay",
+      "expenses": "Expenses",
+      "consumables": "Consumables",
+      "profit": "Profit",
+      "hint": "Doctors' pay follows each doctor's scheme and is split between branches by where they worked."
+    },
+    "byCategory": "By case type",
+    "byDoctor": "By doctor",
+    "byBranch": "By branch",
+    "top": "Top procedures",
+    "cols": {
+      "cases": "Cases",
+      "revenue": "Value",
+      "discounts": "Discounts",
+      "lab": "Lab",
+      "net": "Net",
+      "patients": "Patients",
+      "collections": "Collected",
+      "share": "Share"
+    },
+    "empty": "No procedures were done in this period.",
+    "implant": "Implant",
+    "printedAt": "Printed {date}"
   }
 }

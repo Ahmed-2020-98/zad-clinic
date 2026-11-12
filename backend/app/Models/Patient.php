@@ -55,7 +55,9 @@ class Patient extends Model
             $q->where('full_name', 'like', "%{$term}%")
                 ->orWhere('phone', 'like', "{$term}%")
                 ->orWhere('phone_alt', 'like', "{$term}%")
-                ->orWhere('file_number', $term);
+                ->orWhere('file_number', $term)
+                // Dentalore file numbers still work after the migration (M-17).
+                ->orWhere('legacy_file_number', $term);
         });
     }
 

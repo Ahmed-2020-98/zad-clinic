@@ -13,3 +13,6 @@ Schedule::command('messages:send')->everyMinute()->withoutOverlapping();
 
 // P7: the day's recurring tasks, made just after midnight (clinic time).
 Schedule::command('tasks:generate')->dailyAt('00:05');
+
+// P8: nightly database backup, kept 30 days (spec).
+Schedule::command('backup:database')->dailyAt('03:00');

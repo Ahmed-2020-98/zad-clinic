@@ -20,6 +20,7 @@ use App\Http\Controllers\Api\PatientController;
 use App\Http\Controllers\Api\PrescriptionController;
 use App\Http\Controllers\Api\ProcedureController;
 use App\Http\Controllers\Api\PurchaseOrderController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\ScheduleController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\StaffController;
@@ -223,6 +224,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('task-templates', [TaskController::class, 'templates'])->middleware('permission:tasks.manage');
         Route::post('task-templates', [TaskController::class, 'storeTemplate'])->middleware('permission:tasks.manage');
         Route::patch('task-templates/{template}', [TaskController::class, 'updateTemplate'])->middleware('permission:tasks.manage');
+
+        // M-16 management reports (profit only with reports.profit)
+        Route::get('reports/overview', [ReportController::class, 'overview'])->middleware('permission:reports.view');
+        Route::get('reports/export', [ReportController::class, 'export'])->middleware('permission:reports.view');
 
         // M-14 employee file, contracts and performance
         Route::get('staff', [StaffController::class, 'index'])->middleware('permission:hr.manage');

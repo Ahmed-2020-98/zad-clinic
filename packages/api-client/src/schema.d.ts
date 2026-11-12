@@ -1496,6 +1496,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["report.overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The same report as a spreadsheet (CSV with a BOM so Excel reads Arabic correctly) */
+        get: operations["report.export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/schedules": {
         parameters: {
             query?: never;
@@ -1758,6 +1791,23 @@ export interface paths {
         get: operations["task.index"];
         put?: never;
         post: operations["task.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tasks/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who can be given a task in this branch */
+        get: operations["task.assignees"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2335,6 +2385,7 @@ export interface components {
         /** LedgerEntry */
         LedgerEntry: {
             id: number;
+            legacy_id: string | null;
             patient_id: number;
             branch_id: number;
             type: string;
@@ -2424,7 +2475,9 @@ export interface components {
         /** Patient */
         Patient: {
             id: number;
+            legacy_id: string | null;
             file_number: string | null;
+            legacy_file_number: string | null;
             full_name: string;
             birth_year: number | null;
             gender: string | null;
@@ -6147,6 +6200,47 @@ export interface operations {
             };
         };
     };
+    "report.overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "report.export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    "Transfer-Encoding": "chunked";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv; charset=UTF-8": string;
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
     "schedule.index": {
         parameters: {
             query?: {
@@ -6334,6 +6428,7 @@ export interface operations {
                             "users.manage",
                             "settings.manage",
                             "activity.view",
+                            "reports.view",
                             "reports.profit"
                         ];
                         roles: {
@@ -6360,7 +6455,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "inventory.view" | "inventory.move" | "inventory.manage" | "leads.view" | "leads.manage" | "messages.view" | "messages.send" | "messages.templates" | "followups.view" | "tasks.view" | "tasks.manage" | "hr.manage" | "directory.view" | "directory.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.profit")[];
+                    permissions: ("patients.view" | "patients.create" | "patients.update" | "appointments.view" | "appointments.manage" | "visits.view" | "visits.manage" | "files.view" | "files.upload" | "prescriptions.view" | "prescriptions.create" | "catalog.manage" | "treatment.view" | "treatment.manage" | "ortho.manage" | "procedures.manage" | "billing.view" | "billing.collect" | "billing.discount" | "billing.override" | "billing.void" | "installments.manage" | "labs.view" | "labs.manage" | "expenses.manage" | "earnings.view" | "earnings.manage" | "earnings.own" | "inventory.view" | "inventory.move" | "inventory.manage" | "leads.view" | "leads.manage" | "messages.view" | "messages.send" | "messages.templates" | "followups.view" | "tasks.view" | "tasks.manage" | "hr.manage" | "directory.view" | "directory.manage" | "users.manage" | "settings.manage" | "activity.view" | "reports.view" | "reports.profit")[];
                 };
             };
         };
@@ -6417,6 +6512,7 @@ export interface operations {
                             "users.manage",
                             "settings.manage",
                             "activity.view",
+                            "reports.view",
                             "reports.profit"
                         ];
                         roles: {
@@ -6861,6 +6957,30 @@ export interface operations {
             };
             401: components["responses"]["AuthenticationException"];
             422: components["responses"]["ValidationException"];
+        };
+    };
+    "task.assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: number;
+                        name: string;
+                        roles: unknown[];
+                    }[];
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
         };
     };
     "task.transition": {

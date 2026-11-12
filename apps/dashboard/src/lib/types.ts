@@ -488,3 +488,31 @@ export type Contact = {
   notes: string | null;
   is_active: boolean;
 };
+
+type ReportTotals = { cases: number; revenue: number; discounts: number; lab: number; net: number };
+export type ManagementReport = {
+  period: { from: string; to: string };
+  summary: {
+    revenue: number;
+    discounts: number;
+    lab: number;
+    net: number;
+    collections: number;
+    procedures: number;
+    patients_treated: number;
+    new_patients: number;
+    visits: number;
+    avg_wait_minutes: number | null;
+    appointments: number;
+    no_show_rate: number | null;
+    new_ortho_cases: number;
+    expenses: number;
+  };
+  by_category: (ReportTotals & { category: string })[];
+  by_doctor: (ReportTotals & { doctor: Person; patients: number })[];
+  top_procedures: (ReportTotals & { procedure: { id: number; name_ar: string; name_en: string } })[];
+  by_branch: (ReportTotals & { branch_id: number; collections: number })[];
+  installments_overdue: { count: number; amount: number };
+  profit: { net_revenue: number; doctor_pay: number; expenses: number; consumables: number; profit: number } | null;
+  branches: Pick<Branch, "id" | "code" | "name_ar" | "name_en">[];
+};

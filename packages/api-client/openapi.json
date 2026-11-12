@@ -7455,6 +7455,66 @@
                 }
             }
         },
+        "/reports/overview": {
+            "get": {
+                "operationId": "report.overview",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {}
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/reports/export": {
+            "get": {
+                "operationId": "report.export",
+                "summary": "The same report as a spreadsheet (CSV with a BOM so Excel reads Arabic correctly)",
+                "tags": [
+                    "Report"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "text/csv; charset=UTF-8": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/schedules": {
             "get": {
                 "operationId": "schedule.index",
@@ -7889,11 +7949,15 @@
                                                 },
                                                 {
                                                     "type": "string",
+                                                    "const": "reports.view"
+                                                },
+                                                {
+                                                    "type": "string",
                                                     "const": "reports.profit"
                                                 }
                                             ],
-                                            "minItems": 46,
-                                            "maxItems": 46
+                                            "minItems": 47,
+                                            "maxItems": 47
                                         },
                                         "roles": {
                                             "type": "array",
@@ -8008,6 +8072,7 @@
                                                 "users.manage",
                                                 "settings.manage",
                                                 "activity.view",
+                                                "reports.view",
                                                 "reports.profit"
                                             ]
                                         }
@@ -8213,11 +8278,15 @@
                                                 },
                                                 {
                                                     "type": "string",
+                                                    "const": "reports.view"
+                                                },
+                                                {
+                                                    "type": "string",
                                                     "const": "reports.profit"
                                                 }
                                             ],
-                                            "minItems": 46,
-                                            "maxItems": 46
+                                            "minItems": 47,
+                                            "maxItems": 47
                                         },
                                         "roles": {
                                             "type": "array",
@@ -9270,6 +9339,50 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/tasks/assignees": {
+            "get": {
+                "operationId": "task.assignees",
+                "summary": "People who can be given a task in this branch",
+                "tags": [
+                    "Task"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "roles": {
+                                                "type": "array",
+                                                "items": {}
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "name",
+                                            "roles"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -12065,6 +12178,12 @@
                     "id": {
                         "type": "integer"
                     },
+                    "legacy_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "patient_id": {
                         "type": "integer"
                     },
@@ -12140,6 +12259,7 @@
                 },
                 "required": [
                     "id",
+                    "legacy_id",
                     "patient_id",
                     "branch_id",
                     "type",
@@ -12475,7 +12595,19 @@
                     "id": {
                         "type": "integer"
                     },
+                    "legacy_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "file_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "legacy_file_number": {
                         "type": [
                             "string",
                             "null"
@@ -12569,7 +12701,9 @@
                 },
                 "required": [
                     "id",
+                    "legacy_id",
                     "file_number",
+                    "legacy_file_number",
                     "full_name",
                     "birth_year",
                     "gender",
