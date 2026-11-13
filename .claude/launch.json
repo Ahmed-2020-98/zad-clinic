@@ -55,6 +55,23 @@
         "cd backend/public && exec php -d upload_max_filesize=16M -d post_max_size=20M -d memory_limit=512M -S 127.0.0.1:8001 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
       ],
       "port": 8001
+    },
+    {
+      "name": "site-3001",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "site",
+        "exec",
+        "next",
+        "dev",
+        "-p",
+        "3001"
+      ],
+      "port": 3001,
+      "env": {
+        "API_URL": "http://127.0.0.1:8001"
+      }
     }
   ]
 }
