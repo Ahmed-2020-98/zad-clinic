@@ -56,7 +56,8 @@ function Pills({ name, options, defaultValue }: { name: string; options: { value
   );
 }
 
-export function BookingForm() {
+/** `defaultService` preselects a service, e.g. on that service's own page. */
+export function BookingForm({ defaultService = "" }: { defaultService?: string }) {
   const [state, setState] = useState<State>("idle");
   const [errors, setErrors] = useState<Errors>({});
   const formRef = useRef<HTMLFormElement>(null);
@@ -153,7 +154,7 @@ export function BookingForm() {
 
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-petrol">محتاج إيه؟</legend>
-        <Pills name="service" defaultValue="" options={[{ value: "", label: "كشف عام" }, ...services.map((s) => ({ value: s.title, label: s.title }))]} />
+        <Pills name="service" defaultValue={defaultService} options={[{ value: "", label: "كشف عام" }, ...services.map((s) => ({ value: s.title, label: s.title }))]} />
       </fieldset>
 
       <div className="grid gap-6 sm:grid-cols-2">

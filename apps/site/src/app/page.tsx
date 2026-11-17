@@ -1,41 +1,16 @@
 import { ArrowUpLeft, MapPin, Phone } from "lucide-react";
 import type { CSSProperties } from "react";
-import { BookingForm } from "@/components/booking-form";
-import { Sparkle, Wordmark, ZadMark } from "@/components/mark";
+import Link from "next/link";
+import { BookSection } from "@/components/layout/book-section";
+import { JsonLd } from "@/components/layout/json-ld";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { Sparkle, ZadMark } from "@/components/mark";
 import { MobileBookBar } from "@/components/mobile-book-bar";
 import { MotionToggle } from "@/components/motion-toggle";
-import { branches, services, steps, testimonials } from "@/content/site";
+import { branches, services, SITE_NAME, SITE_URL, steps, testimonials } from "@/content/site";
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
-
-function Header() {
-  return (
-    <header className="on-dark absolute inset-x-0 top-0 z-30">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-10">
-        <a href="#top" aria-label="مركز زاد">
-          <Wordmark light />
-        </a>
-        <nav className="hidden items-center gap-4 text-sm text-white/75 md:flex">
-          <a href="#services" className="rounded-md px-3 py-2.5 transition-colors hover:text-gold">
-            خدماتنا
-          </a>
-          <a href="#file" className="rounded-md px-3 py-2.5 transition-colors hover:text-gold">
-            ملفك الطبي
-          </a>
-          <a href="#branches" className="rounded-md px-3 py-2.5 transition-colors hover:text-gold">
-            فروعنا
-          </a>
-        </nav>
-        <a
-          href="#book"
-          className="rounded-full border border-gold/60 px-5 py-2.5 text-sm font-semibold text-gold transition-colors hover:bg-gold hover:text-petrol-deep"
-        >
-          احجز موعد
-        </a>
-      </div>
-    </header>
-  );
-}
 
 function Hero() {
   return (
@@ -67,9 +42,9 @@ function Hero() {
               احجز موعدك
               <ArrowUpLeft className="size-4 transition-transform group-hover:-translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
-            <a href="#services" className="rounded-full px-5 py-3.5 font-medium text-white/80 underline-offset-8 hover:text-white hover:underline">
+            <Link href="/services" className="rounded-full px-5 py-3.5 font-medium text-white/80 underline-offset-8 hover:text-white hover:underline">
               شوف خدماتنا
-            </a>
+            </Link>
           </div>
 
           <dl className="load-in mt-14 grid max-w-lg grid-cols-3 divide-x divide-white/15 border-t border-white/15 pt-6" style={delay(560)}>
@@ -155,12 +130,16 @@ function Services() {
           كل اللي <span className="ink-underline">ابتسامتك</span> محتاجاه، تحت سقف واحد
         </h2>
         <p className="mt-6 max-w-sm leading-relaxed text-ink/70">من أول كشف وأشعة، لحد آخر تركيبة. كل تخصص له طبيبه، وكل حالة لها خطة مكتوبة.</p>
+        <Link href="/services" className="mt-6 inline-flex items-center gap-2 font-semibold text-petrol underline-offset-8 hover:underline">
+          كل الخدمات بالتفصيل
+          <ArrowUpLeft className="size-4" aria-hidden />
+        </Link>
       </div>
 
       <ol className="border-t border-ink/15">
         {services.map((s, i) => (
-          <li key={s.title} className="reveal group border-b border-ink/15">
-            <a href="#book" className="grid grid-cols-[4.5rem_1fr_auto] items-start gap-4 py-7 transition-colors md:grid-cols-[6rem_1fr_auto]">
+          <li key={s.slug} className="reveal group border-b border-ink/15">
+            <Link href={`/services/${s.slug}`} className="grid grid-cols-[4.5rem_1fr_auto] items-start gap-4 py-7 transition-colors md:grid-cols-[6rem_1fr_auto]">
               <span className="numeral font-display text-5xl font-bold leading-none md:text-6xl" dir="ltr" aria-hidden>
                 {String(i + 1).padStart(2, "0")}
               </span>
@@ -169,7 +148,7 @@ function Services() {
                 <span className="mt-2 block max-w-lg leading-relaxed text-ink/70">{s.body}</span>
               </span>
               <ArrowUpLeft className="mt-2 size-5 text-gold-ink opacity-0 transition-all group-hover:-translate-x-1 group-hover:opacity-100" aria-hidden />
-            </a>
+            </Link>
           </li>
         ))}
       </ol>
@@ -275,30 +254,6 @@ function Testimonials() {
   );
 }
 
-function Book() {
-  return (
-    <section id="book" className="on-dark grain relative scroll-mt-6 overflow-hidden bg-petrol-deep text-white">
-      <ZadMark className="pointer-events-none absolute -bottom-24 -start-20 h-[34rem] w-auto text-white/[0.04]" />
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-5 py-24 lg:grid-cols-[0.9fr_1.1fr] lg:px-10 lg:py-28">
-        <div className="reveal">
-          <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-gold">
-            <Sparkle className="size-3.5" /> احجز موعدك
-          </p>
-          <h2 className="font-display text-4xl font-bold leading-snug md:text-5xl">
-            سيب بياناتك،
-            <br />
-            <span className="text-gold">واحنا نكلمك</span>
-          </h2>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-white/70">فريق الاستقبال هيتواصل معاك يأكد الموعد والفرع والطبيب المناسب لحالتك.</p>
-        </div>
-        <div className="on-light reveal rounded-[2rem] bg-paper p-6 text-ink shadow-2xl md:p-10">
-          <BookingForm />
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Branches() {
   return (
     <section id="branches" className="mx-auto max-w-7xl scroll-mt-10 px-5 py-24 lg:px-10 lg:py-28">
@@ -343,29 +298,26 @@ function Branches() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="on-dark grain relative overflow-hidden bg-petrol-deep text-white/60">
-      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-5 py-14 lg:px-10">
-        <div className="flex flex-wrap items-center justify-between gap-6">
-          <Wordmark light />
-          <a href="#book" className="rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-petrol-deep">
-            احجز موعدك
-          </a>
-        </div>
-        <p className="select-none font-display text-[clamp(4rem,16vw,12rem)] font-bold leading-none text-white/[0.06]" aria-hidden>
-          زاد
-        </p>
-        <p className="text-xs">© مركز زاد لطب الأسنان · منية النصر والمنصورة</p>
-      </div>
-    </footer>
-  );
-}
-
 export default function Home() {
   return (
     <>
-      <Header />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Dentist",
+          name: SITE_NAME,
+          url: SITE_URL,
+          areaServed: branches.map((b) => b.name),
+          department: branches.map((b) => ({
+            "@type": "Dentist",
+            name: `${SITE_NAME} — فرع ${b.name}`,
+            ...(b.address ? { address: b.address } : {}),
+            ...(b.phone ? { telephone: b.phone } : {}),
+          })),
+          availableService: services.map((sv) => ({ "@type": "MedicalProcedure", name: sv.title, url: `${SITE_URL}/services/${sv.slug}` })),
+        }}
+      />
+      <SiteHeader />
       <main>
         <Hero />
         <Ribbon />
@@ -373,10 +325,10 @@ export default function Home() {
         <OneFile />
         <Journey />
         <Testimonials />
-        <Book />
+        <BookSection />
         <Branches />
       </main>
-      <Footer />
+      <SiteFooter />
       <MobileBookBar />
     </>
   );
