@@ -154,7 +154,12 @@
     "slots": "Available times",
     "noHours": "The doctor has no hours in this branch on this day. You can still set a time manually.",
     "noSlots": "No free times left in the doctor's hours on this day.",
-    "hours": "Doctor's hours: {hours}"
+    "hours": "Doctor's hours: {hours}",
+    "day": "Day",
+    "week": "Week",
+    "move": "Move appointment",
+    "moved": "Appointment moved",
+    "dragHint": "Drag an appointment to another time or clinic to move it."
   },
   "visits": {
     "board": "Today's flow",
