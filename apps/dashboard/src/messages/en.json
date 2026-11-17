@@ -209,7 +209,12 @@
       "stl": "STL",
       "dicom": "DICOM",
       "other": "Other"
-    }
+    },
+    "compare": "Compare before/after",
+    "before": "Before",
+    "after": "After",
+    "slider": "Slider",
+    "sideBySide": "Side by side"
   },
   "prescriptions": {
     "new": "New prescription",

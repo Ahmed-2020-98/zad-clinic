@@ -209,7 +209,12 @@
       "stl": "STL",
       "dicom": "DICOM",
       "other": "أخرى"
-    }
+    },
+    "compare": "مقارنة قبل وبعد",
+    "before": "قبل",
+    "after": "بعد",
+    "slider": "سلايدر",
+    "sideBySide": "جنب بعض"
   },
   "prescriptions": {
     "new": "روشتة جديدة",

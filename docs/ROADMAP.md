@@ -155,7 +155,7 @@ flowchart RL
 - [x] الملفات لا تُحذف أبدًا، والوصول إليها عبر الصلاحيات فقط
 - [ ] ⛔ **التخزين النهائي:** Google Drive أو Cloudflare R2 — [ADR 0004](adr/0004-files-on-google-drive-behind-storage-disk.md) · [تذكرة 09](../.scratch/zad-system/issues/09-google-drive-adapter.md)
 - [ ] عارض DICOM داخل النظام (حاليًا تنزيل فقط)
-- [ ] مقارنة صورتين قبل وبعد جنب بعض
+- [x] مقارنة صورتين قبل وبعد: جنب بعض أو بسلايدر، وأي صورتين للمريض
 
 ### M-06 · الروشتة
 

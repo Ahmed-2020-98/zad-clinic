@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Box, Download, FileImage, FileQuestion, Plus } from "lucide-react";
+import { Box, Columns2, Download, FileImage, FileQuestion, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -10,6 +10,7 @@ import { formatBytes, formatDate } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import type { MedicalFile } from "@/lib/types";
 import { Badge, Button, Dialog, EmptyState, Spinner } from "../ui";
+import { CompareImages } from "./compare-images";
 import { FileUploader } from "./file-uploader";
 
 const StlViewer = dynamic(() => import("./stl-viewer").then((m) => m.StlViewer), { ssr: false, loading: () => <Spinner /> });
@@ -22,21 +23,31 @@ export function PatientFiles({ patientId }: { patientId: number }) {
   const { can, locale } = useSession();
   const [uploading, setUploading] = useState(false);
   const [viewing, setViewing] = useState<MedicalFile | null>(null);
+  const [comparing, setComparing] = useState(false);
   const { data: files, isLoading } = useQuery({
     queryKey: ["files", patientId],
     queryFn: () => apiFetch<MedicalFile[]>(`/patients/${patientId}/files`),
   });
+  const images = (files ?? []).filter(isImage);
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
         <p className="text-xs text-muted">{t("files.permanent")}</p>
-        {can("files.upload") && (
-          <Button size="sm" onClick={() => setUploading(true)}>
-            <Plus className="size-4" />
-            {t("files.upload")}
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {images.length >= 2 && (
+            <Button size="sm" variant="secondary" onClick={() => setComparing(true)}>
+              <Columns2 className="size-4" />
+              {t("files.compare")}
+            </Button>
+          )}
+          {can("files.upload") && (
+            <Button size="sm" onClick={() => setUploading(true)}>
+              <Plus className="size-4" />
+              {t("files.upload")}
+            </Button>
+          )}
+        </div>
       </div>
 
       {isLoading ? (
@@ -79,6 +90,10 @@ export function PatientFiles({ patientId }: { patientId: number }) {
 
       <Dialog open={uploading} onClose={() => setUploading(false)} title={t("files.upload")}>
         <FileUploader patientId={patientId} onDone={() => setUploading(false)} />
+      </Dialog>
+
+      <Dialog open={comparing} onClose={() => setComparing(false)} title={t("files.compare")} wide>
+        {comparing && <CompareImages images={images} />}
       </Dialog>
 
       <Dialog open={!!viewing} onClose={() => setViewing(null)} title={viewing?.title || viewing?.original_name} wide>
