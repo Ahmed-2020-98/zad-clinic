@@ -214,7 +214,29 @@
     "before": "Before",
     "after": "After",
     "slider": "Slider",
-    "sideBySide": "Side by side"
+    "sideBySide": "Side by side",
+    "dicom": {
+      "loading": "Loading scan {percent}%",
+      "reading": "Reading slices…",
+      "empty": "This file has no DICOM images.",
+      "compressed": "This file uses a compression the viewer does not support ({syntax}). Download it and open it in the imaging software.",
+      "unsupported": "This image format is not supported by the viewer. Download it and open it in the imaging software.",
+      "failed": "Could not open the file. Download it and open it in the imaging software.",
+      "axial": "Axial",
+      "coronal": "Coronal",
+      "sagittal": "Sagittal",
+      "tools": "Viewer tools",
+      "window": "Brightness / contrast (drag)",
+      "pan": "Pan",
+      "measure": "Measure in mm",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "invert": "Invert",
+      "reset": "Reset view",
+      "clear": "Clear measurements",
+      "slice": "Slice {n} of {total}",
+      "hint": "Mouse wheel or arrow keys move through slices; Ctrl + wheel zooms. Drag on the image to set brightness and contrast."
+    }
   },
   "prescriptions": {
     "new": "New prescription",

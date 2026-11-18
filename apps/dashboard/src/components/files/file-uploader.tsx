@@ -15,6 +15,7 @@ function guessType(name: string): MedicalFileType {
   const ext = name.split(".").pop()?.toLowerCase();
   if (ext === "stl") return "stl";
   if (ext === "dcm" || ext === "dicom") return "dicom";
+  if (ext === "zip") return "cbct";
   return "other";
 }
 

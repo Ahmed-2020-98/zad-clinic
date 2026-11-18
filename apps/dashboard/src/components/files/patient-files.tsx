@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Box, Columns2, Download, FileImage, FileQuestion, Plus } from "lucide-react";
+import { Box, Columns2, Download, FileImage, FileQuestion, Plus, ScanLine } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -14,9 +14,13 @@ import { CompareImages } from "./compare-images";
 import { FileUploader } from "./file-uploader";
 
 const StlViewer = dynamic(() => import("./stl-viewer").then((m) => m.StlViewer), { ssr: false, loading: () => <Spinner /> });
+const DicomViewer = dynamic(() => import("./dicom-viewer").then((m) => m.DicomViewer), { ssr: false, loading: () => <Spinner /> });
 
 const contentUrl = (id: number, download = false) => `/api/files/${id}/content${download ? "?download=1" : ""}`;
 const isImage = (f: MedicalFile) => (f.mime_type ?? "").startsWith("image/");
+/** CBCT exports come as one .dcm or a .zip of the series; both open in the DICOM viewer. */
+const isDicom = (f: MedicalFile) =>
+  !isImage(f) && (f.type === "dicom" || f.type === "cbct" || f.mime_type === "application/dicom" || /\.(dcm|dicom)$/i.test(f.original_name));
 
 export function PatientFiles({ patientId }: { patientId: number }) {
   const t = useTranslations();
@@ -69,6 +73,8 @@ export function PatientFiles({ patientId }: { patientId: number }) {
                     <img src={contentUrl(f.id)} alt={f.title ?? f.original_name} className="h-full w-full object-cover" loading="lazy" />
                   ) : f.type === "stl" ? (
                     <Box className="size-10 text-primary" />
+                  ) : isDicom(f) ? (
+                    <ScanLine className="size-10 text-primary" />
                   ) : (
                     <FileQuestion className="size-10 text-muted" />
                   )}
@@ -101,6 +107,8 @@ export function PatientFiles({ patientId }: { patientId: number }) {
           <div className="flex flex-col gap-4">
             {viewing.type === "stl" ? (
               <StlViewer url={contentUrl(viewing.id)} />
+            ) : isDicom(viewing) ? (
+              <DicomViewer url={contentUrl(viewing.id)} />
             ) : isImage(viewing) ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={contentUrl(viewing.id)} alt={viewing.original_name} className="max-h-[65vh] w-full rounded-lg object-contain" />
