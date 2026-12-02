@@ -50,7 +50,15 @@ Demo deployment: site https://a7mdgmal.online, dashboard https://app.a7mdgmal.on
 scripts/deploy-hostinger.sh all        # or: api | site | dashboard
 ```
 
-It needs ssh access to the hosting account (`ZAD_SSH_HOST`, an `~/.ssh/config` alias) and a Hostinger API token (`HOSTINGER_API_TOKEN`). The Next apps are built locally as standalone output because Hostinger's build sandbox cannot run Turbopack's Tailwind step; the header of the script explains the details.
+It needs ssh access to the hosting account (`ZAD_SSH_HOST`, an `~/.ssh/config` alias) and a Hostinger API token (`HOSTINGER_API_TOKEN` or `ZAD_TOKEN_FILE`). The Next apps are built locally as standalone output because Hostinger's build sandbox cannot run Turbopack's Tailwind step; the header of the script explains the details.
+
+The account and domains come from `scripts/targets/demo.env` (the trial environment) unless `ZAD_TARGET_FILE` names another target. A new Hostinger account, once:
+
+1. In hPanel: add the domain, the `app.` and `api.` subdomains (the domain and `app.` as Node.js web apps, `api.` as PHP 8.4), a MySQL database, SSH access with your public key, and an API token.
+2. Copy `scripts/targets/prod.env.example` to `prod.env` (git-ignored) and fill it in. The token and the database password go in the two files it names (`chmod 600`), never in the repository.
+3. `ZAD_TARGET_FILE=scripts/targets/prod.env scripts/deploy-hostinger.sh setup`: the Laravel folder, a production `.env`, migrations, the production seed (roles, branches, catalogue; no demo data) and the two cron jobs.
+4. Over ssh, create the owner yourself: `php artisan users:create-owner` (asks for the password without showing it).
+5. `ZAD_TARGET_FILE=scripts/targets/prod.env scripts/deploy-hostinger.sh site`, then `dashboard`.
 
 
 - PHP: `upload_max_filesize` ≥ 8M, `post_max_size` ≥ 10M.

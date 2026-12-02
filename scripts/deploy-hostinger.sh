@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # Deploy the Zad demo to Hostinger Cloud.
 #
-#   scripts/deploy-hostinger.sh [api|site|dashboard|all]   (default: all)
+#   scripts/deploy-hostinger.sh [api|site|dashboard|all|setup]   (default: all)
 #
-#   api        Laravel → https://api.a7mdgmal.online  (committed code: git archive HEAD:backend)
-#   site       apps/site → https://a7mdgmal.online
-#   dashboard  apps/dashboard → https://app.a7mdgmal.online
+#   api        Laravel → https://API_DOMAIN  (committed code: git archive HEAD:backend)
+#   site       apps/site → https://SITE_DOMAIN
+#   dashboard  apps/dashboard → https://APP_DOMAIN
+#   setup      once per new account: Laravel folder, production .env, migrate + seed, cron jobs
+#
+# Account and domains come from scripts/targets/demo.env (the trial environment) unless
+# ZAD_TARGET_FILE names another, e.g. ZAD_TARGET_FILE=scripts/targets/prod.env (see prod.env.example).
 #
 # Needs: ssh access to the hosting account (ZAD_SSH_HOST, an ~/.ssh/config alias), a Hostinger
-# API token (HOSTINGER_API_TOKEN; falls back to the hostinger-hosting MCP entry in ~/.claude.json),
-# and node/npm locally.
+# API token (HOSTINGER_API_TOKEN or ZAD_TOKEN_FILE; only the trial account may fall back to the
+# hostinger-hosting MCP entry in ~/.claude.json), and node/npm locally.
 #
 # Why the Next apps are built here: Hostinger's Node build sandbox cannot start Turbopack's CSS
 # worker (Tailwind), and it serves Next.js only from `output: "standalone"`. So each app is copied
@@ -19,11 +23,17 @@ set -euo pipefail
 
 TARGET="${1:-all}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SSH_HOST="${ZAD_SSH_HOST:-sqnaa}"
-HUSER="${ZAD_HOSTINGER_USER:-u300114289}"
-SITE_DOMAIN="${ZAD_SITE_DOMAIN:-a7mdgmal.online}"
-APP_DOMAIN="${ZAD_APP_DOMAIN:-app.a7mdgmal.online}"
-API_DOMAIN="${ZAD_API_DOMAIN:-api.a7mdgmal.online}"
+TARGET_FILE="${ZAD_TARGET_FILE:-$ROOT/scripts/targets/demo.env}"
+[ -f "$TARGET_FILE" ] || { echo "No target file: $TARGET_FILE" >&2; exit 1; }
+set -a
+# shellcheck disable=SC1090
+. "$TARGET_FILE"
+set +a
+SSH_HOST="$ZAD_SSH_HOST"
+HUSER="$ZAD_HOSTINGER_USER"
+SITE_DOMAIN="$ZAD_SITE_DOMAIN"
+APP_DOMAIN="$ZAD_APP_DOMAIN"
+API_DOMAIN="$ZAD_API_DOMAIN"
 API_URL="https://${API_DOMAIN}"
 PHP=/opt/alt/php84/usr/bin/php
 WORK="$(mktemp -d)"
@@ -31,9 +41,13 @@ trap 'rm -rf "$WORK"' EXIT
 
 say() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 die() { printf '\033[31m%s\033[0m\n' "$*" >&2; exit 1; }
+path() { case "$1" in "~/"*) printf '%s' "$HOME/${1#\~/}" ;; *) printf '%s' "$1" ;; esac; }
 
 token() {
   if [ -n "${HOSTINGER_API_TOKEN:-}" ]; then printf '%s' "$HOSTINGER_API_TOKEN"; return; fi
+  if [ -n "${ZAD_TOKEN_FILE:-}" ]; then tr -d '[:space:]' <"$(path "$ZAD_TOKEN_FILE")"; return; fi
+  # The saved MCP token belongs to the trial account: never use it for another one.
+  [ "$HUSER" = u300114289 ] || die "No API token for ${HUSER}: set ZAD_TOKEN_FILE in ${TARGET_FILE}."
   python3 - <<'PY'
 import json, os
 d = json.load(open(os.path.expanduser("~/.claude.json")))
@@ -109,7 +123,7 @@ if 'output: "standalone"' not in s:
 PY
   say "Building $app locally"
   (cd "$out" && npm install --no-audit --no-fund --loglevel=error >/dev/null \
-    && API_URL="$API_URL" NEXT_TELEMETRY_DISABLED=1 npm run build >"$WORK/$app-build.log" 2>&1) \
+    && API_URL="$API_URL" NEXT_PUBLIC_SITE_URL="https://${SITE_DOMAIN}" NEXT_TELEMETRY_DISABLED=1 npm run build >"$WORK/$app-build.log" 2>&1) \
     || { tail -30 "$WORK/$app-build.log"; die "$app build failed"; }
   (
     cd "$out"
@@ -152,11 +166,41 @@ deploy_app() { # deploy_app APP DOMAIN
   case "$code" in 200|307) echo "$app OK (https://${domain}/ → $code)" ;; *) die "$app check failed: https://${domain}/ → $code" ;; esac
 }
 
+setup_account() { # once per new account; safe to re-run (keeps an existing .env and cron jobs)
+  say "Setting up ${API_DOMAIN} on ${HUSER} (ssh ${SSH_HOST})"
+  [ -n "${ZAD_DB_NAME:-}" ] && [ -n "${ZAD_DB_USER:-}" ] && [ -n "${ZAD_DB_PASSWORD_FILE:-}" ] \
+    || die "Set ZAD_DB_NAME, ZAD_DB_USER and ZAD_DB_PASSWORD_FILE in ${TARGET_FILE}."
+  local pass; pass="$(path "$ZAD_DB_PASSWORD_FILE")"
+  [ -s "$pass" ] || die "Missing or empty ${pass}."
+  scp -q "$ROOT/scripts/hostinger-setup-remote.sh" "${SSH_HOST}:zad-setup.sh"
+  # The password goes over ssh stdin only.
+  ssh "$SSH_HOST" "bash ~/zad-setup.sh ${API_DOMAIN} ${APP_DOMAIN} ${SITE_DOMAIN} ${ZAD_DB_NAME} ${ZAD_DB_USER}; rm -f ~/zad-setup.sh" <"$pass"
+
+  # First code upload (migrations run inside), then the production seed: roles, branches and the
+  # catalogue only, no demo users or patients. Seeders use firstOrCreate, so re-running is safe.
+  deploy_api
+  ssh "$SSH_HOST" "cd ~/domains/${API_DOMAIN}/laravel && ${PHP} artisan db:seed --force && ${PHP} artisan optimize >/dev/null"
+
+  say "Cron jobs"
+  local artisan="/home/${HUSER}/domains/${API_DOMAIN}/laravel/artisan" existing cmd
+  existing=$(hapi GET "/api/hosting/v1/accounts/${HUSER}/cron-jobs" || true)
+  for cmd in "schedule:run" "queue:work --stop-when-empty --max-time=55"; do
+    if printf '%s' "$existing" | grep -qF "${artisan} ${cmd}"; then echo "exists: ${cmd}"; continue; fi
+    hapi POST "/api/hosting/v1/accounts/${HUSER}/cron-jobs" \
+      "{\"time\":\"* * * * *\",\"command\":\"${PHP} ${artisan} ${cmd}\"}" >/dev/null
+    echo "added: ${cmd}"
+  done
+  echo
+  echo "Next, the owner account (run it yourself, the password stays on the server):"
+  echo "  ssh ${SSH_HOST} ${PHP} domains/${API_DOMAIN}/laravel/artisan users:create-owner"
+}
+
 case "$TARGET" in
   api) deploy_api ;;
   site) deploy_app site "$SITE_DOMAIN" ;;
   dashboard) deploy_app dashboard "$APP_DOMAIN" ;;
   all) deploy_api; deploy_app site "$SITE_DOMAIN"; deploy_app dashboard "$APP_DOMAIN" ;;
-  *) die "usage: $0 [api|site|dashboard|all]" ;;
+  setup) setup_account ;;
+  *) die "usage: $0 [api|site|dashboard|all|setup]" ;;
 esac
 say "Done"
