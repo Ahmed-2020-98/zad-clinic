@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>قائمة المتطلبات لاستكمال نظام مركز زاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm; }
+  :root { --petrol: #02505F; --petrol-soft: #e6eff1; --gold: #FFC352; --ink: #1d2a2e; --muted: #5b6b70; --line: #d7e1e3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans Arabic", sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.7; background: #fff; }
+  header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--petrol); padding-bottom: 10px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark { width: 42px; height: 42px; border-radius: 10px; background: var(--petrol); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 20pt; }
+  .brand b { display: block; color: var(--petrol); font-size: 14pt; line-height: 1.3; }
+  .brand span { color: var(--muted); font-size: 9pt; }
+  .date { color: var(--muted); font-size: 9pt; text-align: left; }
+  h1 { font-size: 17pt; color: var(--petrol); margin: 0 0 4px; }
+  .intro { color: var(--muted); margin: 0 0 14px; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; background: var(--petrol-soft); border-radius: 8px; padding: 8px 12px; font-size: 9pt; margin-bottom: 16px; }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 5px; vertical-align: middle; }
+  .urgent { background: #c2410c; } .normal { background: var(--petrol); }
+  section { margin-bottom: 14px; break-inside: avoid; }
+  h2 { font-size: 12pt; color: #fff; background: var(--petrol); margin: 0; padding: 5px 12px; border-radius: 8px 8px 0 0; display: flex; justify-content: space-between; align-items: center; break-after: avoid; }
+  h2 small { font-weight: 500; font-size: 8.5pt; color: var(--gold); }
+  table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); border-top: 0; }
+  tr { break-inside: avoid; }
+  th { background: var(--petrol-soft); color: var(--petrol); font-weight: 600; font-size: 9pt; text-align: start; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.n { width: 26px; color: var(--petrol); font-weight: 700; text-align: center; }
+  td.item b { display: block; }
+  td.item span { color: var(--muted); font-size: 9pt; }
+  td.fmt { width: 22%; font-size: 9pt; color: var(--muted); }
+  td.due { width: 15%; }
+  .blank { display: block; border-bottom: 1px dotted #9fb0b4; height: 16px; margin-top: 4px; }
+  .notes { border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+  .notes h3 { margin: 0 0 6px; font-size: 11pt; color: var(--petrol); }
+  .notes li { margin-bottom: 3px; }
+  footer { margin-top: 14px; color: var(--muted); font-size: 8.5pt; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">ز</div>
+    <div><b>مركز زاد لطب الأسنان</b><span>نظام تشغيل المركز</span></div>
+  </div>
+  <div class="date">٢١ نوفمبر ٢٠٢٦</div>
+</header>
+
+<h1>قائمة المتطلبات لاستكمال النظام</h1>
+<p class="intro">
+  النظام جاهز ويعمل حاليًا على بيئة التجربة. لاستكماله وتشغيله فعليًا في المركز نحتاج منكم البيانات والقرارات التالية.
+  نرجو تحديد موعد لكل بند والشخص المسؤول عن إرساله، ويُفضَّل إرسال البيانات في ملفات إكسل.
+</p>
+<div class="legend">
+  <span><i class="urgent"></i>القسم الأول ضروري لبدء التشغيل</span>
+  <span><i class="normal"></i>باقي الأقسام لازمة لدقة الحسابات والبيانات</span>
+</div>
+
+<section>
+  <h2>أولًا: بنود ضرورية لبدء التشغيل <small>الأولوية القصوى</small></h2>
+  <table>
+    <tr><th>#</th><th>المطلوب</th><th>الصيغة</th><th>الموعد / المسؤول</th></tr>
+    <tr><td class="n">١</td><td class="item"><b>اعتماد مواصفات النظام</b><span>وتحديد الشخص المفوَّض بالاعتماد في غياب د. محمد.</span></td><td class="fmt">موافقة مكتوبة</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٢</td><td class="item"><b>عينة من بيانات البرنامج الحالي (Dentalore)</b><span>ملف تصدير ولو لخمسين مريضًا، لمطابقة الحقول قبل النقل.</span></td><td class="fmt">ملف التصدير من البرنامج</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٣</td><td class="item"><b>إجماليات البرنامج الحالي</b><span>عدد المرضى وإجمالي المدفوعات، لمراجعة صحة النقل عليها.</span></td><td class="fmt">أرقام من تقارير البرنامج</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٤</td><td class="item"><b>يوم الانتقال للنظام الجديد</b><span>يتم نقل البيانات والتحويل في يوم واحد.</span></td><td class="fmt">تاريخ محدد</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٥</td><td class="item"><b>الاستضافة والدومين</b><span>هل يُنقل النظام على حساب استضافة خاص بالمركز أم نتولى شراءه؟ وما اسم الموقع النهائي؟</span></td><td class="fmt">قرار + بيانات الحساب</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٦</td><td class="item"><b>واتساب المركز</b><span>الموافقة على خدمة واتساب الرسمية من ميتا (الموصى بها)، ورقم واتساب للأعمال، وتوثيق حساب المركز على ميتا.</span></td><td class="fmt">قرار + رقم + صلاحية على الحساب</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٧</td><td class="item"><b>نصوص رسائل المرضى</b><span>اعتماد رسائل تأكيد الحجز والتذكير والاستبيان، ورابط تقييم جوجل لكل فرع.</span></td><td class="fmt">موافقة على النصوص + روابط</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٨</td><td class="item"><b>حفظ الأشعة والملفات</b><span>هل لدى المركز حساب جوجل للشركات (Workspace) أم جيميل عادي؟ وهل توافقون على خدمة تخزين سحابية بديلة إن لزم؟</span></td><td class="fmt">قرار</td><td class="due"><span class="blank"></span></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>ثانيًا: البيانات المالية</h2>
+  <table>
+    <tr><th>#</th><th>المطلوب</th><th>الصيغة</th><th>الموعد / المسؤول</th></tr>
+    <tr><td class="n">٩</td><td class="item"><b>قائمة الإجراءات بالأسعار</b><span>الأسعار الموجودة حاليًا تجريبية.</span></td><td class="fmt">ملف إكسل</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">١٠</td><td class="item"><b>نظام حساب كل طبيب</b><span>نسبة أو مبلغ ثابت أو بالحالة أو مزيج، مع القيمة لكل طبيب.</span></td><td class="fmt">ملف إكسل</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">١١</td><td class="item"><b>أسعار المعامل</b><span>كل معمل وقائمة أسعاره.</span></td><td class="fmt">ملف إكسل</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">١٢</td><td class="item"><b>مكونات كل إجراء من المخزن</b><span>الخامات التي يستهلكها كل إجراء وكمياتها.</span></td><td class="fmt">ملف إكسل</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">١٣</td><td class="item"><b>الجرد الافتتاحي للمخزن</b><span>الأصناف والكميات الحالية في كل فرع.</span></td><td class="fmt">ملف إكسل</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">١٤</td><td class="item"><b>سياسة الدفع قبل الخدمة</b><span>النظام حاليًا ينبّه، وأي استثناء يُسجَّل بسبب مكتوب. هل يناسبكم ذلك؟</span></td><td class="fmt">موافقة أو تعديل</td><td class="due"><span class="blank"></span></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>ثالثًا: البيانات الطبية</h2>
+  <table>
+    <tr><th>#</th><th>المطلوب</th><th>الصيغة</th><th>الموعد / المسؤول</th></tr>
+    <tr><td class="n">١٥</td><td class="item"><b>مجموعات الحساسية للتنبيه</b><span>مثال: مريض حساسية البنسلين يظهر تنبيه عند كتابة أوجمنتين.</span></td><td class="fmt">قائمة: الحساسية ← الأدوية الممنوعة</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">١٦</td><td class="item"><b>قائمة الأدوية وقوالب الروشتات</b><span>الأدوية بجرعاتها، والروشتات الجاهزة المستخدمة حاليًا.</span></td><td class="fmt">ملف إكسل أو صور الروشتات</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">١٧</td><td class="item"><b>استمارة المريض الحالية</b><span>لمطابقة استمارة النظام معها.</span></td><td class="fmt">صورة أو نسخة من الاستمارة</td><td class="due"><span class="blank"></span></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>رابعًا: الموقع الإلكتروني</h2>
+  <table>
+    <tr><th>#</th><th>المطلوب</th><th>الصيغة</th><th>الموعد / المسؤول</th></tr>
+    <tr><td class="n">١٨</td><td class="item"><b>شعار المركز الأصلي</b><span>بأعلى جودة متاحة.</span></td><td class="fmt">ملف SVG أو PDF</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">١٩</td><td class="item"><b>بيانات الأطباء</b><span>الاسم والتخصص وصورة لكل طبيب.</span></td><td class="fmt">ملف إكسل + صور</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٢٠</td><td class="item"><b>بيانات الفرعين</b><span>العنوان والتليفون ورابط الخريطة لكل فرع، وتأكيد: هل فرع «حي الجامعة» هو نفسه فرع المنصورة؟</span></td><td class="fmt">نص + روابط</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٢١</td><td class="item"><b>آراء مرضى حقيقية</b><span>إن وُجدت، مع الموافقة على نشرها.</span></td><td class="fmt">نص أو صور</td><td class="due"><span class="blank"></span></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>خامسًا: التشغيل والتدريب</h2>
+  <table>
+    <tr><th>#</th><th>المطلوب</th><th>الصيغة</th><th>الموعد / المسؤول</th></tr>
+    <tr><td class="n">٢٢</td><td class="item"><b>أرقام الموردين والفنيين والصيانة والمعامل</b><span>لدليل الأرقام المشترك بين الفرعين.</span></td><td class="fmt">ملف إكسل</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٢٣</td><td class="item"><b>المهام الدورية</b><span>المهام اليومية والأسبوعية والشهرية المطلوبة من كل وظيفة.</span></td><td class="fmt">قائمة</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٢٤</td><td class="item"><b>مواعيد التدريب</b><span>للاستقبال والأطباء والمساعدات والإدارة.</span></td><td class="fmt">مواعيد</td><td class="due"><span class="blank"></span></td></tr>
+    <tr><td class="n">٢٥</td><td class="item"><b>مسؤول المتابعة بعد التشغيل</b><span>الشخص الذي يتابع معنا خلال أسبوعي الدعم بعد التشغيل.</span></td><td class="fmt">اسم + رقم</td><td class="due"><span class="blank"></span></td></tr>
+  </table>
+</section>
+
+<div class="notes">
+  <h3>ملاحظات</h3>
+  <ul>
+    <li>يمكن إرسال البيانات على دفعات، ولا يلزم انتظار اكتمالها جميعًا.</li>
+    <li>بمجرد استلام بنود القسم الأول نبدأ في تجهيز بيئة التشغيل الفعلية ونقل البيانات.</li>
+    <li>جميع البيانات الطبية والمالية تُحفظ بشكل آمن ولا تُستخدم إلا داخل النظام.</li>
+  </ul>
+</div>
+
+<footer>نظام مركز زاد لطب الأسنان · قائمة المتطلبات</footer>
+</body>
+</html>

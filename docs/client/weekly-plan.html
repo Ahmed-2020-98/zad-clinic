@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خطة الأسبوع القادم — نظام مركز زاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm; }
+  :root { --petrol: #02505F; --petrol-soft: #e6eff1; --gold: #FFC352; --gold-soft: #fff6e0; --ink: #1d2a2e; --muted: #5b6b70; --line: #d7e1e3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans Arabic", sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.7; background: #fff; }
+  header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--petrol); padding-bottom: 10px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark { width: 42px; height: 42px; border-radius: 10px; background: var(--petrol); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 20pt; }
+  .brand b { display: block; color: var(--petrol); font-size: 14pt; line-height: 1.3; }
+  .brand span { color: var(--muted); font-size: 9pt; }
+  .date { color: var(--muted); font-size: 9pt; text-align: left; }
+  h1 { font-size: 17pt; color: var(--petrol); margin: 0 0 2px; }
+  .range { color: var(--petrol); font-weight: 600; margin: 0 0 8px; }
+  .goal { background: var(--petrol-soft); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; }
+  .goal b { color: var(--petrol); }
+  .day { display: grid; grid-template-columns: 92px 1fr; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 10px; break-inside: avoid; }
+  .when { background: var(--petrol); color: #fff; padding: 10px 8px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+  .when b { font-size: 12.5pt; }
+  .when span { color: var(--gold); font-size: 9pt; }
+  .body { display: grid; grid-template-columns: 1.35fr 1fr; }
+  .us, .them { padding: 8px 12px; }
+  .them { background: var(--gold-soft); border-inline-start: 1px solid var(--line); }
+  .us h3, .them h3 { margin: 0 0 4px; font-size: 9pt; font-weight: 600; color: var(--muted); }
+  .them h3 { color: #9a4b00; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { position: relative; padding-inline-start: 14px; margin-bottom: 2px; }
+  li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.68em; width: 6px; height: 6px; border-radius: 2px; background: var(--gold); }
+  .them li::before { background: #d38a00; }
+  .daily { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; margin: 14px 0 10px; break-inside: avoid; }
+  .daily h3, .outcome h3 { margin: 0 0 6px; font-size: 11pt; color: var(--petrol); }
+  .outcome { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; break-inside: avoid; }
+  .outcome ul { columns: 2; column-gap: 22px; }
+  .outcome li { break-inside: avoid; }
+  .note { color: var(--muted); font-size: 9pt; margin-top: 10px; }
+  footer { margin-top: 12px; color: var(--muted); font-size: 8.5pt; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">ز</div>
+    <div><b>مركز زاد لطب الأسنان</b><span>نظام تشغيل المركز</span></div>
+  </div>
+  <div class="date">٣ ديسمبر ٢٠٢٦</div>
+</header>
+
+<h1>خطة الأسبوع القادم</h1>
+<p class="range">من السبت ٥ إلى الخميس ١٠ ديسمبر ٢٠٢٦</p>
+
+<div class="goal">
+  <b>هدف الأسبوع:</b> تجهيز النظام للتشغيل الفعلي في المركز: حسابات المالك والموظفين، وإدخال بيانات المركز الحقيقية، وتدريب الفريق، وتحديد يوم الانتقال من Dentalore.
+  النظام يعمل الآن على عناوين المركز: <b dir="ltr">zaddentalcenter.com</b> و <b dir="ltr">app.zaddentalcenter.com</b>.
+</div>
+
+<div class="day">
+  <div class="when"><b>السبت</b><span>٥ ديسمبر</span></div>
+  <div class="body">
+    <div class="us"><h3>ما سنقوم به</h3><ul>
+      <li>إنشاء حساب المالك وأول دخول مع تفعيل التحقق بخطوتين.</li>
+      <li>مراجعة بيانات الفرعين والعيادات وجداول عمل الأطباء.</li>
+      <li>ربط الموقع بأدوات جوجل لمحركات البحث (Search Console) وإرسال خريطة الموقع.</li>
+    </ul></div>
+    <div class="them"><h3>المطلوب من المركز</h3><ul>
+      <li>حضور د. محمد أو المفوَّض لأول دخول.</li>
+      <li>قائمة الموظفين: الاسم والموبايل والوظيفة والفرع.</li>
+    </ul></div>
+  </div>
+</div>
+
+<div class="day">
+  <div class="when"><b>الأحد</b><span>٦ ديسمبر</span></div>
+  <div class="body">
+    <div class="us"><h3>ما سنقوم به</h3><ul>
+      <li>إنشاء حسابات الموظفين وصلاحياتهم.</li>
+      <li>إدخال قائمة الإجراءات بالأسعار الفعلية.</li>
+      <li>إدخال نظام حساب كل طبيب.</li>
+    </ul></div>
+    <div class="them"><h3>المطلوب من المركز</h3><ul>
+      <li>أسعار الإجراءات (ملف إكسل).</li>
+      <li>طريقة حساب كل طبيب ونسبته.</li>
+    </ul></div>
+  </div>
+</div>
+
+<div class="day">
+  <div class="when"><b>الاثنين</b><span>٧ ديسمبر</span></div>
+  <div class="body">
+    <div class="us"><h3>ما سنقوم به</h3><ul>
+      <li>تحليل عينة بيانات Dentalore وتجربة نقلها على نسخة منفصلة، مع تقرير مطابقة لعدد المرضى والمدفوعات.</li>
+      <li>إدخال الأدوية وقوالب الروشتات ومجموعات الحساسية.</li>
+    </ul></div>
+    <div class="them"><h3>المطلوب من المركز</h3><ul>
+      <li>ملف التصدير من Dentalore وإجمالياته.</li>
+      <li>قائمة الأدوية والروشتات المستخدمة.</li>
+    </ul></div>
+  </div>
+</div>
+
+<div class="day">
+  <div class="when"><b>الثلاثاء</b><span>٨ ديسمبر</span></div>
+  <div class="body">
+    <div class="us"><h3>ما سنقوم به</h3><ul>
+      <li>التدريب الأول: الاستقبال والإدارة.</li>
+      <li>الحجز، ووصول المريض، والتحصيل والإيصالات، والخزينة اليومية، والعملاء المحتملون.</li>
+    </ul></div>
+    <div class="them"><h3>المطلوب من المركز</h3><ul>
+      <li>حضور فريق الاستقبال والإدارة (حوالي ساعتين).</li>
+    </ul></div>
+  </div>
+</div>
+
+<div class="day">
+  <div class="when"><b>الأربعاء</b><span>٩ ديسمبر</span></div>
+  <div class="body">
+    <div class="us"><h3>ما سنقوم به</h3><ul>
+      <li>التدريب الثاني: الأطباء والمساعدات.</li>
+      <li>مخطط الأسنان، والملف الطبي والأشعة، والروشتات، والمخزن.</li>
+      <li>ربط رسائل الواتساب إذا كان الرقم جاهزًا.</li>
+    </ul></div>
+    <div class="them"><h3>المطلوب من المركز</h3><ul>
+      <li>حضور الأطباء والمساعدات (حوالي ساعتين).</li>
+      <li>رقم واتساب الأعمال وصلاحية حساب ميتا.</li>
+    </ul></div>
+  </div>
+</div>
+
+<div class="day">
+  <div class="when"><b>الخميس</b><span>١٠ ديسمبر</span></div>
+  <div class="body">
+    <div class="us"><h3>ما سنقوم به</h3><ul>
+      <li>مراجعة الأسبوع وتنفيذ ملاحظات الفريق.</li>
+      <li>الاتفاق على يوم الانتقال من Dentalore.</li>
+      <li>إرسال تقرير الأسبوع وخطة الأسبوع التالي.</li>
+    </ul></div>
+    <div class="them"><h3>المطلوب من المركز</h3><ul>
+      <li>حضور المفوَّض بالاعتماد لتحديد يوم الانتقال.</li>
+    </ul></div>
+  </div>
+</div>
+
+<div class="daily">
+  <h3>يوميًا طوال الأسبوع</h3>
+  <ul>
+    <li>متابعة شاشة «حالة النظام»: النسخة الاحتياطية اليومية، والمهام المجدولة، والأخطاء.</li>
+    <li>الرد على بلاغات الموظفين من زر «إبلاغ عن مشكلة» في نفس اليوم.</li>
+  </ul>
+</div>
+
+<div class="outcome">
+  <h3>في نهاية الأسبوع يكون لدى المركز</h3>
+  <ul>
+    <li>نظام جاهز بحسابات كل الموظفين وصلاحياتهم.</li>
+    <li>أسعار الإجراءات ونظام حساب الأطباء الفعلي.</li>
+    <li>فريق متدرب على شاشاته.</li>
+    <li>تجربة نقل ناجحة لبيانات Dentalore وموعد محدد للانتقال.</li>
+    <li>موقع مسجَّل في جوجل.</li>
+    <li>تقرير بما تم وما تبقى.</li>
+  </ul>
+</div>
+
+<p class="note">إذا تأخرت بيانات يوم ما، ننقل مهمته لليوم التالي ونكمل باقي الخطة دون توقف.</p>
+
+<footer>نظام مركز زاد لطب الأسنان · خطة الأسبوع القادم</footer>
+</body>
+</html>

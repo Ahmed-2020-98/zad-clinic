@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مميزات نظام مركز زاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm; }
+  :root { --petrol: #02505F; --petrol-soft: #e6eff1; --gold: #FFC352; --ink: #1d2a2e; --muted: #5b6b70; --line: #d7e1e3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans Arabic", sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.7; background: #fff; }
+  header { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid var(--petrol); padding-bottom: 10px; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark { width: 42px; height: 42px; border-radius: 10px; background: var(--petrol); color: var(--gold); display: grid; place-items: center; font-weight: 700; font-size: 20pt; }
+  .brand b { display: block; color: var(--petrol); font-size: 14pt; line-height: 1.3; }
+  .brand span { color: var(--muted); font-size: 9pt; }
+  .date { color: var(--muted); font-size: 9pt; text-align: left; }
+  h1 { font-size: 17pt; color: var(--petrol); margin: 0 0 4px; }
+  .intro { color: var(--muted); margin: 0 0 12px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  .stat { background: var(--petrol-soft); border-radius: 8px; padding: 8px 10px; text-align: center; }
+  .stat b { display: block; color: var(--petrol); font-size: 16pt; line-height: 1.2; }
+  .stat span { font-size: 8.5pt; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; break-inside: avoid; }
+  .card.wide { grid-column: 1 / -1; }
+  .card h2 { margin: 0; background: var(--petrol); color: #fff; font-size: 11.5pt; padding: 5px 12px; display: flex; justify-content: space-between; align-items: center; }
+  .card h2 small { color: var(--gold); font-weight: 500; font-size: 8.5pt; }
+  .card ul { margin: 0; padding: 8px 12px 8px; list-style: none; }
+  .card li { position: relative; padding-inline-start: 16px; margin-bottom: 3px; }
+  .card li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.65em; width: 7px; height: 7px; border-radius: 2px; background: var(--gold); }
+  .card.wide ul { columns: 2; column-gap: 22px; }
+  .card.wide li { break-inside: avoid; }
+  .tag { display: inline-block; font-size: 8pt; color: #9a4b00; background: #fff3da; border-radius: 4px; padding: 0 6px; margin-inline-start: 4px; }
+  .links { margin-top: 14px; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; break-inside: avoid; }
+  .links h3 { margin: 0 0 6px; font-size: 11pt; color: var(--petrol); }
+  .links table { border-collapse: collapse; }
+  .links td { padding: 2px 0; }
+  .links td:first-child { padding-inline-end: 14px; color: var(--muted); }
+  .links a { color: var(--petrol); font-weight: 600; text-decoration: none; direction: ltr; unicode-bidi: embed; }
+  footer { margin-top: 14px; color: var(--muted); font-size: 8.5pt; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">ز</div>
+    <div><b>مركز زاد لطب الأسنان</b><span>نظام تشغيل المركز</span></div>
+  </div>
+  <div class="date">٢١ نوفمبر ٢٠٢٦</div>
+</header>
+
+<h1>ما تم إنجازه في النظام</h1>
+<p class="intro">
+  ملخص المميزات التي تم تنفيذها وتعمل حاليًا على بيئة التجربة، وتشمل الموقع الإلكتروني للمركز ولوحة التشغيل لكل الوظائف في الفرعين.
+</p>
+
+<div class="stats">
+  <div class="stat"><b>١٨</b><span>وحدة في النظام</span></div>
+  <div class="stat"><b>٥</b><span>أدوار بصلاحيات منفصلة</span></div>
+  <div class="stat"><b>٢</b><span>لغة: عربي وإنجليزي</span></div>
+  <div class="stat"><b>&lt; ١ ث</b><span>زمن فتح الشاشات</span></div>
+</div>
+
+<div class="grid">
+  <div class="card wide">
+    <h2>الموقع الإلكتروني للمركز</h2>
+    <ul>
+      <li>صفحة رئيسية بهوية زاد، ونموذج طلب حجز يصل مباشرة إلى لوحة التشغيل.</li>
+      <li>صفحة لكل خدمة من الخدمات الست: التقويم، والزراعة، وعلاج العصب، والتيجان والجسور، والتجميل، وأسنان الأطفال.</li>
+      <li>في كل خدمة: متى تحتاجها، وخطوات العلاج، وأسئلة شائعة، وحجز مباشر للخدمة.</li>
+      <li>صفحة الأطباء.</li>
+      <li>تهيئة لمحركات البحث: عناوين ووصف لكل صفحة، وخريطة للموقع، وبيانات منظمة لجوجل.</li>
+      <li>يعمل بشكل ممتاز على الموبايل، مع زر حجز ثابت.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>المرضى والمواعيد</h2>
+    <ul>
+      <li>ملف موحد للمريض في الفرعين برقم ملف تلقائي، وبحث بالاسم أو الموبايل أو رقم الملف.</li>
+      <li>استمارة الأمراض المزمنة والحساسية، مع تنبيه واضح للحساسية.</li>
+      <li>منع تكرار ملف المريض برقم الموبايل.</li>
+      <li>حجز حسب جدول الطبيب والعيادة، مع منع الحجز المزدوج.</li>
+      <li>تقويم يومي وأسبوعي، ونقل الموعد بالسحب والإفلات.</li>
+      <li>متابعة الزيارة: وصل، عند الطبيب، خرج، مع حساب وقت الانتظار.</li>
+      <li>قائمة انتظار للطبيب بتنبيه صوتي عند وصول المريض.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>الملف الطبي</h2>
+    <ul>
+      <li>مخطط أسنان تفاعلي، وخطة علاج لكل سن وسطح.</li>
+      <li>متابعة حالات التقويم بالمراحل والأسلاك.</li>
+      <li>رفع الأشعة والملفات الكبيرة، والملفات الطبية لا تُحذف أبدًا.</li>
+      <li>عارض ثلاثي الأبعاد لملفات STL.</li>
+      <li>عارض أشعة CBCT و DICOM: ثلاثة مقاطع، والتحكم في السطوع والتباين، والقياس بالمليمتر.</li>
+      <li>مقارنة صور قبل وبعد.</li>
+      <li>الروشتات: أدوية بجرعات جاهزة، وقوالب، وطباعة A5.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>الحسابات والماليات</h2>
+    <ul>
+      <li>حساب كل مريض كسجل حركات، والخطأ يُلغى بسبب ولا يُمسح.</li>
+      <li>الدفع قبل الخدمة، وأي استثناء يُسجَّل بسببه.</li>
+      <li>تحصيل بكل طرق الدفع، وإيصال وكشف حساب مطبوعان، وخزينة يومية لكل فرع.</li>
+      <li>خطط تقسيط ومتابعة الأقساط المتأخرة.</li>
+      <li>مستحقات الأطباء بأربعة أنظمة حساب، وكشف شهري لكل طبيب.</li>
+      <li>المعامل: إرسال الحالة واستلامها وتكلفتها.</li>
+      <li>المصروفات بالتصنيفات، والتصدير إلى إكسل.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>المخزن</h2>
+    <ul>
+      <li>مخزن رئيسي وفرعي ومستهلك لكل عيادة، والتحويل بين الفرعين.</li>
+      <li>خصم الخامات تلقائيًا عند تنفيذ الإجراء.</li>
+      <li>حد أدنى لكل صنف، وأوامر شراء مقترحة.</li>
+      <li>قيمة المخزون الكلية.</li>
+    </ul>
+    <h2>التقارير</h2>
+    <ul>
+      <li>تقارير حسب نوع الحالة والطبيب والفرع لأي فترة.</li>
+      <li>ربح المركز، ويظهر للمالك فقط.</li>
+      <li>تصدير إلى إكسل و PDF.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>الرسائل والمتابعة <small>بانتظار ربط الواتساب</small></h2>
+    <ul>
+      <li>تأكيد الحجز، وتذكير قبل الموعد بيوم وبساعتين.</li>
+      <li>تعليمات ما بعد العمليات، وطلب تقييم على جوجل، واستبيان.</li>
+      <li>تنبيهات لحالات التقويم والزراعة المتوقفة.</li>
+      <li>تنبيهات للأقساط المتأخرة.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>الموظفون والعملاء المحتملون</h2>
+    <ul>
+      <li>ملف لكل موظف وعقوده.</li>
+      <li>مهام دورية، وتقرير أداء شهري لكل موظف.</li>
+      <li>العملاء المحتملون من الموقع والمكالمات ووسائل التواصل، وتحويلهم لمرضى بضغطة.</li>
+      <li>تقرير بأكثر المصادر التي تجلب حجوزات.</li>
+      <li>دليل أرقام الموردين والفنيين.</li>
+    </ul>
+  </div>
+
+  <div class="card wide">
+    <h2>الأمان والتشغيل</h2>
+    <ul>
+      <li>خمسة أدوار بصلاحيات تفصيلية، وتحقق بخطوتين للمالك والأدمن.</li>
+      <li>سجل لكل تعديل: من فعل ماذا ومتى.</li>
+      <li>عربي وإنجليزي، ووضع ليلي.</li>
+      <li>نسخة احتياطية تلقائية كل يوم، وتم تجربة الاسترجاع منها.</li>
+      <li>أداة نقل البيانات من البرنامج الحالي جاهزة ومختبرة.</li>
+      <li>زر «إبلاغ عن مشكلة» في كل الشاشات، وشاشة لمتابعة حالة النظام.</li>
+      <li>دليل استخدام مختصر بالعربي لكل وظيفة.</li>
+      <li>الشاشات تفتح في أقل من ثانية.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="links">
+  <h3>بيئة التجربة</h3>
+  <table>
+    <tr><td>الموقع الإلكتروني</td><td><a href="https://a7mdgmal.online">a7mdgmal.online</a></td></tr>
+    <tr><td>لوحة التشغيل</td><td><a href="https://app.a7mdgmal.online">app.a7mdgmal.online</a></td></tr>
+  </table>
+</div>
+
+<footer>نظام مركز زاد لطب الأسنان · ما تم إنجازه</footer>
+</body>
+</html>
