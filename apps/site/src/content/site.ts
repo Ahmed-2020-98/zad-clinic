@@ -5,7 +5,7 @@
  */
 
 /** The site's public address, for canonical links, the sitemap and structured data. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://a7mdgmal.online").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://zaddentalcenter.com").replace(/\/$/, "");
 export const SITE_NAME = "مركز زاد لطب الأسنان";
 
 export const branches = [

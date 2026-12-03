@@ -8,8 +8,8 @@
 #   dashboard  apps/dashboard → https://APP_DOMAIN
 #   setup      once per new account: Laravel folder, production .env, migrate + seed, cron jobs
 #
-# Account and domains come from scripts/targets/demo.env (the trial environment) unless
-# ZAD_TARGET_FILE names another, e.g. ZAD_TARGET_FILE=scripts/targets/prod.env (see prod.env.example).
+# Account and domains come from ZAD_TARGET_FILE if set, else scripts/targets/prod.env when it exists
+# on this machine (the center's account), else scripts/targets/demo.env (the retired trial environment).
 #
 # Needs: ssh access to the hosting account (ZAD_SSH_HOST, an ~/.ssh/config alias), a Hostinger
 # API token (HOSTINGER_API_TOKEN or ZAD_TOKEN_FILE; only the trial account may fall back to the
@@ -23,7 +23,9 @@ set -euo pipefail
 
 TARGET="${1:-all}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TARGET_FILE="${ZAD_TARGET_FILE:-$ROOT/scripts/targets/demo.env}"
+if [ -n "${ZAD_TARGET_FILE:-}" ]; then TARGET_FILE="$ZAD_TARGET_FILE"
+elif [ -f "$ROOT/scripts/targets/prod.env" ]; then TARGET_FILE="$ROOT/scripts/targets/prod.env"
+else TARGET_FILE="$ROOT/scripts/targets/demo.env"; fi
 [ -f "$TARGET_FILE" ] || { echo "No target file: $TARGET_FILE" >&2; exit 1; }
 set -a
 # shellcheck disable=SC1090
@@ -100,7 +102,10 @@ build_app() { # build_app APP → $WORK/APP.zip
   if grep -q '"@zad/api-client"' "$ROOT/apps/$app/package.json"; then
     rsync -a --exclude node_modules "$ROOT/packages/api-client/" "$out/vendor/api-client/"
   fi
-  python3 - "$out" <<'PY'
+  local redirect=""
+  [ "$app" = site ] && redirect="${ZAD_REDIRECT_SITE:-}"
+  [ "$app" = dashboard ] && redirect="${ZAD_REDIRECT_APP:-}"
+  REDIRECT_TO="$redirect" python3 - "$out" <<'PY'
 import json, os, sys
 out = sys.argv[1]
 p = os.path.join(out, "package.json"); d = json.load(open(p))
@@ -119,6 +124,13 @@ if os.path.exists(client):
 cfg = os.path.join(out, "next.config.ts"); s = open(cfg).read()
 if 'output: "standalone"' not in s:
     s = s.replace("const nextConfig: NextConfig = {", 'const nextConfig: NextConfig = {\n  output: "standalone",', 1)
+    open(cfg, "w").write(s)
+# A retired environment redirects every path to the live one (ZAD_REDIRECT_SITE / ZAD_REDIRECT_APP in the target file).
+redirect = os.environ.get("REDIRECT_TO")
+if redirect:
+    s = open(cfg).read()
+    rule = '  async redirects() {\n    return [{ source: "/:path*", destination: "%s/:path*", permanent: true }];\n  },\n' % redirect.rstrip("/")
+    s = s.replace("const nextConfig: NextConfig = {", "const nextConfig: NextConfig = {\n" + rule, 1)
     open(cfg, "w").write(s)
 PY
   say "Building $app locally"

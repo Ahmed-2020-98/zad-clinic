@@ -44,7 +44,7 @@ pnpm api:types     # regenerate packages/api-client after API changes
 
 ## Production notes (Hostinger Cloud)
 
-Demo deployment: site https://a7mdgmal.online, dashboard https://app.a7mdgmal.online, API https://api.a7mdgmal.online. Redeploy with one command (the API ships the last commit; the apps ship the working tree):
+Live system (the center's own Hostinger account): site https://zaddentalcenter.com, dashboard https://app.zaddentalcenter.com, API https://api.zaddentalcenter.com. The old trial environment on a7mdgmal.online is retired: every path redirects to the live system. Redeploy with one command (the API ships the last commit; the apps ship the working tree):
 
 ```bash
 scripts/deploy-hostinger.sh all        # or: api | site | dashboard
@@ -52,7 +52,7 @@ scripts/deploy-hostinger.sh all        # or: api | site | dashboard
 
 It needs ssh access to the hosting account (`ZAD_SSH_HOST`, an `~/.ssh/config` alias) and a Hostinger API token (`HOSTINGER_API_TOKEN` or `ZAD_TOKEN_FILE`). The Next apps are built locally as standalone output because Hostinger's build sandbox cannot run Turbopack's Tailwind step; the header of the script explains the details.
 
-The account and domains come from `scripts/targets/demo.env` (the trial environment) unless `ZAD_TARGET_FILE` names another target. A new Hostinger account, once:
+The account and domains come from `ZAD_TARGET_FILE` if set, else `scripts/targets/prod.env` when that file exists on this machine (the center's account), else `scripts/targets/demo.env` (the retired trial, which now builds redirect-only apps). A new Hostinger account, once:
 
 1. In hPanel: add the domain, the `app.` and `api.` subdomains (the domain and `app.` as Node.js web apps, `api.` as PHP 8.4), a MySQL database, SSH access with your public key, and an API token.
 2. Copy `scripts/targets/prod.env.example` to `prod.env` (git-ignored) and fill it in. The token and the database password go in the two files it names (`chmod 600`), never in the repository.
