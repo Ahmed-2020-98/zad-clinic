@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>زاد — عرض النظام</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --petrol: #02505F; --deep: #013640; --gold: #FFC352; --soft: #e6eff1; --ink: #1d2a2e; --muted: #5b6b70; --line: #d7e1e3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "IBM Plex Sans Arabic", sans-serif; color: var(--ink); background: #888; }
+  .slide { width: 1280px; height: 720px; position: relative; overflow: hidden; background: #fff; padding: 56px 72px; break-after: page; display: flex; flex-direction: column; }
+  .slide.dark { background: radial-gradient(circle at 20% 30%, #0b6474 0%, var(--deep) 60%); color: #fff; }
+  .num { position: absolute; bottom: 26px; left: 72px; font-size: 13px; color: var(--muted); }
+  .dark .num { color: #9cc3cb; }
+  .brand { position: absolute; bottom: 22px; right: 72px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: var(--petrol); }
+  .dark .brand { color: var(--gold); }
+  .brand svg { height: 22px; }
+  .eyebrow { font-size: 16px; font-weight: 600; color: #b07d00; margin-bottom: 8px; }
+  .dark .eyebrow { color: var(--gold); }
+  h1 { font-family: "Reem Kufi", "IBM Plex Sans Arabic", sans-serif; font-size: 46px; line-height: 1.25; margin: 0 0 18px; color: var(--petrol); }
+  .dark h1 { color: #fff; }
+  h1 em { font-style: normal; color: var(--gold); }
+  .lead { font-size: 21px; line-height: 1.7; color: var(--muted); margin: 0 0 22px; max-width: 980px; }
+  .dark .lead { color: #cfe3e7; }
+  ul.points { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  ul.points li { font-size: 20px; line-height: 1.55; padding-inline-start: 30px; position: relative; }
+  ul.points li::before { content: ""; position: absolute; inset-inline-start: 0; top: 11px; width: 12px; height: 12px; border-radius: 3px; background: var(--gold); }
+  .two { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; flex: 1; align-items: center; }
+  .shot { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(2, 80, 95, .18); }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top right; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { background: var(--soft); border-radius: 14px; padding: 18px 20px; }
+  .dark .card { background: rgba(255,255,255,.08); }
+  .card b { display: block; font-size: 19px; color: var(--petrol); margin-bottom: 6px; }
+  .dark .card b { color: var(--gold); }
+  .card span { font-size: 16px; line-height: 1.6; color: var(--muted); }
+  .dark .card span { color: #cfe3e7; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 8px; }
+  .stat { border-radius: 14px; padding: 18px; text-align: center; background: rgba(255,255,255,.08); }
+  .stat b { display: block; font-family: "Reem Kufi", sans-serif; font-size: 44px; color: var(--gold); line-height: 1.1; }
+  .stat span { font-size: 15px; color: #cfe3e7; }
+  .journey { display: flex; gap: 10px; align-items: stretch; margin: 10px 0 22px; }
+  .step { flex: 1; background: var(--soft); border-radius: 12px; padding: 12px 10px; text-align: center; font-size: 15px; font-weight: 600; color: var(--petrol); position: relative; }
+  .step small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+  .example { margin-top: 18px; border: 2px dashed var(--gold); border-radius: 14px; padding: 16px 20px; font-size: 18px; line-height: 1.7; }
+  .example .tag { display: inline-block; background: var(--gold); color: var(--deep); font-weight: 700; font-size: 13px; border-radius: 6px; padding: 1px 10px; margin-inline-end: 8px; }
+  .ask { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; flex: 1; }
+  .ask ol { margin: 0; padding-inline-start: 24px; font-size: 19px; line-height: 1.8; }
+  .timeline { display: flex; flex-direction: column; gap: 12px; }
+  .timeline div { background: var(--soft); border-radius: 12px; padding: 12px 18px; font-size: 18px; }
+  .timeline div b { color: var(--petrol); }
+  .center { align-items: center; justify-content: center; text-align: center; }
+  .big-mark svg { height: 130px; }
+</style>
+</head>
+<body>
+
+<!-- The mark, defined once and reused -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="zad" viewBox="0 0 100 112">
+      <path d="M16 6h58a10 10 0 0 1 8.4 15.4L48 72h22a14 14 0 0 0 0-28h-2a8 8 0 0 1 0-16h2a30 30 0 0 1 0 60H26a10 10 0 0 1-8.4-15.4L52 22H16a8 8 0 0 1 0-16Z" />
+      <path d="M84 86c1.4 6.6 3.4 8.6 10 10-6.6 1.4-8.6 3.4-10 10-1.4-6.6-3.4-8.6-10-10 6.6-1.4 8.6-3.4 10-10Z" />
+    </symbol>
+  </defs>
+</svg>
+
+<!-- 1 -->
+<section class="slide dark center">
+  <div class="big-mark"><svg viewBox="0 0 100 112" fill="#FFC352"><use href="#zad"/></svg></div>
+  <div class="eyebrow" style="margin-top:22px">مركز زاد لطب الأسنان · منية النصر والمنصورة</div>
+  <h1 style="font-size:60px">زاد: نظام تشغيل <em>المركز كله</em><br>في مكان واحد</h1>
+  <p class="lead" style="margin:0 auto">من أول طلب الحجز على الموقع، لحد آخر جلسة متابعة وتقييم المريض</p>
+  <p style="margin-top:26px;font-size:18px;color:#9cc3cb" dir="ltr">zaddentalcenter.com</p>
+  <span class="num">1</span>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="eyebrow">المشكلة</div>
+  <h1>المركز شغّال على <em>٤ أدوات</em> مش بتكلم بعض</h1>
+  <p class="lead">Dentalore للمرضى، وجوجل شيت للحسابات، وClickUp للمهام، والواتساب يدوي للمتابعة. والنتيجة:</p>
+  <div class="cards">
+    <div class="card"><b>ملفات بتضيع</b><span>الأشعة وملفات الـ STL متوزعة على أجهزة مختلفة.</span></div>
+    <div class="card"><b>حالات بتتنسي</b><span>حالة تقويم ممكن تقعد شهور من غير ما حد ياخد باله.</span></div>
+    <div class="card"><b>معامل من غير متابعة</b><span>الحالة اتبعتت؟ وصلت؟ رجعت للمريض؟</span></div>
+    <div class="card"><b>انتظار من غير علم الطبيب</b><span>المريض قاعد برّه والدكتور مش عارف إنه وصل.</span></div>
+    <div class="card"><b>حسابات بالإيد</b><span>المصروفات ومستحقات كل طبيب بنظام مختلف.</span></div>
+    <div class="card"><b>مخزن مش مظبوط</b><span>سرنجة بتكفي ٤–٥ مرضى بتتخصم غلط، وقيمة المخزون داخلة في حساب الزكاة.</span></div>
+  </div>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#02505F"><use href="#zad"/></svg>زاد</span><span class="num">2</span>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="eyebrow">تكلفة المشكلة</div>
+  <h1>كل حاجة <em>بتتنسي</em> = فلوس ضايعة</h1>
+  <p class="lead">مفيش رقم واحد يقولك: كام حالة تقويم بدأت الشهر ده؟ مين عليه قسط متأخر؟ أنهي طلب حجز محدش كلّمه؟</p>
+  <div class="example"><span class="tag">مثال توضيحي</span>
+    طلب حجز واحد من الموقع لتركيب زيركون لضرسين محدش اتصل بيه = <b>٦٬٦٠٠ ج.م</b> ضايعين
+    (بسعر المركز: ٣٬٣٠٠ ج.م للضرس). وحالة علاج جذور اتنست = <b>١٬٨٠٠ ج.م</b> للضرس.
+  </div>
+  <div class="example" style="border-color:#c9dade"><span class="tag" style="background:#c9dade">الافتراض</span>
+    الأرقام دي من أسعار المركز الفعلية، والهدف منها توضيح الفكرة مش تقدير الخسارة الحقيقية. النظام هيطلع الرقم الحقيقي من أول شهر.
+  </div>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#02505F"><use href="#zad"/></svg>زاد</span><span class="num">3</span>
+</section>
+
+<!-- 4 -->
+<section class="slide dark">
+  <div class="eyebrow">الحل</div>
+  <h1>نظام واحد للمركز كله</h1>
+  <p class="lead">فرعين، ٧ عيادات، ٥ وظائف، وكل واحد بيشوف شاشته بس. عربي وإنجليزي، على الكمبيوتر والتابلت والموبايل.</p>
+  <div class="stats">
+    <div class="stat"><b>١٨</b><span>وحدة في النظام</span></div>
+    <div class="stat"><b>٢</b><span>فرع بملف مريض واحد</span></div>
+    <div class="stat"><b>٧</b><span>عيادات</span></div>
+    <div class="stat"><b>&lt; ١ ث</b><span>زمن فتح الشاشات</span></div>
+  </div>
+  <p class="lead" style="margin-top:26px">بيحل محل: Dentalore + جوجل شيت + ClickUp + الواتساب اليدوي</p>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#FFC352"><use href="#zad"/></svg>زاد</span><span class="num">4</span>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="eyebrow">رحلة المريض</div>
+  <h1>من الحجز لحد التقييم، <em>من غير ما حاجة تقع</em></h1>
+  <div class="journey">
+    <div class="step">طلب حجز<small>من الموقع أو التليفون</small></div>
+    <div class="step">تأكيد وتذكير<small>قبلها بيوم وساعتين</small></div>
+    <div class="step">وصل<small>الطبيب بيسمع تنبيه</small></div>
+    <div class="step">عند الطبيب<small>مخطط الأسنان والملف</small></div>
+    <div class="step">الفاتورة<small>والتحصيل والإيصال</small></div>
+    <div class="step">متابعة وتقييم<small>تعليمات وطلب تقييم جوجل</small></div>
+  </div>
+  <div class="shot" style="height:380px"><img src="screens/today.jpg" alt="شاشة اليوم"></div>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#02505F"><use href="#zad"/></svg>زاد</span><span class="num">5</span>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="two">
+    <div>
+      <div class="eyebrow">الطبيب</div>
+      <h1>كل اللي محتاجه <em>في شاشة واحدة</em></h1>
+      <ul class="points">
+        <li>مخطط أسنان تفاعلي، وخطة علاج لكل سن وسطح</li>
+        <li>الأشعة والصور وملفات STL، وعارض CBCT بالقياس بالمليمتر</li>
+        <li>مقارنة صور قبل وبعد يفرجها للمريض</li>
+        <li>روشتة بجرعات جاهزة تطلع على ورقة المركز</li>
+        <li>متابعة التقويم بالمراحل والأسلاك</li>
+      </ul>
+    </div>
+    <div class="shot" style="height:500px"><img src="screens/chart.jpg" alt="مخطط الأسنان" style="object-position:left top"></div>
+  </div>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#02505F"><use href="#zad"/></svg>زاد</span><span class="num">6</span>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="two">
+    <div>
+      <div class="eyebrow">الفلوس</div>
+      <h1>كل جنيه <em>متسجل</em></h1>
+      <ul class="points">
+        <li>الدفع قبل الخدمة، والاستثناء بسبب مكتوب</li>
+        <li>أقساط، ومعامل، ومصروفات، وخزينة يومية لكل فرع</li>
+        <li>مستحقات الأطباء بـ ٤ أنظمة حساب، محسوبة لوحدها</li>
+        <li>ربح المركز يظهر للمالك بس</li>
+        <li>فاتورة على ورقة المركز، والإجمالي بالأرقام والحروف</li>
+      </ul>
+    </div>
+    <div class="shot" style="height:520px"><img src="screens/invoice.jpg" alt="الفاتورة" style="object-position:center top"></div>
+  </div>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#02505F"><use href="#zad"/></svg>زاد</span><span class="num">7</span>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="eyebrow">المخزن</div>
+  <h1>المخزن <em>بيخصم لوحده</em></h1>
+  <p class="lead">كل إجراء عارف هو بيستهلك إيه. أول ما الطبيب يقفل الإجراء، الخامات بتتخصم من مخزن العيادة بالكسور (ربع سرنجة = ربع سرنجة).</p>
+  <div class="cards">
+    <div class="card"><b>رئيسي ← فرعي ← عيادة</b><span>لكل فرع، وتحويل بين الفرعين.</span></div>
+    <div class="card"><b>أمر شراء مقترح</b><span>للأصناف اللي قربت تخلص، بضغطة.</span></div>
+    <div class="card"><b>قيمة المخزون</b><span>بسعر كل دفعة، جاهزة لحساب الزكاة.</span></div>
+  </div>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#02505F"><use href="#zad"/></svg>زاد</span><span class="num">8</span>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="two">
+    <div>
+      <div class="eyebrow">النمو</div>
+      <h1>مرضى جداد، <em>ومحدش بيتنسي</em></h1>
+      <ul class="points">
+        <li>موقع للمركز: صفحة لكل خدمة، ومجهّز لجوجل</li>
+        <li>كل طلب حجز بيدخل «عميل محتمل» لحد ما يحجز</li>
+        <li>تقرير: أنهي مصدر بيجيب حجوزات أكتر</li>
+        <li>تنبيه لأي تقويم أو زراعة متوقفة أو قسط متأخر</li>
+        <li>طلب تقييم جوجل بعد أول زيارة (بعد ربط الواتساب)</li>
+      </ul>
+    </div>
+    <div class="shot" style="height:440px"><img src="screens/site.jpg" alt="موقع المركز"></div>
+  </div>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#02505F"><use href="#zad"/></svg>زاد</span><span class="num">9</span>
+</section>
+
+<!-- 10 -->
+<section class="slide dark">
+  <div class="eyebrow">الأمان</div>
+  <h1>بيانات المرضى <em>في أمان</em></h1>
+  <div class="cards" style="margin-top:10px">
+    <div class="card"><b>صلاحيات</b><span>كل وظيفة بتشوف شاشاتها بس، والحسابات المالية الحساسة للمالك.</span></div>
+    <div class="card"><b>تحقق بخطوتين</b><span>إجباري للمالك والإدارة.</span></div>
+    <div class="card"><b>سجل لكل تعديل</b><span>مين عمل إيه وإمتى، والقيم قبل وبعد.</span></div>
+    <div class="card"><b>الملفات الطبية لا تُحذف</b><span>أبدًا. والحركة الغلط بتتلغي بسبب، مش بتتمسح.</span></div>
+    <div class="card"><b>نسخة احتياطية كل يوم</b><span>والاسترجاع منها اتجرّب واتطابق.</span></div>
+    <div class="card"><b>شاشة حالة النظام</b><span>متابعة يومية، وأي خطأ بيتسجل لوحده.</span></div>
+  </div>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#FFC352"><use href="#zad"/></svg>زاد</span><span class="num">10</span>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="two">
+    <div>
+      <div class="eyebrow">إحنا فين دلوقتي</div>
+      <h1>النظام <em>شغّال</em> على دومين المركز</h1>
+      <ul class="points">
+        <li>١٨ وحدة جاهزة، والموقع ولوحة التشغيل على zaddentalcenter.com</li>
+        <li>١٠٠ اختبار تلقائي بيتشغّلوا مع كل تعديل</li>
+        <li>عرض أسبوعي للمواعيد ونقل بالسحب والإفلات</li>
+        <li>أداة نقل بيانات Dentalore جاهزة ومختبرة</li>
+        <li>دليل استخدام بالعربي لكل وظيفة</li>
+      </ul>
+    </div>
+    <div class="shot" style="height:470px"><img src="screens/week.jpg" alt="المواعيد بالأسبوع" style="object-position:left top"></div>
+  </div>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#02505F"><use href="#zad"/></svg>زاد</span><span class="num">11</span>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="eyebrow">المطلوب (The Ask)</div>
+  <h1>محتاجين منكم <em>البيانات</em>، وإحنا نكمّل الباقي</h1>
+  <div class="ask">
+    <ol>
+      <li>اعتماد المواصفات، والمفوّض بالاعتماد</li>
+      <li>قائمة الموظفين بوظائفهم وفروعهم</li>
+      <li>عينة Dentalore وإجمالياتها</li>
+      <li>يوم الانتقال</li>
+      <li>الأسعار، ونظام حساب الأطباء، والمعامل، والأدوية</li>
+      <li>رقم واتساب الأعمال</li>
+    </ol>
+    <div class="timeline">
+      <div><b>الأسبوع ١:</b> الحسابات، والأسعار، وتجربة نقل البيانات</div>
+      <div><b>التدريب:</b> الاستقبال والإدارة، ثم الأطباء والمساعدات</div>
+      <div><b>يوم الانتقال:</b> نقل كل البيانات في يوم واحد</div>
+      <div><b>بعدها:</b> ٤ أسابيع دعم ومتابعة يومية</div>
+    </div>
+  </div>
+  <span class="brand"><svg viewBox="0 0 100 112" fill="#02505F"><use href="#zad"/></svg>زاد</span><span class="num">12</span>
+</section>
+
+<!-- 13 -->
+<section class="slide dark center">
+  <div class="big-mark"><svg viewBox="0 0 100 112" fill="#FFC352"><use href="#zad"/></svg></div>
+  <h1 style="font-size:58px;margin-top:24px">زاد جاهز.<br><em>ابعتوا البيانات ونبدأ.</em></h1>
+  <p class="lead" style="margin:6px auto 0" dir="ltr">zaddentalcenter.com · app.zaddentalcenter.com</p>
+  <span class="num">13</span>
+</section>
+
+</body>
+</html>
