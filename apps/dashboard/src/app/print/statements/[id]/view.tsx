@@ -16,7 +16,7 @@ export function PrintStatementView() {
   const t = useTranslations();
   const { id } = useParams<{ id: string }>();
   const patientId = Number(id);
-  const { user, locale, branch } = useRequireAuth();
+  const { user, locale } = useRequireAuth();
   const { data: patient } = useQuery({ queryKey: ["patient", patientId], queryFn: () => apiFetch<Patient>(`/patients/${patientId}`), enabled: !!user });
   const { data: ledger } = usePatientLedger(patientId);
   if (!patient || !ledger) return <Spinner />;
@@ -26,7 +26,7 @@ export function PrintStatementView() {
   const a = ledger.account;
 
   return (
-    <PrintSheet ready size="A4" branchName={branch ? (locale === "ar" ? branch.name_ar : branch.name_en) : undefined}>
+    <PrintSheet ready size="A4" patient={{ name: patient.full_name, age: patient.age }} date={formatDateTime(new Date(), locale, { dateStyle: "medium" })}>
       <h1 className="mb-1 text-lg font-bold">{t("billing.statementTitle")}</h1>
       <p className="mb-4 text-sm">
         {patient.full_name} · {patient.file_number} · <span dir="ltr">{patient.phone}</span>

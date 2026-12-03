@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, CheckCircle2, FlaskConical, GripVertical, Plus, ShieldAlert, Stethoscope, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CheckCircle2, FlaskConical, GripVertical, Plus, Printer, ShieldAlert, Stethoscope, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -21,6 +21,8 @@ type PaymentNeeded = { item: TreatmentItem; price: number; credit: number; due: 
 
 const SURFACES = ["M", "O", "D", "B", "L"] as const;
 const STATUS_TONE = { diagnosed: "warning", planned: "primary", completed: "success", cancelled: "neutral" } as const;
+
+const printLink = "inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm hover:bg-surface-muted";
 
 export function TreatmentTab({ patientId }: { patientId: number }) {
   const t = useTranslations();
@@ -131,6 +133,22 @@ export function TreatmentTab({ patientId }: { patientId: number }) {
             {t("treatment.total")}: <strong className="text-foreground tabular-nums">{formatMoney(openTotal, locale)}</strong>
           </span>
         </div>
+        {items.length > 0 && (
+          <div className="mb-3 flex flex-wrap gap-2">
+            {items.some((i) => i.status === "diagnosed" || i.status === "planned") && (
+              <a href={`/print/treatment/${patientId}?kind=planned`} target="_blank" rel="noreferrer" className={printLink}>
+                <Printer className="size-4" />
+                {t("treatmentInvoice.printPlan")}
+              </a>
+            )}
+            {items.some((i) => i.status === "completed") && (
+              <a href={`/print/treatment/${patientId}?kind=done`} target="_blank" rel="noreferrer" className={printLink}>
+                <Printer className="size-4" />
+                {t("treatmentInvoice.printDone")}
+              </a>
+            )}
+          </div>
+        )}
         {editable && visible.length > 1 && <p className="mb-3 text-xs text-muted">{t("treatment.planHint")}</p>}
         {items.length === 0 ? (
           <EmptyState icon={<Stethoscope className="size-8" />}>{t("treatment.empty")}</EmptyState>

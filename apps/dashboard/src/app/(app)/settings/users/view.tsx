@@ -5,7 +5,7 @@ import { KeyRound, Pencil, ShieldCheck, ShieldOff, UserPlus } from "lucide-react
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Badge, Button, Card, Dialog, Field, Input, PageHeader, Select, Spinner } from "@/components/ui";
+import { Badge, Button, Card, Dialog, Field, Input, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
 import { apiFetch, ApiError } from "@/lib/api";
 import { fieldErrors } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
@@ -148,6 +148,7 @@ function UserForm({ user, onDone }: { user: StaffUser | null; onDone: () => void
     setErrors({});
     save.mutate({
       name: f.get("name"),
+      credentials: role === "doctor" || role === "owner" ? f.get("credentials") || null : (user?.credentials ?? null),
       phone: f.get("phone") || null,
       email: f.get("email") || null,
       ...(user ? {} : { password: f.get("password") }),
@@ -181,6 +182,11 @@ function UserForm({ user, onDone }: { user: StaffUser | null; onDone: () => void
           ))}
         </Select>
       </Field>
+      {(role === "doctor" || role === "owner") && (
+        <Field label={t("settings.users.credentials")} error={errors.credentials} hint={t("settings.users.credentialsHint")} className="sm:col-span-2">
+          <Textarea name="credentials" defaultValue={user?.credentials ?? ""} rows={3} />
+        </Field>
+      )}
       <fieldset className="sm:col-span-2">
         <legend className="mb-1.5 text-sm font-medium">{t("settings.users.branches")}</legend>
         {GLOBAL_ROLES.includes(role) ? (

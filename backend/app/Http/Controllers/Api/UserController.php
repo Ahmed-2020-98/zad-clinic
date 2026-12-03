@@ -37,6 +37,7 @@ class UserController extends Controller
         $user = DB::transaction(function () use ($data) {
             $user = User::create([
                 'name' => $data['name'],
+                'credentials' => $data['credentials'] ?? null,
                 'phone' => $data['phone'] ?? null,
                 'email' => $data['email'] ?? null,
                 'password' => $data['password'],
@@ -66,7 +67,7 @@ class UserController extends Controller
         abort_if($actor->is($user) && ($data['is_active'] ?? true) === false, 422, __('You cannot deactivate your own account.'));
 
         DB::transaction(function () use ($user, $data) {
-            $user->update(collect($data)->only(['name', 'phone', 'email', 'is_active', 'locale'])->all());
+            $user->update(collect($data)->only(['name', 'credentials', 'phone', 'email', 'is_active', 'locale'])->all());
             if (isset($data['role'])) {
                 $user->syncRoles([$data['role']]);
             }
@@ -113,6 +114,7 @@ class UserController extends Controller
 
         $data = $request->validate([
             'name' => [$required, 'string', 'max:255'],
+            'credentials' => ['sometimes', 'nullable', 'string', 'max:500'],
             'phone' => [...$contact, 'regex:/^\+?[0-9]{8,15}$/', Rule::unique('users', 'phone')->ignore($user)],
             'email' => [...$contact, 'email', Rule::unique('users', 'email')->ignore($user)],
             'password' => [$user ? 'prohibited' : 'required', Password::min(8)],
@@ -152,6 +154,7 @@ class UserController extends Controller
         return [
             'id' => $user->id,
             'name' => $user->name,
+            'credentials' => $user->credentials,
             'phone' => $user->phone,
             'email' => $user->email,
             'locale' => $user->locale,

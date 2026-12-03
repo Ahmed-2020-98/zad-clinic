@@ -136,7 +136,7 @@ class AuthController extends Controller
                 ->whereIn('id', $user->accessibleBranchIds())
                 ->with(['clinics' => fn ($q) => $q->where('is_active', true)->orderBy('id')])
                 ->orderBy('id')
-                ->get(['id', 'code', 'name_ar', 'name_en']),
+                ->get(['id', 'code', 'name_ar', 'name_en', 'address', 'phone', 'whatsapp']),
         ];
     }
 }

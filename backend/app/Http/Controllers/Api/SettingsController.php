@@ -28,6 +28,7 @@ class SettingsController extends Controller
             'name_en' => ['sometimes', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'regex:/^\+?[0-9]{8,15}$/'],
+            'whatsapp' => ['nullable', 'regex:/^\+?[0-9]{8,15}$/'],
             'maps_url' => ['nullable', 'url', 'max:500'],
             'review_url' => ['nullable', 'url', 'max:500'],
         ]));

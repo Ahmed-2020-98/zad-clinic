@@ -22,7 +22,7 @@ class PrescriptionController extends Controller
 
     public function show(Prescription $prescription): Prescription
     {
-        return $prescription->load(['items', 'doctor:id,name', 'patient', 'branch']);
+        return $prescription->load(['items', 'doctor:id,name,credentials', 'patient', 'branch']);
     }
 
     public function store(Request $request, Patient $patient): JsonResponse

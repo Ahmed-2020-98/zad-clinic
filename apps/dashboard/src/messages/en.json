@@ -298,7 +298,9 @@
       "deactivate": "Deactivate",
       "activate": "Activate",
       "contactHint": "A mobile number or email is needed to sign in",
-      "passwordDone": "Password changed and the user was signed out everywhere"
+      "passwordDone": "Password changed and the user was signed out everywhere",
+      "credentials": "Titles on prescriptions and invoices",
+      "credentialsHint": "One per line, e.g. Orthodontics specialist"
     },
     "schedules": {
       "doctor": "Doctor",
@@ -330,7 +332,8 @@
       "clinicName": "Clinic name",
       "rename": "Rename",
       "review": "Google review link",
-      "reviewHint": "Sent to the patient after the first visit. Falls back to the maps link."
+      "reviewHint": "Sent to the patient after the first visit. Falls back to the maps link.",
+      "whatsapp": "WhatsApp number"
     },
     "roles": {
       "hint": "Only the owner can change permissions. The owner role always has every permission.",
@@ -1305,5 +1308,23 @@
     "body": "It was logged automatically. Try again, and if it keeps happening send a report saying what you were doing.",
     "retry": "Try again",
     "report": "Report a problem"
+  },
+  "letterhead": {
+    "name": "Name",
+    "age": "Age",
+    "date": "Date"
+  },
+  "treatmentInvoice": {
+    "plannedIntro": "After examination, the patient needs:",
+    "doneIntro": "After examination, the following was done:",
+    "total": "Total",
+    "signature": "Doctor's signature",
+    "empty": "No procedures.",
+    "arch": {
+      "upper": "Upper arch",
+      "lower": "Lower arch"
+    },
+    "printPlan": "Print plan with prices",
+    "printDone": "Print invoice for done work"
   }
 }

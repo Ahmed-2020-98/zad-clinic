@@ -9,7 +9,9 @@ export type Patient = Omit<Schemas["Patient"], "allergies" | "chronic_diseases">
 export type PatientRef = Ref<"Patient", "id" | "file_number" | "full_name" | "phone"> & { allergies?: string[] | null };
 export type Person = { id: number; name: string };
 export type Clinic = { id: number; name: string; branch_id: number };
-export type Branch = { id: number; code: string; name_ar: string; name_en: string; clinics: Clinic[] };
+export type Branch = { id: number; code: string; name_ar: string; name_en: string; address?: string | null; phone?: string | null; whatsapp?: string | null; clinics: Clinic[] };
+/** A doctor on the printed letterhead: the name and the titles under it, one per line. */
+export type LetterheadDoctor = Person & { credentials?: string | null };
 
 export type Appointment = Schemas["Appointment"] & {
   patient: PatientRef;
@@ -40,7 +42,7 @@ export type PrescriptionItem = {
 };
 export type Prescription = Schemas["Prescription"] & {
   items: PrescriptionItem[];
-  doctor: Person;
+  doctor: LetterheadDoctor;
   patient?: Patient;
   branch?: Omit<Branch, "clinics">;
 };
@@ -67,6 +69,7 @@ export type Role = "owner" | "admin" | "doctor" | "reception" | "assistant";
 export type StaffUser = {
   id: number;
   name: string;
+  credentials: string | null;
   phone: string | null;
   email: string | null;
   locale: "ar" | "en";
@@ -79,6 +82,7 @@ export type RolesMatrix = { permissions: string[]; roles: { name: Role; permissi
 export type BranchSettings = Omit<Branch, "clinics"> & {
   address: string | null;
   phone: string | null;
+  whatsapp: string | null;
   maps_url: string | null;
   review_url: string | null;
   clinics: (Clinic & { is_active: boolean })[];
@@ -559,4 +563,15 @@ export type SystemHealth = {
   errors_open: number;
   tickets_open: number;
   app: { environment: string; php: string; laravel: string; timezone: string; disk_free: number | null; now: string };
+};
+
+export type TreatmentInvoice = {
+  kind: "planned" | "done";
+  patient: { id: number; full_name: string; file_number: string; age: number | null };
+  doctor: LetterheadDoctor | null;
+  branch: Omit<Branch, "clinics" | "code"> | null;
+  items: { id: number; procedure: { name_ar: string; name_en: string }; tooth: number | null; surfaces: string | null; arch: "upper" | "lower" | null; price: number; date: string | null }[];
+  total: number;
+  total_words: string;
+  date: string;
 };

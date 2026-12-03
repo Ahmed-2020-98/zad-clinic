@@ -8439,6 +8439,13 @@
                                         ],
                                         "pattern": "^\\+?[0-9]{8,15}$"
                                     },
+                                    "whatsapp": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^\\+?[0-9]{8,15}$"
+                                    },
                                     "maps_url": {
                                         "type": [
                                             "string",
@@ -10263,6 +10270,227 @@
                 }
             }
         },
+        "/patients/{patient}/treatment/invoice": {
+            "get": {
+                "operationId": "treatment.invoice",
+                "summary": "The printed invoice: what the patient still needs (planned) or what was done (done), each line with\nits tooth and price, the total in figures and in Arabic words, and the treating doctor for the letterhead",
+                "tags": [
+                    "Treatment"
+                ],
+                "parameters": [
+                    {
+                        "name": "patient",
+                        "in": "path",
+                        "required": true,
+                        "description": "The patient ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "planned",
+                                "done"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "kind": {
+                                            "type": "string"
+                                        },
+                                        "patient": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "full_name": {
+                                                    "type": "string"
+                                                },
+                                                "file_number": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "age": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "full_name",
+                                                "file_number",
+                                                "age"
+                                            ]
+                                        },
+                                        "doctor": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/User"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "branch": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name_ar": {
+                                                    "type": "string"
+                                                },
+                                                "name_en": {
+                                                    "type": "string"
+                                                },
+                                                "address": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "phone": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "whatsapp": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name_ar",
+                                                "name_en",
+                                                "address",
+                                                "phone",
+                                                "whatsapp"
+                                            ]
+                                        },
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "procedure": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "name_ar": {
+                                                                "type": "string"
+                                                            },
+                                                            "name_en": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "name_ar",
+                                                            "name_en"
+                                                        ]
+                                                    },
+                                                    "tooth": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "surfaces": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "arch": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "price": {
+                                                        "type": "integer"
+                                                    },
+                                                    "date": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "procedure",
+                                                    "tooth",
+                                                    "surfaces",
+                                                    "arch",
+                                                    "price",
+                                                    "date"
+                                                ]
+                                            }
+                                        },
+                                        "total": {
+                                            "type": "integer"
+                                        },
+                                        "total_words": {
+                                            "type": "string"
+                                        },
+                                        "date": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "kind",
+                                        "patient",
+                                        "doctor",
+                                        "branch",
+                                        "items",
+                                        "total",
+                                        "total_words",
+                                        "date"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/patients/{patient}/treatment/reorder": {
             "post": {
                 "operationId": "treatment.reorder",
@@ -10646,6 +10874,12 @@
                                             "name": {
                                                 "type": "string"
                                             },
+                                            "credentials": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
                                             "phone": {
                                                 "type": [
                                                     "string",
@@ -10687,6 +10921,7 @@
                                         "required": [
                                             "id",
                                             "name",
+                                            "credentials",
                                             "phone",
                                             "email",
                                             "locale",
@@ -10724,6 +10959,12 @@
                                         },
                                         "name": {
                                             "type": "string"
+                                        },
+                                        "credentials": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
                                         },
                                         "phone": {
                                             "type": [
@@ -10766,6 +11007,7 @@
                                     "required": [
                                         "id",
                                         "name",
+                                        "credentials",
                                         "phone",
                                         "email",
                                         "locale",
@@ -10816,6 +11058,12 @@
                                         "name": {
                                             "type": "string"
                                         },
+                                        "credentials": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
                                         "phone": {
                                             "type": [
                                                 "string",
@@ -10857,6 +11105,7 @@
                                     "required": [
                                         "id",
                                         "name",
+                                        "credentials",
                                         "phone",
                                         "email",
                                         "locale",
@@ -11448,6 +11697,12 @@
                             "null"
                         ]
                     },
+                    "whatsapp": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "maps_url": {
                         "type": [
                             "string",
@@ -11485,6 +11740,7 @@
                     "name_en",
                     "address",
                     "phone",
+                    "whatsapp",
                     "maps_url",
                     "review_url",
                     "is_active",
@@ -13881,6 +14137,12 @@
                     "name": {
                         "type": "string"
                     },
+                    "credentials": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "email": {
                         "type": [
                             "string",
@@ -13931,6 +14193,7 @@
                 "required": [
                     "id",
                     "name",
+                    "credentials",
                     "email",
                     "phone",
                     "email_verified_at",

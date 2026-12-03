@@ -73,10 +73,8 @@ class DemoSeeder extends Seeder
             ['تنظيف جير وتلميع', 'Scaling & polishing', 'preventive', 'mouth', 500],
             ['فلورايد', 'Fluoride', 'preventive', 'mouth', 300],
             ['حشو كومبوزيت', 'Composite filling', 'restorative', 'surface', 800],
-            ['حشو عصب', 'Root canal treatment', 'endodontic', 'tooth', 1500],
             ['خلع عادي', 'Simple extraction', 'surgery', 'tooth', 400],
             ['خلع جراحي', 'Surgical extraction', 'surgery', 'tooth', 1200],
-            ['تاج زيركون', 'Zirconia crown', 'prosthodontic', 'tooth', 4000, true],
             ['تاج بورسلين', 'PFM crown', 'prosthodontic', 'tooth', 2500, true],
             ['زراعة سن', 'Dental implant', 'surgery', 'tooth', 15000, false, true],
             ['دعامة وتاج على زرعة', 'Implant abutment and crown', 'prosthodontic', 'tooth', 6000, true, true],
@@ -96,16 +94,16 @@ class DemoSeeder extends Seeder
         DoctorCompensation::firstOrCreate(['user_id' => $sara->id, 'effective_from' => '2026-01-01'], ['scheme' => 'salary_target', 'salary' => 800000, 'target' => 3000000, 'bonus_percentage' => 1000, 'created_by' => $owner->id]);
 
         $lab = Lab::firstOrCreate(['name' => 'معمل تجريبي'], ['phone' => '0500000000']);
-        foreach (['تاج زيركون' => 1200, 'تاج بورسلين' => 600] as $name => $egp) {
+        foreach (['تركيبات زيركون مالتي لير' => 1200, 'تاج بورسلين' => 600] as $name => $egp) {
             LabPrice::updateOrCreate(['lab_id' => $lab->id, 'procedure_id' => Procedure::where('name_ar', $name)->value('id')], ['price' => $egp * 100]);
         }
 
         // Demo inventory: items, what each procedure uses, opening stock in the main stores, and levels.
         $items = [
-            'سرنجة حشو عصب' => ['سرنجة', 150, ['حشو عصب' => 0.25]],
+            'سرنجة حشو عصب' => ['سرنجة', 150, ['علاج جذور' => 0.25]],
             'كومبوزيت' => ['أنبوبة', 400, ['حشو كومبوزيت' => 0.1, 'حشو أسنان لبنية' => 0.05]],
-            'بنج كاربيول' => ['كاربيول', 15, ['حشو عصب' => 1, 'خلع عادي' => 1, 'خلع جراحي' => 2, 'حشو كومبوزيت' => 1]],
-            'جوانتي' => ['علبة', 180, ['كشف واستشارة' => 0.02, 'حشو عصب' => 0.02, 'خلع عادي' => 0.02]],
+            'بنج كاربيول' => ['كاربيول', 15, ['علاج جذور' => 1, 'خلع عادي' => 1, 'خلع جراحي' => 2, 'حشو كومبوزيت' => 1]],
+            'جوانتي' => ['علبة', 180, ['كشف واستشارة' => 0.02, 'علاج جذور' => 0.02, 'خلع عادي' => 0.02]],
         ];
         $inv = new Inventory($owner->id);
         foreach ($items as $name => [$unit, $cost, $uses]) {

@@ -100,6 +100,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('procedures', [ProcedureController::class, 'store'])->middleware('permission:procedures.manage');
         Route::patch('procedures/{procedure}', [ProcedureController::class, 'update'])->middleware('permission:procedures.manage');
         Route::get('patients/{patient}/treatment', [TreatmentController::class, 'index'])->middleware('permission:treatment.view');
+        Route::get('patients/{patient}/treatment/invoice', [TreatmentController::class, 'invoice'])->middleware('permission:treatment.view');
         Route::post('patients/{patient}/treatment', [TreatmentController::class, 'store'])->middleware('permission:treatment.manage');
         Route::post('patients/{patient}/treatment/reorder', [TreatmentController::class, 'reorder'])->middleware('permission:treatment.manage');
         Route::patch('treatment-items/{item}', [TreatmentController::class, 'update'])->middleware('permission:treatment.manage');

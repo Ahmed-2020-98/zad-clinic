@@ -54,6 +54,7 @@ function BranchCard({ branch }: { branch: BranchSettings }) {
       name_en: f.get("name_en"),
       address: f.get("address") || null,
       phone: f.get("phone") || null,
+      whatsapp: f.get("whatsapp") || null,
       maps_url: f.get("maps_url") || null,
       review_url: f.get("review_url") || null,
     });
@@ -77,6 +78,9 @@ function BranchCard({ branch }: { branch: BranchSettings }) {
         </Field>
         <Field label={t("settings.branches.phone")} error={errors.phone}>
           <Input name="phone" defaultValue={branch.phone ?? ""} inputMode="tel" dir="ltr" />
+        </Field>
+        <Field label={t("settings.branches.whatsapp")} error={errors.whatsapp}>
+          <Input name="whatsapp" defaultValue={branch.whatsapp ?? ""} inputMode="tel" dir="ltr" />
         </Field>
         <Field label={t("settings.branches.maps")} error={errors.maps_url}>
           <Input name="maps_url" type="url" defaultValue={branch.maps_url ?? ""} dir="ltr" placeholder="https://maps.app.goo.gl/…" />

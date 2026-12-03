@@ -25,7 +25,7 @@ export function PrintReceiptView() {
   const when = formatDateTime(entry.created_at, locale, { dateStyle: "medium", timeStyle: "short" });
 
   return (
-    <PrintSheet ready branchName={locale === "ar" ? entry.branch.name_ar : entry.branch.name_en}>
+    <PrintSheet ready branchId={entry.branch.id} patient={{ name: patient.full_name }} date={formatDateTime(entry.created_at, locale, { dateStyle: "medium" })}>
       <h1 className="mb-1 text-center text-lg font-bold">
         {t("billing.receipt")} — {t(`billing.types.${entry.type}`)}
       </h1>

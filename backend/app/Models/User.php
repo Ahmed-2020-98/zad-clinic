@@ -22,7 +22,7 @@ class User extends Authenticatable
     /** Roles that must use two-factor authentication. */
     public const TWO_FACTOR_ROLES = ['owner', 'admin'];
 
-    protected $fillable = ['name', 'email', 'phone', 'password', 'locale', 'is_active'];
+    protected $fillable = ['name', 'credentials', 'email', 'phone', 'password', 'locale', 'is_active'];
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret'];
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
 use App\Models\LedgerEntry;
 use App\Models\Patient;
 use App\Models\Procedure;
@@ -11,6 +12,7 @@ use App\Models\User;
 use App\Models\Visit;
 use App\Services\Inventory;
 use App\Services\PatientAccount;
+use App\Support\ArabicMoney;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +29,43 @@ class TreatmentController extends Controller
         return [
             'items' => $patient->hasMany(TreatmentItem::class)->with(self::WITH)->orderBy('position')->orderBy('id')->get(),
             'account' => (new PatientAccount($patient))->summary(),
+        ];
+    }
+
+    /**
+     * The printed invoice: what the patient still needs (planned) or what was done (done), each line with
+     * its tooth and price, the total in figures and in Arabic words, and the treating doctor for the letterhead.
+     */
+    public function invoice(Request $request, Patient $patient): array
+    {
+        $kind = $request->validate(['kind' => ['required', Rule::in(['planned', 'done'])]])['kind'];
+        $items = $patient->hasMany(TreatmentItem::class)
+            ->with('procedure:id,name_ar,name_en,scope')
+            ->whereIn('status', $kind === 'done' ? ['completed'] : ['diagnosed', 'planned'])
+            ->orderBy('position')->orderBy('id')
+            ->get();
+
+        $by = $kind === 'done' ? 'performed_by' : 'diagnosed_by';
+        $doctorId = $items->countBy($by)->sortDesc()->keys()->first();
+        $total = (int) $items->sum('price');
+
+        return [
+            'kind' => $kind,
+            'patient' => $patient->only(['id', 'full_name', 'file_number', 'age']),
+            'doctor' => $doctorId ? User::select(['id', 'name', 'credentials'])->find($doctorId) : null,
+            'branch' => Branch::find($request->attributes->get('branch_id'))?->only(['id', 'name_ar', 'name_en', 'address', 'phone', 'whatsapp']),
+            'items' => $items->map(fn (TreatmentItem $i) => [
+                'id' => $i->id,
+                'procedure' => $i->procedure->only(['name_ar', 'name_en']),
+                'tooth' => $i->tooth,
+                'surfaces' => $i->surfaces,
+                'arch' => $i->arch,
+                'price' => $i->price,
+                'date' => ($kind === 'done' ? $i->performed_at : $i->diagnosed_at)?->toDateString(),
+            ])->values(),
+            'total' => $total,
+            'total_words' => ArabicMoney::words($total),
+            'date' => now()->toDateString(),
         ];
     }
 

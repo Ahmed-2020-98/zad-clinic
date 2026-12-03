@@ -1961,6 +1961,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/patients/{patient}/treatment/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The printed invoice: what the patient still needs (planned) or what was done (done), each line with
+         *     its tooth and price, the total in figures and in Arabic words, and the treating doctor for the letterhead
+         */
+        get: operations["treatment.invoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/patients/{patient}/treatment/reorder": {
         parameters: {
             query?: never;
@@ -2180,6 +2200,7 @@ export interface components {
             name_en: string;
             address: string | null;
             phone: string | null;
+            whatsapp: string | null;
             maps_url: string | null;
             review_url: string | null;
             is_active: boolean;
@@ -2734,6 +2755,7 @@ export interface components {
         User: {
             id: number;
             name: string;
+            credentials: string | null;
             email: string | null;
             phone: string | null;
             /** Format: date-time */
@@ -6706,6 +6728,7 @@ export interface operations {
                     name_en?: string;
                     address?: string | null;
                     phone?: string | null;
+                    whatsapp?: string | null;
                     /** Format: uri */
                     maps_url?: string | null;
                     /** Format: uri */
@@ -7506,6 +7529,65 @@ export interface operations {
             422: components["responses"]["ValidationException"];
         };
     };
+    "treatment.invoice": {
+        parameters: {
+            query: {
+                kind: "planned" | "done";
+            };
+            header?: never;
+            path: {
+                /** @description The patient ID */
+                patient: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        kind: string;
+                        patient: {
+                            id: number;
+                            full_name: string;
+                            file_number: string | null;
+                            age: number | null;
+                        };
+                        doctor: components["schemas"]["User"] | null;
+                        branch: {
+                            id: number;
+                            name_ar: string;
+                            name_en: string;
+                            address: string | null;
+                            phone: string | null;
+                            whatsapp: string | null;
+                        } | null;
+                        items: {
+                            id: number;
+                            procedure: {
+                                name_ar: string;
+                                name_en: string;
+                            };
+                            tooth: number | null;
+                            surfaces: string | null;
+                            arch: string | null;
+                            price: number;
+                            date: string | null;
+                        }[];
+                        total: number;
+                        total_words: string;
+                        date: string;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "treatment.reorder": {
         parameters: {
             query?: never;
@@ -7679,6 +7761,7 @@ export interface operations {
                     "application/json": {
                         id: number;
                         name: string;
+                        credentials: string | null;
                         phone: string | null;
                         email: string | null;
                         locale: string;
@@ -7711,6 +7794,7 @@ export interface operations {
                     "application/json": {
                         id: number;
                         name: string;
+                        credentials: string | null;
                         phone: string | null;
                         email: string | null;
                         locale: string;
@@ -7746,6 +7830,7 @@ export interface operations {
                     "application/json": {
                         id: number;
                         name: string;
+                        credentials: string | null;
                         phone: string | null;
                         email: string | null;
                         locale: string;
