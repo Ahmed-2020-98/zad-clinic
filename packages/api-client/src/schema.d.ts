@@ -2191,6 +2191,7 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+            legacy_id: string | null;
         };
         /** Branch */
         Branch: {
@@ -2670,6 +2671,7 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
             is_implant: boolean;
+            legacy_id: string | null;
         };
         /** SupportTicket */
         SupportTicket: {
@@ -2780,6 +2782,7 @@ export interface components {
             /** Format: date-time */
             updated_at: string | null;
             credentials: string | null;
+            legacy_id: string | null;
         };
         /** Visit */
         Visit: {

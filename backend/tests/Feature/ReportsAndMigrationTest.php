@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Appointment;
 use App\Models\DoctorCompensation;
 use App\Models\Expense;
 use App\Models\InstallmentPlan;
@@ -196,4 +197,67 @@ it('parses old-system amounts to piasters without floats', function () {
     $report = (new LegacyImport($dir, skipInvalid: true))->run();
     expect(LedgerEntry::orderBy('id')->pluck('amount')->all())->toBe([29, 123450])
         ->and($report['errors'])->toBe(['payments.csv line 4: amount must be a positive number']);
+});
+
+it('imports patients, the price list, doctors and upcoming bookings without payment history', function () {
+    Procedure::create(['name_ar' => 'علاج جذور', 'name_en' => 'Root canal', 'category' => 'endodontic', 'scope' => 'tooth', 'price' => 180000]);
+    Procedure::create(['name_ar' => 'خلع عادي', 'name_en' => 'Extraction', 'category' => 'surgery', 'scope' => 'tooth', 'price' => 40000]);
+    $owner = User::role('owner')->first();
+
+    $dir = legacyFiles([
+        'patients' => [
+            ['legacy_id', 'file_number', 'full_name', 'phone', 'address', 'occupation', 'allergies'],
+            ['g-1', '2402', 'سلمى كريم فؤاد ناصر', '01000000077', 'منية النصر', 'طالبة', 'بنسلين، بنج'],
+            ['g-2', '2402', 'اسم تاني بنفس الرقم', '01000000099', '', '', ''], // Dentalore reuses file numbers
+        ],
+        'procedures' => [
+            ['legacy_id', 'name_ar', 'name_en', 'category', 'scope', 'price', 'is_implant', 'keep_price'],
+            ['p-1', 'علاج جذور', 'عصب كامل', 'endodontic', 'tooth', '1800.00', '0', '1'], // ours, real price kept
+            ['p-2', 'خلع عادي', 'خلع عادي', 'surgery', 'tooth', '350.00', '0', '0'],      // Dentalore price wins
+            ['p-3', 'زراعة كوري', 'زراعة كوري', 'surgery', 'tooth', '9000.00', '1', '0'],
+            ['p-4', 'GA', 'GA', 'pediatric', 'mouth', '0.00', '0', '0'],
+        ],
+        'doctors' => [['legacy_id', 'name'], ['Dr.Seif Elislam', 'Dr.Seif Elislam'], ['Dr.Owner', $owner->name]],
+        'appointments' => [
+            ['legacy_id', 'patient_legacy_id', 'doctor_legacy_id', 'branch_code', 'starts_at', 'minutes', 'status', 'notes'],
+            ['a-1', 'g-1', 'Dr.Seif Elislam', 'MN', now()->addDay()->setTime(16, 0)->toDateTimeString(), '60', 'booked', ''],
+            ['a-2', 'g-2', 'Dr.Owner', 'MS', now()->addDays(2)->setTime(18, 30)->toDateTimeString(), '30', 'booked', ''],
+        ],
+    ]);
+
+    $report = (new LegacyImport($dir))->run();
+    expect($report['saved'])->toBeTrue()
+        ->and($report['error_count'])->toBe(0)
+        ->and(array_keys($report['reconciliation']))->toBe(['patients']);
+
+    $salma = Patient::where('legacy_id', 'g-1')->first();
+    expect($salma->allergies)->toBe(['بنسلين', 'بنج'])
+        ->and($salma->has_allergies)->toBeTrue()
+        ->and($salma->occupation)->toBe('طالبة')
+        ->and(Patient::where('legacy_file_number', '2402')->count())->toBe(2)
+        ->and(Patient::where('legacy_id', 'g-2')->value('has_allergies'))->toBeNull();
+
+    expect(Procedure::where('name_ar', 'علاج جذور')->value('price'))->toBe(180000)
+        ->and(Procedure::where('name_ar', 'خلع عادي')->value('price'))->toBe(35000)
+        ->and(Procedure::where('legacy_id', 'p-3')->first()->only(['price', 'is_implant', 'is_active']))->toBe(['price' => 900000, 'is_implant' => true, 'is_active' => true])
+        ->and(Procedure::where('legacy_id', 'p-4')->value('price'))->toBe(0);
+
+    $seif = User::where('legacy_id', 'Dr.Seif Elislam')->first();
+    expect($seif->is_active)->toBeFalse()
+        ->and($seif->hasRole('doctor'))->toBeTrue()
+        ->and($seif->branches()->count())->toBe(2)
+        ->and(User::where('legacy_id', 'Dr.Owner')->value('id'))->toBe($owner->id); // matched by name, not duplicated
+
+    $booking = Appointment::where('legacy_id', 'a-2')->first();
+    expect($booking->doctor_id)->toBe($owner->id)
+        ->and($booking->branch->code)->toBe('MS')
+        ->and($booking->ends_at->diffInMinutes($booking->starts_at, true))->toEqual(30)
+        ->and(Message::count())->toBe(0);
+
+    // A rerun adds nothing.
+    $again = (new LegacyImport($dir))->run();
+    expect($again['counts']['appointments']['created'])->toBe(0)
+        ->and($again['counts']['doctors']['created'])->toBe(0)
+        ->and($again['counts']['procedures']['created'])->toBe(0)
+        ->and(Appointment::count())->toBe(2);
 });

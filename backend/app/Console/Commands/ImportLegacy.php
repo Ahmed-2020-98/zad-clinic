@@ -7,12 +7,12 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * M-17: import patients, charges and payments from the old system (see docs/migration.md).
+ * M-17: import patients, procedures, doctors, bookings and (optionally) charges and payments from the old system (see docs/migration.md).
  *   php artisan import:legacy storage/app/imports/dentalore --dry-run
  */
 class ImportLegacy extends Command
 {
-    protected $signature = 'import:legacy {dir : folder holding patients.csv, charges.csv and payments.csv} {--dry-run : check everything and report, then roll back} {--skip-invalid : save the valid rows even when some rows have errors}';
+    protected $signature = 'import:legacy {dir : folder holding patients.csv and, optionally, procedures, doctors, appointments, charges and payments CSVs} {--dry-run : check everything and report, then roll back} {--skip-invalid : save the valid rows even when some rows have errors}';
 
     protected $description = 'Import data from the old system and reconcile the totals';
 
@@ -21,7 +21,7 @@ class ImportLegacy extends Command
         $dir = rtrim($this->argument('dir'), '/');
         // Cut-over is accepted only against Dentalore's own totals (P8), so a real run needs them.
         if (! $this->option('dry-run') && ! LegacyImport::hasTotals($dir)) {
-            $this->error("Put Dentalore's patient count and payments total in {$dir}/dentalore-totals.json first (see docs/migration.md).");
+            $this->error("Put Dentalore's patient count (and payments total, if payments are moved) in {$dir}/dentalore-totals.json first (see docs/migration.md).");
 
             return self::FAILURE;
         }

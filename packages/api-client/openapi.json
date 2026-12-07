@@ -11652,6 +11652,12 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "legacy_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -11666,7 +11672,8 @@
                     "notes",
                     "created_by",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "legacy_id"
                 ],
                 "title": "Appointment"
             },
@@ -13785,6 +13792,12 @@
                     },
                     "is_implant": {
                         "type": "boolean"
+                    },
+                    "legacy_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -13798,7 +13811,8 @@
                     "is_active",
                     "created_at",
                     "updated_at",
-                    "is_implant"
+                    "is_implant",
+                    "legacy_id"
                 ],
                 "title": "Procedure"
             },
@@ -14272,6 +14286,12 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "legacy_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -14285,7 +14305,8 @@
                     "two_factor_confirmed_at",
                     "created_at",
                     "updated_at",
-                    "credentials"
+                    "credentials",
+                    "legacy_id"
                 ],
                 "title": "User"
             },

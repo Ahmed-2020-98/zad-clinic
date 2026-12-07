@@ -2,24 +2,33 @@
 
 namespace App\Services;
 
+use App\Models\Appointment;
 use App\Models\Branch;
+use App\Models\Clinic;
 use App\Models\LedgerEntry;
 use App\Models\Patient;
+use App\Models\Procedure;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Throwable;
 
 /**
- * Imports the old system's data (M-17) from three CSV files in a neutral format — see
- * docs/migration.md. A Dentalore export is first reshaped into these files; the import itself
- * never changes. Every row carries its old id, so running it again only adds what is new,
- * and it never sends a message to anyone.
+ * Imports the old system's data (M-17) from CSV files in a neutral format — see docs/migration.md.
+ * A Dentalore export is first reshaped into these files (scripts/dentalore/convert.py); the import
+ * itself never changes. Every row carries its old id, so running it again only adds what is new,
+ * and it never sends a message to anyone. Only patients.csv is required.
  *
- *   patients.csv  legacy_id, file_number, full_name, phone, phone_alt, birth_year, gender, notes, created_at
- *   charges.csv   legacy_id, patient_legacy_id, branch_code, amount, date, description
- *   payments.csv  legacy_id, patient_legacy_id, branch_code, amount, date, method, notes
+ *   patients.csv      legacy_id, file_number, full_name, phone, phone_alt, birth_year, gender, address,
+ *                     occupation, allergies, notes, created_at
+ *   procedures.csv    legacy_id, name_ar, name_en, category, scope, price, is_implant, keep_price
+ *   doctors.csv       legacy_id, name
+ *   appointments.csv  legacy_id, patient_legacy_id, doctor_legacy_id, branch_code, starts_at, minutes, status, notes
+ *   charges.csv       legacy_id, patient_legacy_id, branch_code, amount, date, description
+ *   payments.csv      legacy_id, patient_legacy_id, branch_code, amount, date, method, notes
  *
  * Amounts are in pounds as written in the old system ("1500" or "1500.50").
  */
@@ -47,10 +56,8 @@ class LegacyImport
 
     public function run(): array
     {
-        foreach (['patients', 'charges', 'payments'] as $file) {
-            if (! is_file("{$this->dir}/{$file}.csv")) {
-                throw new RuntimeException("Missing {$this->dir}/{$file}.csv");
-            }
+        if (! $this->has('patients')) {
+            throw new RuntimeException("Missing {$this->dir}/patients.csv");
         }
 
         // Every row goes through one transaction. It is kept only on a real run with no bad rows
@@ -58,8 +65,11 @@ class LegacyImport
         DB::beginTransaction();
         try {
             $this->patients();
-            $this->ledger('charges', 'charge');
-            $this->ledger('payments', 'payment');
+            $this->has('procedures') && $this->procedures();
+            $doctors = $this->has('doctors') ? $this->doctors() : [];
+            $this->has('appointments') && $this->appointments($doctors);
+            $this->has('charges') && $this->ledger('charges', 'charge');
+            $this->has('payments') && $this->ledger('payments', 'payment');
             $report = $this->report();
             $report['saved'] = ! $this->dryRun && ($this->errors === [] || $this->skipInvalid);
             $report['saved'] ? DB::commit() : DB::rollBack();
@@ -91,12 +101,18 @@ class LegacyImport
                 continue;
             }
             $created = $this->date($r['created_at'] ?? null) ?? now();
+            $allergies = $this->list($r['allergies'] ?? '');
             $patient = Patient::create([
                 'full_name' => trim($r['full_name']),
                 'phone' => $this->phone($r['phone'] ?? '') ?? '',
                 'phone_alt' => $this->phone($r['phone_alt'] ?? ''),
                 'birth_year' => ctype_digit(trim($r['birth_year'] ?? '')) ? (int) $r['birth_year'] : null,
                 'gender' => in_array($r['gender'] ?? null, ['male', 'female'], true) ? $r['gender'] : null,
+                'address' => Str::limit(trim($r['address'] ?? ''), 250, '') ?: null,
+                'occupation' => Str::limit(trim($r['occupation'] ?? ''), 100, '') ?: null,
+                // Only a recorded allergy is a "yes"; an empty column is "not asked", not "no".
+                'allergies' => $allergies ?: null,
+                'has_allergies' => $allergies ? true : null,
                 'notes' => trim($r['notes'] ?? '') ?: null,
                 'created_by' => $this->userId,
             ]);
@@ -109,6 +125,133 @@ class LegacyImport
             $this->patientIds[$legacy] = $patient->id;
             $known[$legacy] = $patient->id;
             $this->counts['patients']['created']++;
+        }
+    }
+
+    /**
+     * Price-list procedures, matched by old id or Arabic name. A match takes the old system's price,
+     * except rows marked keep_price (procedures whose price here is already the center's real one).
+     */
+    private function procedures(): void
+    {
+        $this->counts['procedures'] = ['rows' => 0, 'created' => 0, 'existing' => 0, 'errors' => 0];
+        $categories = ['diagnostic', 'preventive', 'restorative', 'endodontic', 'prosthodontic', 'surgery', 'periodontic', 'orthodontic', 'cosmetic', 'pediatric', 'other'];
+
+        foreach ($this->rows('procedures') as $line => $r) {
+            $this->counts['procedures']['rows']++;
+            $legacy = trim($r['legacy_id'] ?? '');
+            $name = trim($r['name_ar'] ?? '');
+            $price = trim($r['price'] ?? '') === '' ? null : ($this->piasters($r['price']) ?? (preg_match('/^0+(\.0+)?$/', trim($r['price'])) ? 0 : null));
+            if ($legacy === '' || $name === '' || $price === null) {
+                $this->fail('procedures', $line, 'legacy_id, name_ar and a price are required');
+
+                continue;
+            }
+            $existing = Procedure::where('legacy_id', $legacy)->first() ?? Procedure::whereNull('legacy_id')->where('name_ar', $name)->first();
+            if ($existing) {
+                $existing->forceFill(['legacy_id' => $legacy] + (($r['keep_price'] ?? '') === '1' ? [] : ['price' => $price]))->save();
+                $this->counts['procedures']['existing']++;
+
+                continue;
+            }
+            Procedure::create([
+                'name_ar' => $name,
+                'name_en' => trim($r['name_en'] ?? '') ?: $name,
+                'category' => in_array($r['category'] ?? '', $categories, true) ? $r['category'] : 'other',
+                'scope' => in_array($r['scope'] ?? '', ['tooth', 'surface', 'arch', 'mouth'], true) ? $r['scope'] : 'tooth',
+                'price' => $price,
+                'is_implant' => ($r['is_implant'] ?? '') === '1',
+            ])->forceFill(['legacy_id' => $legacy])->save();
+            $this->counts['procedures']['created']++;
+        }
+    }
+
+    /**
+     * Doctors as inactive accounts (no login) in both branches, until the center sends their details.
+     * A doctor already here with the same name is used as is.
+     *
+     * @return array<string, int> old id → user id
+     */
+    private function doctors(): array
+    {
+        $this->counts['doctors'] = ['rows' => 0, 'created' => 0, 'existing' => 0, 'errors' => 0];
+        $ids = [];
+
+        foreach ($this->rows('doctors') as $line => $r) {
+            $this->counts['doctors']['rows']++;
+            $legacy = trim($r['legacy_id'] ?? '');
+            $name = trim($r['name'] ?? '');
+            if ($legacy === '' || $name === '') {
+                $this->fail('doctors', $line, 'legacy_id and name are required');
+
+                continue;
+            }
+            $user = User::where('legacy_id', $legacy)->first() ?? User::whereNull('legacy_id')->where('name', $name)->first();
+            if ($user) {
+                $user->legacy_id ?? $user->forceFill(['legacy_id' => $legacy])->save();
+                $this->counts['doctors']['existing']++;
+            } else {
+                $user = User::create(['name' => $name, 'password' => Hash::make(Str::random(40)), 'is_active' => false]);
+                $user->forceFill(['legacy_id' => $legacy])->save();
+                $user->assignRole('doctor');
+                $user->branches()->sync(array_values($this->branches));
+                $this->counts['doctors']['created']++;
+            }
+            $ids[$legacy] = $user->id;
+        }
+
+        return $ids + User::whereNotNull('legacy_id')->pluck('id', 'legacy_id')->all();
+    }
+
+    /** Upcoming bookings, in the first clinic of their branch. */
+    private function appointments(array $doctors): void
+    {
+        $this->counts['appointments'] = ['rows' => 0, 'created' => 0, 'existing' => 0, 'errors' => 0];
+        $known = Appointment::whereNotNull('legacy_id')->pluck('id', 'legacy_id')->all();
+        $patients = $this->patientIds + Patient::whereNotNull('legacy_id')->pluck('id', 'legacy_id')->all();
+        $clinics = Clinic::orderBy('id')->get(['id', 'branch_id'])->groupBy('branch_id')->map->first()->map->id->all();
+
+        foreach ($this->rows('appointments') as $line => $r) {
+            $this->counts['appointments']['rows']++;
+            $legacy = trim($r['legacy_id'] ?? '');
+            $patientId = $patients[trim($r['patient_legacy_id'] ?? '')] ?? null;
+            $doctorId = $doctors[trim($r['doctor_legacy_id'] ?? '')] ?? null;
+            $branchId = $this->branches[strtoupper(trim($r['branch_code'] ?? ''))] ?? null;
+            $startsAt = $this->date($r['starts_at'] ?? null);
+            $minutes = ctype_digit(trim($r['minutes'] ?? '')) ? max(5, (int) $r['minutes']) : 30;
+
+            $problem = match (true) {
+                $legacy === '' => 'legacy_id is required',
+                ! $patientId => 'unknown patient_legacy_id '.($r['patient_legacy_id'] ?? ''),
+                ! $doctorId => 'unknown doctor_legacy_id '.($r['doctor_legacy_id'] ?? ''),
+                ! $branchId || ! isset($clinics[$branchId]) => 'unknown branch_code '.($r['branch_code'] ?? ''),
+                ! $startsAt => 'starts_at is not a date',
+                default => null,
+            };
+            if ($problem) {
+                $this->fail('appointments', $line, $problem);
+
+                continue;
+            }
+            if (isset($known[$legacy])) {
+                $this->counts['appointments']['existing']++;
+
+                continue;
+            }
+            $appointment = Appointment::create([
+                'branch_id' => $branchId,
+                'clinic_id' => $clinics[$branchId],
+                'doctor_id' => $doctorId,
+                'patient_id' => $patientId,
+                'starts_at' => $startsAt,
+                'ends_at' => $startsAt->copy()->addMinutes($minutes),
+                'status' => in_array($r['status'] ?? '', ['booked', 'attended', 'cancelled', 'no_show'], true) ? $r['status'] : 'booked',
+                'notes' => trim(trim($r['notes'] ?? '').' [Dentalore]'),
+                'created_by' => $this->userId,
+            ]);
+            $appointment->forceFill(['legacy_id' => $legacy])->saveQuietly();
+            $known[$legacy] = $appointment->id;
+            $this->counts['appointments']['created']++;
         }
     }
 
@@ -169,21 +312,28 @@ class LegacyImport
     {
         $sourcePatients = $this->counts['patients']['rows'] - $this->counts['patients']['errors'];
         $systemPatients = Patient::whereNotNull('legacy_id')->count();
-        $sourcePayments = $this->counts['payments']['amount'];
+        $sourcePayments = $this->counts['payments']['amount'] ?? 0;
         $systemPayments = (int) LedgerEntry::where('legacy_id', 'like', 'payments:%')->sum('amount');
-        $sourceCharges = $this->counts['charges']['amount'];
+        $sourceCharges = $this->counts['charges']['amount'] ?? 0;
         $systemCharges = (int) LedgerEntry::where('legacy_id', 'like', 'charges:%')->sum('amount');
 
         $reconciliation = [
             'patients' => ['source' => $sourcePatients, 'system' => $systemPatients, 'match' => $sourcePatients === $systemPatients],
-            'payments' => ['source' => $sourcePayments, 'system' => $systemPayments, 'match' => $sourcePayments === $systemPayments],
-            'charges' => ['source' => $sourceCharges, 'system' => $systemCharges, 'match' => $sourceCharges === $systemCharges],
         ];
+        // Payment history is optional: the center may move patients and bookings only.
+        if (isset($this->counts['payments'])) {
+            $reconciliation['payments'] = ['source' => $sourcePayments, 'system' => $systemPayments, 'match' => $sourcePayments === $systemPayments];
+        }
+        if (isset($this->counts['charges'])) {
+            $reconciliation['charges'] = ['source' => $sourceCharges, 'system' => $systemCharges, 'match' => $sourceCharges === $systemCharges];
+        }
         // The acceptance check proper: Dentalore's own totals (read off its screens) against this system,
         // so rows lost while reshaping the export into CSV are caught too.
         if ($totals = $this->dentaloreTotals()) {
             $reconciliation['dentalore_patients'] = ['source' => $totals['patients'], 'system' => $systemPatients, 'match' => $totals['patients'] === $systemPatients];
-            $reconciliation['dentalore_payments'] = ['source' => $totals['payments'], 'system' => $systemPayments, 'match' => $totals['payments'] === $systemPayments];
+            if ($totals['payments'] !== null) {
+                $reconciliation['dentalore_payments'] = ['source' => $totals['payments'], 'system' => $systemPayments, 'match' => $totals['payments'] === $systemPayments];
+            }
         }
 
         return [
@@ -198,8 +348,9 @@ class LegacyImport
 
     /**
      * Optional dentalore-totals.json next to the CSVs: {"patients": 5120, "payments": "1,234,567.50"}.
+     * "payments" may be left out when no payment history is moved.
      *
-     * @return array{patients: int, payments: int}|null
+     * @return array{patients: int, payments: ?int}|null
      */
     private function dentaloreTotals(): ?array
     {
@@ -208,8 +359,8 @@ class LegacyImport
             return null;
         }
         $data = json_decode((string) file_get_contents($file), true);
-        $payments = $this->piasters((string) ($data['payments'] ?? ''));
-        if (! is_array($data) || ! ctype_digit((string) ($data['patients'] ?? '')) || $payments === null) {
+        $payments = isset($data['payments']) ? $this->piasters((string) $data['payments']) : null;
+        if (! is_array($data) || ! ctype_digit((string) ($data['patients'] ?? '')) || (isset($data['payments']) && $payments === null)) {
             throw new RuntimeException("{$file} must look like {\"patients\": 5120, \"payments\": \"1234567.50\"}");
         }
 
@@ -219,6 +370,17 @@ class LegacyImport
     public static function hasTotals(string $dir): bool
     {
         return is_file(rtrim($dir, '/').'/dentalore-totals.json');
+    }
+
+    private function has(string $file): bool
+    {
+        return is_file("{$this->dir}/{$file}.csv");
+    }
+
+    /** @return list<string> items separated by commas (Arabic or Latin) */
+    private function list(string $value): array
+    {
+        return array_values(array_filter(array_map(fn ($s) => Str::limit(trim($s), 100, ''), preg_split('/[,،]/u', $value))));
     }
 
     /** @return \Generator<int, array<string, string>> line number → row keyed by header */
