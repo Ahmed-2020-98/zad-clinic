@@ -121,14 +121,33 @@
       "friend": "Friend/relative",
       "doctor": "Doctor referral",
       "walk_in": "Walk-in",
-      "other": "Other"
+      "other": "Other",
+      "outdoor_ads": "Outdoor ads"
     },
     "duplicateTitle": "A patient with this number exists",
     "duplicateHint": "This is probably the same patient (or a relative). Open their file instead of creating a duplicate.",
     "openFile": "Open file",
     "createAnyway": "Different patient, create a new file",
     "owes": "Owes {amount}",
-    "credit": "Credit {amount}"
+    "credit": "Credit {amount}",
+    "fullNameHint": "Enter the four-part name",
+    "occupation": "Occupation",
+    "address": "Address",
+    "intake": {
+      "diseases": "Any chronic diseases?",
+      "allergies": "Allergic to anything?",
+      "medications": "Taking any medications?",
+      "whichMedications": "Medication names",
+      "surgery": "Had surgery before?",
+      "complications": "Any problem after a medical procedure?",
+      "regularDoctor": "Followed up by a specific doctor?",
+      "doctorName": "Doctor's name",
+      "doctorPhone": "Doctor's phone",
+      "dentistBefore": "Visited a dentist before?",
+      "pregnant": "Pregnant or breastfeeding?",
+      "other": "Other",
+      "title": "Visitor intake"
+    }
   },
   "appointments": {
     "title": "Appointments",

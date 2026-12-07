@@ -16,6 +16,15 @@ class Patient extends Model
     protected $fillable = [
         'full_name', 'birth_year', 'gender', 'phone', 'phone_alt', 'referral_source',
         'chronic_diseases', 'allergies', 'medical_notes', 'notes', 'messages_opt_out', 'created_by',
+        // Visitor intake sheet.
+        'occupation', 'address', 'has_allergies', 'takes_medications', 'current_medications', 'had_surgery',
+        'had_complications', 'has_regular_doctor', 'regular_doctor_name', 'regular_doctor_phone',
+        'visited_dentist_before', 'pregnant_or_nursing',
+    ];
+
+    public const INTAKE_FLAGS = [
+        'has_allergies', 'takes_medications', 'had_surgery', 'had_complications',
+        'has_regular_doctor', 'visited_dentist_before', 'pregnant_or_nursing',
     ];
 
     protected $appends = ['age'];
@@ -27,6 +36,7 @@ class Patient extends Model
             'chronic_diseases' => 'array',
             'allergies' => 'array',
             'messages_opt_out' => 'boolean',
+            ...array_fill_keys(self::INTAKE_FLAGS, 'boolean'),
         ];
     }
 

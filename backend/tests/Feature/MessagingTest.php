@@ -118,7 +118,7 @@ it('respects opt-out, switched-off and edited templates', function () {
 });
 
 it('welcomes new patients, sends aftercare, then asks for a review and a survey', function () {
-    actingInBranch($this->reception)->postJson('/api/patients', ['full_name' => 'سارة محمود علي حسن', 'phone' => '01198765432'])->assertCreated();
+    actingInBranch($this->reception)->postJson('/api/patients', ['full_name' => 'سارة محمود علي حسن', 'phone' => '01198765432', 'phone_alt' => '01298765432'])->assertCreated();
     expect(messagesOf('welcome')->sole())->status->toBe('sent')->body->toContain('سارة')->toContain('Z0');
 
     $extraction = Procedure::create(['name_ar' => 'خلع جراحي', 'name_en' => 'Surgical extraction', 'category' => 'surgery', 'scope' => 'tooth', 'price' => 0]);

@@ -43,6 +43,8 @@ export function PatientView() {
   if (isLoading || !patient) return <Spinner />;
   const allergies = patient.allergies ?? [];
   const diseases = patient.chronic_diseases ?? [];
+  const answer = (v: boolean | null | undefined, extra?: string | null) =>
+    v == null ? "—" : v ? [t("common.yes"), extra].filter(Boolean).join(" — ") : t("common.no");
 
   return (
     <>
@@ -103,8 +105,19 @@ export function PatientView() {
         <Card className="grid gap-4 p-5 text-sm sm:grid-cols-2">
           <Info label={t("patients.referral")} value={patient.referral_source ? t(`patients.sources.${patient.referral_source}`) : "—"} />
           <Info label={t("patients.phoneAlt")} value={patient.phone_alt ?? "—"} ltr />
+          <Info label={t("patients.occupation")} value={patient.occupation || "—"} />
+          <Info label={t("patients.address")} value={patient.address || "—"} />
           <Info label={t("patients.diseases")} value={diseases.join("، ") || "—"} />
-          <Info label={t("patients.allergies")} value={allergies.join("، ") || t("patients.noAllergies")} />
+          <Info label={t("patients.allergies")} value={allergies.join("، ") || (patient.has_allergies ? t("common.yes") : t("patients.noAllergies"))} />
+          <Info label={t("patients.intake.medications")} value={answer(patient.takes_medications, patient.current_medications)} />
+          <Info label={t("patients.intake.surgery")} value={answer(patient.had_surgery)} />
+          <Info label={t("patients.intake.complications")} value={answer(patient.had_complications)} />
+          <Info
+            label={t("patients.intake.regularDoctor")}
+            value={answer(patient.has_regular_doctor, [patient.regular_doctor_name, patient.regular_doctor_phone].filter(Boolean).join(" · "))}
+          />
+          <Info label={t("patients.intake.dentistBefore")} value={answer(patient.visited_dentist_before)} />
+          {patient.gender === "female" && <Info label={t("patients.intake.pregnant")} value={answer(patient.pregnant_or_nursing)} />}
           <Info label={t("patients.medicalNotes")} value={patient.medical_notes || "—"} wide />
           <Info label={t("patients.notes")} value={patient.notes || "—"} wide />
         </Card>

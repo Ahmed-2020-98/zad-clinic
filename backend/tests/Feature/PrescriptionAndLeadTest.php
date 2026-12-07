@@ -46,12 +46,12 @@ it('warns about a possible duplicate patient by phone', function () {
     $existing = makePatient(['phone' => '01011112222']);
     $reception = makeUser('reception');
 
-    actingInBranch($reception)->postJson('/api/patients', ['full_name' => 'نفس المريض', 'phone' => '01011112222'])
+    actingInBranch($reception)->postJson('/api/patients', ['full_name' => 'نفس المريض محمد علي', 'phone' => '01011112222', 'phone_alt' => '01511112222'])
         ->assertStatus(409)
         ->assertJsonPath('code', 'possible_duplicate')
         ->assertJsonPath('matches.0.id', $existing->id);
 
-    actingInBranch($reception)->postJson('/api/patients', ['full_name' => 'أخوه', 'phone' => '01011112222', 'confirm_duplicate' => true])
+    actingInBranch($reception)->postJson('/api/patients', ['full_name' => 'أخوه أحمد محمد علي', 'phone' => '01011112222', 'phone_alt' => '01511113333', 'confirm_duplicate' => true])
         ->assertCreated();
 });
 

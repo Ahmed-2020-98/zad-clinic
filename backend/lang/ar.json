@@ -230,6 +230,7 @@
     "Yes": "نعم",
     "You are receiving this email because we received a password reset request for your account.": "لقد استلمت هذا الإيميل لأننا استقبلنا طلباً لاستعادة كلمة مرور حسابك.",
     "A patient with this phone number already exists.": "يوجد مريض مسجل بنفس رقم الموبايل.",
+    "Enter the four-part name.": "اكتب الاسم رباعي (أربع كلمات على الأقل).",
     "A visit cannot move from :from to :to.": "لا يمكن نقل الزيارة من «:from» إلى «:to».",
     "An attended appointment cannot be changed.": "لا يمكن تعديل موعد حضره المريض بالفعل.",
     "Enter a mobile number or an email address.": "اكتب رقم موبايل أو بريد إلكتروني.",

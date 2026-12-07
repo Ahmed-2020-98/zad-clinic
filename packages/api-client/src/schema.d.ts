@@ -2200,14 +2200,14 @@ export interface components {
             name_en: string;
             address: string | null;
             phone: string | null;
-            whatsapp: string | null;
             maps_url: string | null;
-            review_url: string | null;
             is_active: boolean;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+            review_url: string | null;
+            whatsapp: string | null;
         };
         /** Clinic */
         Clinic: {
@@ -2493,6 +2493,10 @@ export interface components {
             preferred_date: string | null;
             message: string | null;
             status: string;
+            /** Format: date-time */
+            created_at: string | null;
+            /** Format: date-time */
+            updated_at: string | null;
             patient_id: number | null;
             lost_reason: string | null;
             notes: string | null;
@@ -2501,15 +2505,10 @@ export interface components {
             contacted_at: string | null;
             /** Format: date-time */
             converted_at: string | null;
-            /** Format: date-time */
-            created_at: string | null;
-            /** Format: date-time */
-            updated_at: string | null;
         };
         /** LedgerEntry */
         LedgerEntry: {
             id: number;
-            legacy_id: string | null;
             patient_id: number;
             branch_id: number;
             type: string;
@@ -2527,6 +2526,7 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+            legacy_id: string | null;
         };
         /** MedicalFile */
         MedicalFile: {
@@ -2599,9 +2599,7 @@ export interface components {
         /** Patient */
         Patient: {
             id: number;
-            legacy_id: string | null;
             file_number: string | null;
-            legacy_file_number: string | null;
             full_name: string;
             birth_year: number | null;
             gender: string | null;
@@ -2612,12 +2610,26 @@ export interface components {
             allergies: unknown[] | null;
             medical_notes: string | null;
             notes: string | null;
-            messages_opt_out: boolean;
             created_by: number | null;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+            messages_opt_out: boolean;
+            legacy_id: string | null;
+            legacy_file_number: string | null;
+            occupation: string | null;
+            address: string | null;
+            has_allergies: boolean | null;
+            takes_medications: boolean | null;
+            current_medications: string | null;
+            had_surgery: boolean | null;
+            had_complications: boolean | null;
+            has_regular_doctor: boolean | null;
+            regular_doctor_name: string | null;
+            regular_doctor_phone: string | null;
+            visited_dentist_before: boolean | null;
+            pregnant_or_nursing: boolean | null;
             age: number | null;
         };
         /** Prescription */
@@ -2652,12 +2664,12 @@ export interface components {
             scope: string;
             price: number;
             requires_lab: boolean;
-            is_implant: boolean;
             is_active: boolean;
             /** Format: date-time */
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+            is_implant: boolean;
         };
         /** SupportTicket */
         SupportTicket: {
@@ -2755,7 +2767,6 @@ export interface components {
         User: {
             id: number;
             name: string;
-            credentials: string | null;
             email: string | null;
             phone: string | null;
             /** Format: date-time */
@@ -2768,6 +2779,7 @@ export interface components {
             created_at: string | null;
             /** Format: date-time */
             updated_at: string | null;
+            credentials: string | null;
         };
         /** Visit */
         Visit: {

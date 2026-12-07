@@ -121,14 +121,33 @@
       "friend": "صديق/قريب",
       "doctor": "ترشيح طبيب",
       "walk_in": "مرّ على المركز",
-      "other": "أخرى"
+      "other": "أخرى",
+      "outdoor_ads": "إعلانات خارجية"
     },
     "duplicateTitle": "فيه مريض مسجل بنفس الرقم",
     "duplicateHint": "غالبًا ده نفس المريض (أو حد من عيلته). افتح ملفه بدل ما تعمل ملف مكرر.",
     "openFile": "فتح الملف",
     "createAnyway": "ده مريض مختلف، أنشئ ملف جديد",
     "owes": "عليه {amount}",
-    "credit": "رصيد {amount}"
+    "credit": "رصيد {amount}",
+    "fullNameHint": "اكتب الاسم رباعي",
+    "occupation": "الوظيفة",
+    "address": "العنوان",
+    "intake": {
+      "diseases": "هل تعاني من أحد الأمراض المزمنة؟",
+      "allergies": "هل تعاني من الحساسية تجاه شيء معين؟",
+      "medications": "هل تتعاطى أدوية معينة؟",
+      "whichMedications": "اسم الأدوية",
+      "surgery": "هل أجريت عملية جراحية من قبل؟",
+      "complications": "هل سبق وحدثت مشكلة بعد أي تدخل طبي؟",
+      "regularDoctor": "هل تتابع حالتك الصحية مع طبيب معين؟",
+      "doctorName": "اسم الطبيب",
+      "doctorPhone": "رقم الطبيب",
+      "dentistBefore": "هل زرت طبيب أسنان من قبل؟",
+      "pregnant": "هل هناك حمل أو رضاعة؟",
+      "other": "غير ذلك",
+      "title": "ملف بيانات الزائر"
+    }
   },
   "appointments": {
     "title": "المواعيد",

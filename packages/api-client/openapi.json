@@ -11697,19 +11697,7 @@
                             "null"
                         ]
                     },
-                    "whatsapp": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
                     "maps_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "review_url": {
                         "type": [
                             "string",
                             "null"
@@ -11731,6 +11719,18 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "review_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "whatsapp": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -11740,12 +11740,12 @@
                     "name_en",
                     "address",
                     "phone",
-                    "whatsapp",
                     "maps_url",
-                    "review_url",
                     "is_active",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "review_url",
+                    "whatsapp"
                 ],
                 "title": "Branch"
             },
@@ -12943,6 +12943,20 @@
                     "status": {
                         "type": "string"
                     },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
                     "patient_id": {
                         "type": [
                             "integer",
@@ -12980,20 +12994,6 @@
                             "null"
                         ],
                         "format": "date-time"
-                    },
-                    "created_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
-                    },
-                    "updated_at": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "date-time"
                     }
                 },
                 "required": [
@@ -13006,14 +13006,14 @@
                     "preferred_date",
                     "message",
                     "status",
+                    "created_at",
+                    "updated_at",
                     "patient_id",
                     "lost_reason",
                     "notes",
                     "created_by",
                     "contacted_at",
-                    "converted_at",
-                    "created_at",
-                    "updated_at"
+                    "converted_at"
                 ],
                 "title": "Lead"
             },
@@ -13022,12 +13022,6 @@
                 "properties": {
                     "id": {
                         "type": "integer"
-                    },
-                    "legacy_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
                     },
                     "patient_id": {
                         "type": "integer"
@@ -13100,11 +13094,16 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "legacy_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
                     "id",
-                    "legacy_id",
                     "patient_id",
                     "branch_id",
                     "type",
@@ -13118,7 +13117,8 @@
                     "voided_by",
                     "void_reason",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "legacy_id"
                 ],
                 "title": "LedgerEntry"
             },
@@ -13440,19 +13440,7 @@
                     "id": {
                         "type": "integer"
                     },
-                    "legacy_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
                     "file_number": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "legacy_file_number": {
                         "type": [
                             "string",
                             "null"
@@ -13514,9 +13502,6 @@
                             "null"
                         ]
                     },
-                    "messages_opt_out": {
-                        "type": "boolean"
-                    },
                     "created_by": {
                         "type": [
                             "integer",
@@ -13537,6 +13522,93 @@
                         ],
                         "format": "date-time"
                     },
+                    "messages_opt_out": {
+                        "type": "boolean"
+                    },
+                    "legacy_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "legacy_file_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "occupation": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "has_allergies": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "takes_medications": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "current_medications": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "had_surgery": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "had_complications": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "has_regular_doctor": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "regular_doctor_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "regular_doctor_phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "visited_dentist_before": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "pregnant_or_nursing": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
                     "age": {
                         "type": [
                             "integer",
@@ -13546,9 +13618,7 @@
                 },
                 "required": [
                     "id",
-                    "legacy_id",
                     "file_number",
-                    "legacy_file_number",
                     "full_name",
                     "birth_year",
                     "gender",
@@ -13559,10 +13629,24 @@
                     "allergies",
                     "medical_notes",
                     "notes",
-                    "messages_opt_out",
                     "created_by",
                     "created_at",
                     "updated_at",
+                    "messages_opt_out",
+                    "legacy_id",
+                    "legacy_file_number",
+                    "occupation",
+                    "address",
+                    "has_allergies",
+                    "takes_medications",
+                    "current_medications",
+                    "had_surgery",
+                    "had_complications",
+                    "has_regular_doctor",
+                    "regular_doctor_name",
+                    "regular_doctor_phone",
+                    "visited_dentist_before",
+                    "pregnant_or_nursing",
                     "age"
                 ],
                 "title": "Patient"
@@ -13682,9 +13766,6 @@
                     "requires_lab": {
                         "type": "boolean"
                     },
-                    "is_implant": {
-                        "type": "boolean"
-                    },
                     "is_active": {
                         "type": "boolean"
                     },
@@ -13701,6 +13782,9 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "is_implant": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -13711,10 +13795,10 @@
                     "scope",
                     "price",
                     "requires_lab",
-                    "is_implant",
                     "is_active",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "is_implant"
                 ],
                 "title": "Procedure"
             },
@@ -14137,12 +14221,6 @@
                     "name": {
                         "type": "string"
                     },
-                    "credentials": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
                     "email": {
                         "type": [
                             "string",
@@ -14188,12 +14266,17 @@
                             "null"
                         ],
                         "format": "date-time"
+                    },
+                    "credentials": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
                     "id",
                     "name",
-                    "credentials",
                     "email",
                     "phone",
                     "email_verified_at",
@@ -14201,7 +14284,8 @@
                     "is_active",
                     "two_factor_confirmed_at",
                     "created_at",
-                    "updated_at"
+                    "updated_at",
+                    "credentials"
                 ],
                 "title": "User"
             },
