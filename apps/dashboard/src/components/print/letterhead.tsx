@@ -7,11 +7,12 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useSession } from "@/lib/session";
 import type { Branch, LetterheadDoctor } from "@/lib/types";
 import { Button } from "../ui";
-import { ZadMark } from "./zad-mark";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://zaddentalcenter.com";
-const GOLD = "#E3B341";
-const LABEL = "#3F7F6E";
+// Brand gold for the rules and petrol for the labels (docs/brand.md). Inline so they print
+// without the browser's "background graphics" option.
+const GOLD = "#ffc251";
+const LABEL = "#005362";
 
 type LetterheadBranch = Pick<Branch, "name_ar" | "name_en"> & Partial<Pick<Branch, "address" | "phone" | "whatsapp">>;
 
@@ -86,20 +87,19 @@ export function Letterhead({
   const a5 = size === "A5";
   return (
     <main className="min-h-screen bg-surface-muted py-6 print:bg-white print:py-0">
-      <style>{`@page { size: ${size}; margin: 0; } @media print { .sheet { box-shadow: none; } }`}</style>
+      <style>{`@page { size: ${size}; margin: 0; } @media print { .sheet { box-shadow: none; } } .sheet { -webkit-print-color-adjust: exact; print-color-adjust: exact; }`}</style>
       <div
         className={`sheet relative mx-auto flex flex-col overflow-hidden bg-white text-black shadow ${a5 ? "min-h-[210mm] w-[148mm] px-[9mm] pt-[8mm] pb-[6mm] text-[12.5px]" : "min-h-[297mm] w-[210mm] px-[12mm] pt-[10mm] pb-[8mm] text-[13px]"}`}
         dir="rtl"
       >
-        {/* The faint mark behind the content, as on the printed pad. */}
-        <ZadMark className="pointer-events-none absolute top-1/2 left-1/2 w-[62%] -translate-x-1/2 -translate-y-[45%] opacity-[0.06]" color="#02505F" star="#02505F" />
+        {/* The faint mark behind the content, as on the guide's prescription. Images, not CSS
+            backgrounds, so they print without the "background graphics" option. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/mark-petrol.png" alt="" width={347} height={400} className="pointer-events-none absolute top-1/2 left-1/2 w-[48%] -translate-x-1/2 -translate-y-[45%] opacity-[0.06]" />
 
         <header className="relative flex items-start justify-between gap-4 pb-2">
-          <div className="flex flex-col items-center text-center">
-            <ZadMark className={a5 ? "h-[15mm]" : "h-[18mm]"} />
-            <div className="mt-1 text-[20px] leading-none font-extrabold text-[#02505F]">مركز زاد</div>
-            <div className="mt-1 text-[8.5px] font-semibold">أخصائيون واستشاريون لطب الأسنان</div>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-horizontal-petrol.png" alt="مركز زاد — أخصائيون واستشاريون لطب الأسنان" width={838} height={240} className={a5 ? "h-[14mm] w-auto" : "h-[17mm] w-auto"} />
           <div className="text-center text-[11px] leading-[1.45] font-bold">
             {doctor ? (
               <>

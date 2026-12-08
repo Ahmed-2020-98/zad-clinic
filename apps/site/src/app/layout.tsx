@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, Reem_Kufi } from "next/font/google";
+import { Rubik } from "next/font/google";
 import type { ReactNode } from "react";
 import { SITE_NAME, SITE_URL } from "@/content/site";
 import "./globals.css";
 
-const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-plex-arabic",
+// Rubik: the brand font for body and headlines (Latin in the guide; its Arabic
+// stands in for the paid "RB"). Headlines use it in bold, as the guide does.
+const rubik = Rubik({
+  variable: "--font-rubik",
   subsets: ["arabic", "latin"],
   weight: ["300", "400", "500", "600", "700"],
-});
-
-// Geometric Kufi for headlines: echoes the rounded, geometric lettering of the logo.
-const reemKufi = Reem_Kufi({
-  variable: "--font-reem-kufi",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -32,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${plexArabic.variable} ${reemKufi.variable} antialiased`}>
+    <html lang="ar" dir="rtl" className={`${rubik.variable} antialiased`}>
       <body className="bg-paper font-sans text-ink">{children}</body>
     </html>
   );

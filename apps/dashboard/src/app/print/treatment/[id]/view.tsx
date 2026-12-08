@@ -39,7 +39,7 @@ function PrintView() {
       date={formatDate(data.date, locale)}
     >
       <div className="flex items-baseline gap-4">
-        <span className="font-serif text-3xl font-bold text-[#02505f] italic" dir="ltr">
+        <span className="font-serif text-3xl font-bold text-petrol italic" dir="ltr">
           Rx
         </span>
         <h1 className="text-[14px] font-bold">{kind === "done" ? t("doneIntro") : t("plannedIntro")}</h1>

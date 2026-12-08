@@ -1,13 +1,13 @@
 @import "tailwindcss";
 @import "@zad/ui/tokens.css";
 
-/* Site-only palette: warm paper and ink sit around the brand petrol and gold. */
+/* Site-only palette from the brand guide: white and light mint pages around petrol, with gold accents. */
 :root {
-  --paper: #f7f2e8;
-  --paper-deep: #efe6d3;
+  --paper: #ffffff;
+  --paper-deep: var(--zad-mint-300);
   --ink: #0b2a31;
-  --petrol-deep: #013540;
-  /* Accessible golds for light backgrounds (measured against --paper / --paper-deep):
+  --petrol-deep: #003a45;
+  /* Accessible golds for light backgrounds (measured against white and light mint):
      gold-ink ≥ 4.5:1 for text, gold-line ≥ 3:1 for large outlined numerals. */
   --gold-ink: #86600f;
   --gold-line: #a8761a;
@@ -20,7 +20,7 @@
   --color-ink: var(--ink);
   --color-petrol-deep: var(--petrol-deep);
   --color-gold-ink: var(--gold-ink);
-  --font-display: var(--font-reem-kufi), var(--font-plex-arabic), serif;
+  --font-display: var(--font-rubik), system-ui, sans-serif;
 }
 
 html {
@@ -72,6 +72,12 @@ label:has(> input[type="radio"]) {
   opacity: 0.18;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* The guide's overlapping-circles pattern (p. 14), in mint lines. Sits on petrol or mint. */
+.pattern-circles {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%2390decc' stroke-width='1.2'><circle cx='0' cy='0' r='28'/><circle cx='56' cy='0' r='28'/><circle cx='0' cy='56' r='28'/><circle cx='56' cy='56' r='28'/><circle cx='28' cy='28' r='28'/></svg>");
+  background-size: 56px 56px;
 }
 
 /* Arch: the hero window and branch cards, a nod to a smile / tooth crown. */

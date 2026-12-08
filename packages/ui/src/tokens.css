@@ -1,17 +1,24 @@
 /*
- * Zad brand tokens, taken from the logo: petrol #02505F and gold #FFC352.
+ * Zad brand tokens, from the center's brand guide (docs/brand.md):
+ * petrol #005362, mint #90decc and gold #ffc251, with the guide's tints.
+ * Mint and gold are for fills, lines and icons; text stays petrol or dark.
  * Shared by the dashboard and the public site. Import after "tailwindcss".
  */
 :root {
-  --zad-petrol: #02505f;
-  --zad-petrol-700: #01404c;
-  --zad-petrol-50: #e8f2f3;
-  --zad-gold: #ffc352;
+  --zad-petrol: #005362;
+  --zad-petrol-700: #00414d;
+  --zad-petrol-300: #b3cbd0;
+  --zad-petrol-50: #e6eef0;
+  --zad-mint: #90decc;
+  --zad-mint-300: #def5f0;
+  --zad-mint-100: #f4fcfa;
+  --zad-gold: #ffc251;
   --zad-gold-600: #e9a92c;
+  --zad-gold-100: #fff9ee;
 
   --background: #f6f8f8;
   --surface: #ffffff;
-  --surface-muted: #eef3f4;
+  --surface-muted: #edf5f4;
   --foreground: #0f2a30;
   --muted: #5b7076;
   --border: #dbe4e6;
@@ -35,7 +42,7 @@
   --foreground: #e6f0f1;
   --muted: #93aab0;
   --border: #1d3d45;
-  --primary: #3fa3b4;
+  --primary: var(--zad-mint);
   --primary-foreground: #04161a;
   --accent: var(--zad-gold);
   --accent-foreground: #2a1e00;
@@ -45,7 +52,7 @@
   --success-soft: #0f2e22;
   --warning: #f2b84b;
   --warning-soft: #33270c;
-  --ring: #5cc0d0;
+  --ring: var(--zad-mint);
 }
 
 @theme inline {
@@ -67,6 +74,14 @@
   --color-warning-soft: var(--warning-soft);
   --color-ring: var(--ring);
   --color-petrol: var(--zad-petrol);
+  --color-petrol-700: var(--zad-petrol-700);
+  --color-petrol-300: var(--zad-petrol-300);
+  --color-petrol-50: var(--zad-petrol-50);
+  --color-mint: var(--zad-mint);
+  --color-mint-300: var(--zad-mint-300);
+  --color-mint-100: var(--zad-mint-100);
   --color-gold: var(--zad-gold);
-  --font-sans: var(--font-plex-arabic), system-ui, sans-serif;
+  --color-gold-600: var(--zad-gold-600);
+  --color-gold-100: var(--zad-gold-100);
+  --font-sans: var(--font-rubik), system-ui, sans-serif;
 }

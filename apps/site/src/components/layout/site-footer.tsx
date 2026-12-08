@@ -5,7 +5,8 @@ import { Wordmark } from "../mark";
 export function SiteFooter() {
   return (
     <footer className="on-dark grain relative overflow-hidden bg-petrol-deep text-white/60">
-      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-5 py-14 lg:px-10">
+      <div className="pattern-circles pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden />
+      <div className="relative mx-auto flex max-w-7xl flex-col gap-10 px-5 py-14 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <Wordmark light />
           <a href="#book" className="rounded-full bg-gold px-6 py-2.5 text-sm font-semibold text-petrol-deep">

@@ -134,7 +134,7 @@ function Bars({ rows, total, money }: { rows: { key: string; label: string; valu
             </span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-surface-muted print:bg-gray-100">
-            <div className="h-full rounded-full bg-primary print:bg-[#02505f]" style={{ width: `${Math.max(2, (r.value / top) * 100)}%` }} />
+            <div className="h-full rounded-full bg-primary print:bg-petrol" style={{ width: `${Math.max(2, (r.value / top) * 100)}%` }} />
           </div>
         </li>
       ))}

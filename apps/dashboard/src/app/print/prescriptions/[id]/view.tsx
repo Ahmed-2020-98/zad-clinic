@@ -32,7 +32,7 @@ function PrintView() {
       patient={{ name: rx.patient.full_name, age: rx.patient.age }}
       date={formatDate(rx.created_at, locale)}
     >
-      <div className="mb-2 font-serif text-3xl font-bold text-[#02505f] italic" dir="ltr">
+      <div className="mb-2 font-serif text-3xl font-bold text-petrol italic" dir="ltr">
         Rx
       </div>
       <ol className="space-y-3" dir="ltr">

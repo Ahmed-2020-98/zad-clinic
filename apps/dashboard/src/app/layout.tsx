@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Rubik } from "next/font/google";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-plex-arabic",
+// Rubik: the brand font (Latin in the guide; its Arabic stands in for the paid "RB").
+const rubik = Rubik({
+  variable: "--font-rubik",
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" data-theme="light" className={`${plexArabic.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-theme="light" className={`${rubik.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full bg-background text-foreground font-sans">
         <Providers>{children}</Providers>
       </body>

@@ -11,7 +11,7 @@ type Point = { x: number; y: number };
 type Measure = { plane: Plane; slice: number; a: Point; b: Point };
 type Win = { center: number; width: number };
 
-const GOLD = "#FFC352";
+const GOLD = "#ffc251"; // brand gold (--zad-gold)
 
 async function fetchWithProgress(url: string, onProgress: (p: number) => void, signal: AbortSignal) {
   const res = await fetch(url, { credentials: "include", signal });

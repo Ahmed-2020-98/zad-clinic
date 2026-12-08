@@ -17,7 +17,7 @@ function Hero() {
     <section id="top" className="on-dark grain relative overflow-hidden bg-petrol-deep text-white">
       {/* Soft light from the gold corner. */}
       <div className="pointer-events-none absolute -end-40 -top-40 size-[38rem] rounded-full bg-gold/15 blur-[120px]" aria-hidden />
-      <div className="pointer-events-none absolute -bottom-56 start-1/3 size-[30rem] rounded-full bg-[#2b8494]/30 blur-[120px]" aria-hidden />
+      <div className="pointer-events-none absolute -bottom-56 start-1/3 size-[30rem] rounded-full bg-mint/25 blur-[120px]" aria-hidden />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-32 lg:grid-cols-[1.15fr_0.85fr] lg:px-10 lg:pb-28 lg:pt-40">
         <div>
@@ -65,8 +65,10 @@ function Hero() {
         {/* The arch window: logo mark, twinkles and floating service tags. */}
         <div className="load-in relative mx-auto w-full max-w-md" style={delay(260)}>
           <div className="arch grain relative aspect-[4/5] overflow-hidden border border-white/10 bg-gradient-to-b from-petrol to-petrol-deep">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(255,195,82,0.22),transparent_60%)]" aria-hidden />
-            <ZadMark className="absolute inset-x-0 top-[22%] mx-auto h-[48%] w-auto text-gold drop-shadow-[0_20px_40px_rgba(0,0,0,0.35)]" sparkleClassName="twinkle" />
+            <div className="pattern-circles absolute inset-0 opacity-[0.12]" aria-hidden />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(255,194,81,0.2),transparent_60%)]" aria-hidden />
+            {/* White on petrol, as the guide uses the mark on dark backgrounds. */}
+            <ZadMark className="absolute inset-x-0 top-[22%] mx-auto block h-[48%] w-auto text-white" />
             {[
               { cls: "top-[16%] start-[14%] size-4", d: 0 },
               { cls: "top-[30%] end-[12%] size-3", d: 900 },
