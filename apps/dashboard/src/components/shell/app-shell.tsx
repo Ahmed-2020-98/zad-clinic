@@ -76,8 +76,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   const sidebar = (
-    <nav className="flex h-full flex-col gap-1 p-4">
-      <div className="mb-6 flex items-center justify-between">
+    // Logo and branch on top, the links scroll in the middle, and the account block stays pinned at
+    // the bottom: on a laptop screen the owner's menu is taller than the window.
+    <nav className="flex h-full min-h-0 flex-col p-4">
+      <div className="mb-6 flex shrink-0 items-center justify-between">
         <Logo />
         <button className="rounded-md p-1 lg:hidden" onClick={() => setOpen(false)} aria-label="close menu">
           <X className="size-5" />
@@ -85,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {user && user.branches.length > 1 && (
-        <label className="mb-4 flex flex-col gap-1 text-xs text-muted">
+        <label className="mb-4 flex shrink-0 flex-col gap-1 text-xs text-muted">
           {t("nav.branch")}
           <Select
             value={branch?.id ?? ""}
@@ -103,30 +105,32 @@ export function AppShell({ children }: { children: ReactNode }) {
         </label>
       )}
 
-      {items.map(({ href, key, icon: Icon }) => {
-        const active = pathname === href || pathname.startsWith(`${href}/`);
-        return (
-          <Link
-            key={href}
-            href={href}
-            onClick={() => setOpen(false)}
-            className={clsx(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              active ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:bg-surface-muted",
-            )}
-          >
-            <Icon className="size-4" aria-hidden />
-            {t(`nav.${key}`)}
-            {!!badges[key] && (
-              <span className={clsx("ms-auto min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums", active ? "bg-primary-foreground/20" : "bg-danger text-white")}>
-                {badges[key]}
-              </span>
-            )}
-          </Link>
-        );
-      })}
+      <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-1">
+        {items.map(({ href, key, icon: Icon }) => {
+          const active = pathname === href || pathname.startsWith(`${href}/`);
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              className={clsx(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                active ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:bg-surface-muted",
+              )}
+            >
+              <Icon className="size-4" aria-hidden />
+              {t(`nav.${key}`)}
+              {!!badges[key] && (
+                <span className={clsx("ms-auto min-w-5 rounded-full px-1.5 text-center text-xs font-semibold tabular-nums", active ? "bg-primary-foreground/20" : "bg-danger text-white")}>
+                  {badges[key]}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </div>
 
-      <div className="mt-auto flex flex-col gap-1 border-t border-border pt-4 text-sm">
+      <div className="mt-4 flex shrink-0 flex-col gap-1 border-t border-border pt-4 text-sm">
         {user && (
           <div className="mb-2 px-3">
             <div className="font-medium">{user.name}</div>
