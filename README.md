@@ -64,7 +64,7 @@ The account and domains come from `ZAD_TARGET_FILE` if set, else `scripts/target
 - PHP: `upload_max_filesize` ≥ 8M, `post_max_size` ≥ 10M.
 - Queue: `QUEUE_CONNECTION=database`, cron every minute: `php artisan schedule:run` and `php artisan queue:work --stop-when-empty` (ADR 0008).
   On Hostinger write each cron as `/opt/alt/php84/usr/bin/php /home/USER/domains/API_DOMAIN/laravel/artisan schedule:run` (full path to artisan). A command that starts with `cd … &&` is saved but never runs there. The System health screen shows whether the scheduler ran in the last 5 minutes.
-- Patient messages (P6): the scheduler sends due reminders every minute (`messages:send`). `MESSAGING_CHANNEL=log` until the WhatsApp provider is chosen; for the Cloud API set `MESSAGING_CHANNEL=whatsapp`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and `MESSAGING_WHATSAPP_TEMPLATES` (see `config/messaging.php`).
+- Patient messages (P6): the scheduler sends due reminders every minute (`messages:send`). Production uses Wawp (ADR 0009): `MESSAGING_CHANNEL=wawp`, `WAWP_INSTANCE_ID`, `WAWP_ACCESS_TOKEN` and `WAWP_PER_MINUTE` (1 in the first week, then 3); the System health screen shows whether the number is linked. Local runs keep `MESSAGING_CHANNEL=log`. For the Cloud API set `MESSAGING_CHANNEL=whatsapp`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and `MESSAGING_WHATSAPP_TEMPLATES` (see `config/messaging.php`).
 - `APP_TIMEZONE=Africa/Cairo`: appointment times are clinic wall-clock times, and the dashboard shows them in Cairo time from any browser.
 - Dashboard and API must share a parent domain; the dashboard proxies `/api` and `/sanctum` to `API_URL`.
 - Medical file storage for production is still open (issue 09).

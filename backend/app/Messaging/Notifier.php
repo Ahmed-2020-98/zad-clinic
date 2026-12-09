@@ -5,6 +5,8 @@ namespace App\Messaging;
 use App\Jobs\DeliverMessage;
 use App\Messaging\Channels\Channel;
 use App\Messaging\Channels\LogChannel;
+use App\Messaging\Channels\RateLimited;
+use App\Messaging\Channels\WawpChannel;
 use App\Messaging\Channels\WhatsAppCloudChannel;
 use App\Models\Appointment;
 use App\Models\Branch;
@@ -26,6 +28,7 @@ class Notifier
     public function channel(): Channel
     {
         return $this->channel ??= match (config('messaging.channel')) {
+            'wawp' => new WawpChannel,
             'whatsapp' => new WhatsAppCloudChannel,
             default => new LogChannel,
         };
@@ -102,6 +105,14 @@ class Notifier
                 'status' => 'sent', 'sent_at' => now(), 'channel' => $this->channel()->name(),
                 'provider_id' => $providerId, 'attempts' => $message->attempts + 1, 'error' => null,
             ]);
+        } catch (RateLimited $e) {
+            // The provider's per-minute limit, not a failure: wait and try again without using an attempt.
+            $message->update([
+                'status' => 'scheduled',
+                'send_at' => now()->addSeconds($e->retryAfter),
+                'channel' => $this->channel()->name(),
+                'error' => mb_substr($e->getMessage(), 0, 250),
+            ]);
         } catch (Throwable $e) {
             $attempts = $message->attempts + 1;
             $message->update([
@@ -117,8 +128,11 @@ class Notifier
     }
 
     /** Called every minute by the scheduler. */
-    public function sendDue(int $limit = 200): int
+    public function sendDue(?int $limit = null): int
     {
+        // Wawp allows only a few messages a minute on a new number (ADR 0009).
+        $limit ??= $this->channel()->name() === 'wawp' ? max(1, (int) config('messaging.wawp.per_minute')) : 200;
+
         // A worker that died mid-send leaves `sending` behind; put those back in the queue.
         Message::where('status', 'sending')->where('updated_at', '<', now()->subMinutes(10))->update(['status' => 'scheduled']);
 

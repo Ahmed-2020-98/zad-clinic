@@ -9613,11 +9613,22 @@
                                                         "failed_7d": {
                                                             "type": "integer",
                                                             "minimum": 0
+                                                        },
+                                                        "channel": {
+                                                            "type": "string"
+                                                        },
+                                                        "session": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "ok",
-                                                        "failed_7d"
+                                                        "failed_7d",
+                                                        "channel",
+                                                        "session"
                                                     ]
                                                 }
                                             },

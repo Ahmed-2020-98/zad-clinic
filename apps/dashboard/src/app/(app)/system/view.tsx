@@ -49,6 +49,10 @@ export function SystemView() {
         </Check>
         <Check icon={<MessageCircle className="size-5" />} title={t("messages")} ok={c.messages.ok}>
           {t("messagesDetail", { n: c.messages.failed_7d })}
+          <div className="text-xs text-muted">
+            {t("messagesChannel", { channel: c.messages.channel })}
+            {c.messages.session && ` · ${t(c.messages.session === "WORKING" ? "whatsappLinked" : "whatsappNotLinked", { status: c.messages.session })}`}
+          </div>
         </Check>
       </div>
 

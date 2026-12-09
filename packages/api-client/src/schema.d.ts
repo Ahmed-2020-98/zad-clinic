@@ -7228,6 +7228,8 @@ export interface operations {
                             messages: {
                                 ok: boolean;
                                 failed_7d: number;
+                                channel: string;
+                                session: string | null;
                             };
                         };
                         errors: components["schemas"]["ErrorReport"][];

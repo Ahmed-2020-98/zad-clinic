@@ -1,6 +1,7 @@
 <?php
 
 use App\Messaging\Channels\Channel;
+use App\Messaging\Channels\WawpChannel;
 use App\Messaging\Channels\WhatsAppCloudChannel;
 use App\Messaging\Notifier;
 use App\Models\Appointment;
@@ -9,6 +10,7 @@ use App\Models\Procedure;
 use App\Models\TreatmentItem;
 use App\Models\Visit;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
@@ -208,6 +210,86 @@ it('sends the Meta-approved template through the WhatsApp Cloud API', function (
     Carbon::setTestNow('2026-11-11 10:00');
     $this->artisan('messages:send');
     expect(messagesOf('reminder_24h')->sole()->error)->toContain('No approved WhatsApp template');
+});
+
+function useWawp(): void
+{
+    config(['messaging.channel' => 'wawp', 'messaging.wawp.instance_id' => '3EB0BCB2E3D4', 'messaging.wawp.access_token' => 'test-token', 'messaging.wawp.per_minute' => 3]);
+    app()->forgetInstance(Notifier::class);
+}
+
+it('sends the rendered Arabic text through Wawp', function () {
+    useWawp();
+    Http::fake(['api.wawp.net/v2/send/text' => Http::response(['id' => ['id' => 'MSG1', '_serialized' => 'true_201012345678@c.us_MSG1'], 'ack' => 1])]);
+
+    bookAt('2026-11-12 10:00');
+
+    $message = messagesOf('booking_confirmation')->sole();
+    expect($message)->status->toBe('sent')->channel->toBe('wawp')->provider_id->toBe('true_201012345678@c.us_MSG1');
+    Http::assertSent(fn ($request) => $request->url() === 'https://api.wawp.net/v2/send/text'
+        && $request['instance_id'] === '3EB0BCB2E3D4'
+        && $request['access_token'] === 'test-token'
+        && $request['chatId'] === '201012345678@c.us'
+        && $request['message'] === $message->body
+        && str_contains($request['message'], 'محمد'));
+});
+
+it('retries a Wawp error, then marks the message failed with the reason', function () {
+    useWawp();
+    Http::fake(['api.wawp.net/*' => Http::response(['code' => 'invalid_session', 'message' => 'Session not found'], 404)]);
+
+    bookAt('2026-11-12 10:00');
+    $message = messagesOf('booking_confirmation')->sole();
+    expect($message)->status->toBe('scheduled')->attempts->toBe(1)->error->toBe('Wawp: invalid_session Session not found');
+
+    foreach ([5, 15] as $minutes) {
+        Carbon::setTestNow(now()->addMinutes($minutes));
+        $this->artisan('messages:send');
+    }
+    expect($message->fresh())->status->toBe('failed')->attempts->toBe(3);
+});
+
+it('waits when Wawp is rate limited without using an attempt', function () {
+    useWawp();
+    Http::fake(['api.wawp.net/*' => Http::response(['code' => 'rate_limit_exceeded', 'message' => 'Too many', 'retryAfter' => 40], 429)]);
+
+    bookAt('2026-11-12 10:00');
+
+    $message = messagesOf('booking_confirmation')->sole();
+    expect($message)->status->toBe('scheduled')->attempts->toBe(0)
+        ->and($message->send_at->equalTo(now()->addSeconds(40)))->toBeTrue();
+});
+
+it('sends only the per-minute allowance on each Wawp run', function () {
+    useWawp();
+    config(['messaging.wawp.per_minute' => 2]);
+    Http::fake(['api.wawp.net/*' => Http::response(['id' => ['id' => 'M']])]);
+    foreach (range(1, 5) as $i) {
+        Message::create(['patient_id' => $this->patient->id, 'branch_id' => branch('MN')->id, 'kind' => 'welcome', 'to' => '201012345678', 'body' => "رسالة {$i}", 'status' => 'scheduled', 'send_at' => now()->subMinute()]);
+    }
+
+    $this->artisan('messages:send');
+    expect(Message::where('status', 'sent')->count())->toBe(2);
+    $this->artisan('messages:send');
+    expect(Message::where('status', 'sent')->count())->toBe(4);
+});
+
+it('shows on the health screen whether the Wawp number is linked', function () {
+    useWawp();
+    $admin = makeAdmin();
+    Http::fake(['api.wawp.net/v2/session/info*' => Http::sequence()
+        ->push(['status' => 'WORKING'])
+        ->push(['status' => 'SCAN_QR_CODE'])]);
+
+    expect(actingInBranch($admin)->getJson('/api/system/health')->assertOk()->json('checks.messages'))
+        ->toMatchArray(['ok' => true, 'channel' => 'wawp', 'session' => 'WORKING']);
+
+    Cache::forget('system:wawp-session');
+    expect(actingInBranch($admin)->getJson('/api/system/health')->json('checks.messages'))
+        ->toMatchArray(['ok' => false, 'session' => 'SCAN_QR_CODE']);
+
+    config(['messaging.wawp.access_token' => null]);
+    expect(WawpChannel::sessionStatus())->toBe('NOT_CONFIGURED');
 });
 
 it('normalises Egyptian numbers and keeps the log to its branch', function () {
