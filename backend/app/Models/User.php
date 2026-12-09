@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -26,6 +27,9 @@ class User extends Authenticatable
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret'];
 
+    /** Same as the column default, so a user created in this request is active before it is reloaded. */
+    protected $attributes = ['is_active' => true];
+
     protected function casts(): array
     {
         return [
@@ -35,6 +39,16 @@ class User extends Authenticatable
             'two_factor_secret' => 'encrypted',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Signs the user out on every device: open sessions and "remember me" cookies, which would
+     * otherwise sign them straight back in after a deactivation or a password reset.
+     */
+    public function signOutEverywhere(): void
+    {
+        DB::table('sessions')->where('user_id', $this->id)->delete();
+        $this->forceFill(['remember_token' => null])->saveQuietly();
     }
 
     public function branches(): BelongsToMany

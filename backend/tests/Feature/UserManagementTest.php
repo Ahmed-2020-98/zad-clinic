@@ -46,10 +46,33 @@ it('stops managers from demoting or deactivating themselves', function () {
 
 it('signs a deactivated user out and blocks their login', function () {
     $reception = makeUser('reception', ['MN'], ['phone' => '01077770000', 'password' => 'secret-pass']);
+    $reception->forceFill(['remember_token' => 'remembered-device'])->save();
 
     actingInBranch(admin())->patchJson("/api/users/{$reception->id}", ['is_active' => false])->assertOk()->assertJsonPath('is_active', false);
+    expect($reception->fresh()->remember_token)->toBeNull();
 
     $this->postJson('/api/auth/login', ['login' => '01077770000', 'password' => 'secret-pass'], ['Referer' => 'http://localhost:3000'])->assertUnprocessable();
+});
+
+it('cuts off a deactivated user who is still signed in', function () {
+    $reception = makeUser('reception', ['MN']);
+    $reception->forceFill(['remember_token' => 'remembered-device'])->save();
+    actingInBranch($reception)->getJson('/api/me')->assertOk();
+
+    // An open session or a "remember me" cookie still resolves the account after it is deactivated.
+    $reception->update(['is_active' => false]);
+    actingInBranch($reception->fresh())->getJson('/api/me')->assertUnauthorized();
+
+    expect($reception->fresh()->remember_token)->not->toBe('remembered-device');
+});
+
+it('signs a user out everywhere when a manager resets their password', function () {
+    $reception = makeUser('reception', ['MN']);
+    $reception->forceFill(['remember_token' => 'remembered-device'])->save();
+
+    actingInBranch(admin())->postJson("/api/users/{$reception->id}/password", ['password' => 'new-secret-pass'])->assertOk();
+
+    expect($reception->fresh()->remember_token)->toBeNull();
 });
 
 it('keeps user management away from other roles', function () {

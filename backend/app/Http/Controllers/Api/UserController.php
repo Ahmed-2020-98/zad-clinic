@@ -75,7 +75,7 @@ class UserController extends Controller
                 $user->branches()->sync($data['branch_ids'] ?? []);
             }
             if (($data['is_active'] ?? true) === false) {
-                DB::table('sessions')->where('user_id', $user->id)->delete();
+                $user->signOutEverywhere();
             }
         });
 
@@ -91,7 +91,7 @@ class UserController extends Controller
         $data = $request->validate(['password' => ['required', Password::min(8)]]);
 
         $user->update(['password' => $data['password']]);
-        DB::table('sessions')->where('user_id', $user->id)->delete();
+        $user->signOutEverywhere();
         activity('users')->performedOn($user)->causedBy($request->user())->log('password_reset');
 
         return response()->json(['ok' => true]);

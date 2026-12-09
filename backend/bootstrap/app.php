@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureTwoFactorEnrolled;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\ResolveBranch;
 use App\Http\Middleware\SetLocale;
 use App\Models\ErrorReport;
@@ -21,7 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->api(append: [SetLocale::class]);
+        // There is no login page here (the dashboard is its own app): a guest gets a 401, never a
+        // redirect to route('login'), which does not exist and turned every such request into a 500.
+        $middleware->redirectGuestsTo(fn () => null);
         $middleware->alias([
+            'active' => EnsureUserIsActive::class,
             '2fa' => EnsureTwoFactorEnrolled::class,
             'branch' => ResolveBranch::class,
             'permission' => PermissionMiddleware::class,

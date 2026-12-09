@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\ErrorReport;
 use PragmaRX\Google2FA\Google2FA;
 
 beforeEach(function () {
@@ -16,6 +17,14 @@ it('logs in with a mobile number', function () {
         ->assertJsonPath('user.two_factor_setup_required', false);
 
     $this->getJson('/api/me')->assertOk()->assertJsonPath('user.phone', '01000000099');
+});
+
+it('answers a guest with a 401, not a server error, even without a JSON Accept header', function () {
+    $this->flushHeaders()->get('/api/system/health')
+        ->assertUnauthorized()
+        ->assertJsonPath('message', 'Unauthenticated.');
+
+    expect(ErrorReport::count())->toBe(0);
 });
 
 it('rejects a wrong password and inactive users', function () {

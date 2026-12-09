@@ -42,14 +42,14 @@ Route::prefix('public')->middleware('throttle:10,1')->group(function () {
 Route::prefix('auth')->group(function () {
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::post('two-factor-challenge', [AuthController::class, 'twoFactorChallenge'])->middleware('throttle:10,1');
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::post('two-factor/setup', [AuthController::class, 'twoFactorSetup']);
         Route::post('two-factor/confirm', [AuthController::class, 'twoFactorConfirm']);
     });
 });
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::get('me', [AuthController::class, 'me']);
     Route::patch('me', [AuthController::class, 'updatePreferences']);
     // P9: errors the dashboard caught on screen; works even before a branch is picked.
