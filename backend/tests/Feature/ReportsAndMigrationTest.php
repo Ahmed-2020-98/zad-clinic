@@ -14,6 +14,7 @@ use App\Models\Procedure;
 use App\Models\TreatmentItem;
 use App\Models\User;
 use App\Services\LegacyImport;
+use App\Services\PatientAccount;
 use App\Services\Performance;
 use Illuminate\Support\Carbon;
 
@@ -260,4 +261,62 @@ it('imports patients, the price list, doctors and upcoming bookings without paym
         ->and($again['counts']['doctors']['created'])->toBe(0)
         ->and($again['counts']['procedures']['created'])->toBe(0)
         ->and(Appointment::count())->toBe(2);
+});
+
+it('carries each patient balance from Dentalore without counting it as revenue or cash', function () {
+    $patients = [['legacy_id', 'file_number', 'full_name', 'phone', 'phone_alt', 'birth_year', 'gender', 'notes', 'created_at'],
+        ['P1', '1001', 'مريض عليه فلوس', '01012345678', '', '', '', '', ''],
+        ['P2', '1002', 'مريض ليه رصيد', '01112345678', '', '', '', '', ''],
+        ['P3', '1003', 'مريض خلّص', '01212345678', '', '', '', '', '']];
+    $balances = fn (array $rows) => [['patient_legacy_id', 'branch_code', 'amount', 'date'], ...$rows];
+    $dir = legacyFiles(['patients' => $patients, 'balances' => $balances([
+        ['P1', 'MN', '1,050.50', '2026-11-20'],
+        ['P2', 'MN', '-700', '2026-11-20'],
+    ])]);
+    file_put_contents("{$dir}/dentalore-totals.json", json_encode(['patients' => 3, 'balances' => '350.50']));
+
+    $this->artisan('import:legacy', ['dir' => $dir])->assertSuccessful();
+
+    $account = fn (string $legacy) => (new PatientAccount(Patient::where('legacy_id', $legacy)->sole()))->summary();
+    expect($account('P1'))->toMatchArray(['balance' => 105050, 'credit' => 0])
+        ->and($account('P2'))->toMatchArray(['balance' => -70000, 'credit' => 70000])
+        ->and($account('P3')['balance'])->toBe(0)
+        ->and(LedgerEntry::where('legacy_id', 'balances:2026-11-20:P1')->sole()->notes)->toBe('رصيد سابق من Dentalore');
+
+    // Carried over, never earned or collected here.
+    $summary = actingInBranch($this->owner)->getJson('/api/reports/overview?from=2026-11-01&to=2026-11-30&branch=all')->assertOk()->json('summary');
+    expect($summary)->toMatchArray(['revenue' => 0, 'collections' => 0]);
+    actingInBranch($this->admin)->getJson('/api/cashbox?date=2026-11-20')->assertOk()->assertJsonPath('payments', 0)->assertJsonCount(0, 'entries');
+
+    // Running the same snapshot again adds nothing.
+    $this->artisan('import:legacy', ['dir' => $dir])->assertSuccessful();
+    expect(LedgerEntry::where('legacy_id', 'like', 'balances:%')->count())->toBe(2);
+
+    // Cut-over day: a newer snapshot replaces the old one, which stays in the history voided.
+    Carbon::setTestNow('2026-12-01 09:00');
+    $later = legacyFiles(['patients' => $patients, 'balances' => $balances([
+        ['P1', 'MN', '400', '2026-12-01'],
+        ['P3', 'MN', '250', '2026-12-01'],
+    ])]);
+    file_put_contents("{$later}/dentalore-totals.json", json_encode(['patients' => 3, 'balances' => '650']));
+    $this->artisan('import:legacy', ['dir' => $later])->expectsOutputToContain('earlier snapshot voided: 2')->assertSuccessful();
+
+    expect($account('P1')['balance'])->toBe(40000)
+        ->and($account('P2')['balance'])->toBe(0)
+        ->and($account('P3')['balance'])->toBe(25000)
+        ->and(LedgerEntry::where('legacy_id', 'like', 'balances:2026-11-20:%')->whereNotNull('voided_at')->pluck('void_reason')->unique()->all())->toBe(['تحديث رصيد Dentalore']);
+});
+
+it('refuses balances that do not match Dentalore or name an unknown patient', function () {
+    $patients = [['legacy_id', 'file_number', 'full_name', 'phone', 'phone_alt', 'birth_year', 'gender', 'notes', 'created_at'],
+        ['P1', '1001', 'مريض', '01012345678', '', '', '', '', '']];
+    $dir = legacyFiles(['patients' => $patients, 'balances' => [['patient_legacy_id', 'branch_code', 'amount', 'date'], ['P1', 'MN', '1000', '2026-11-20']]]);
+    file_put_contents("{$dir}/dentalore-totals.json", json_encode(['patients' => 1, 'balances' => '999']));
+    $this->artisan('import:legacy', ['dir' => $dir])->assertFailed();
+
+    $unknown = legacyFiles(['patients' => $patients, 'balances' => [['patient_legacy_id', 'branch_code', 'amount', 'date'], ['P1', 'MN', '1000', '2026-11-20'], ['P9', 'MN', '50', '2026-11-20']]]);
+    file_put_contents("{$unknown}/dentalore-totals.json", json_encode(['patients' => 1, 'balances' => '1050']));
+    $this->artisan('import:legacy', ['dir' => $unknown])->expectsOutputToContain('unknown patient_legacy_id P9')->assertFailed();
+
+    expect(LedgerEntry::where('legacy_id', 'like', 'balances:%')->count())->toBe(0);
 });

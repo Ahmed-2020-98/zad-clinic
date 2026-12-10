@@ -115,6 +115,7 @@ class BillingController extends Controller
 
         $entries = LedgerEntry::with(['creator:id,name', 'patient:id,file_number,full_name'])
             ->inBranch($request->attributes->get('branch_id'))
+            ->exceptCarriedBalances()
             ->whereIn('type', ['payment', 'refund'])
             ->whereDate('created_at', $day)
             ->orderBy('created_at')

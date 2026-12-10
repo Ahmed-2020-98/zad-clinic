@@ -35,6 +35,7 @@ class ImportLegacy extends Command
         $labels = [
             'patients' => ['Patients (files)', false], 'payments' => ['Payments EGP (files)', true], 'charges' => ['Charges EGP (files)', true],
             'dentalore_patients' => ['Patients (Dentalore)', false], 'dentalore_payments' => ['Payments EGP (Dentalore)', true],
+            'balances' => ['Balances EGP, owed minus credit (files)', true], 'dentalore_balances' => ['Balances EGP (Dentalore)', true],
         ];
         $this->table(['Check', 'Old system', 'This system', 'Match'], collect($report['reconciliation'])->map(function ($r, $key) use ($labels, $egp) {
             [$label, $money] = $labels[$key];
@@ -44,6 +45,9 @@ class ImportLegacy extends Command
         if (! $report['dentalore_totals']) {
             $this->warn('No dentalore-totals.json: only the files were checked, not Dentalore itself.');
         }
+        if ($voided = $report['counts']['balances']['voided'] ?? 0) {
+            $this->line("Balances from an earlier snapshot voided: {$voided}.");
+        }
 
         foreach (array_slice($report['errors'], 0, 20) as $error) {
             $this->warn($error);
@@ -52,7 +56,8 @@ class ImportLegacy extends Command
         Storage::disk('local')->put($path, json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
         $this->info(match (true) {
             $report['dry_run'] => 'Dry run — nothing was saved. ',
-            ! $report['saved'] => 'Some rows have errors — nothing was saved. Fix them, or rerun with --skip-invalid. ',
+            ! $report['saved'] && $report['error_count'] => 'Some rows have errors — nothing was saved. Fix them, or rerun with --skip-invalid. ',
+            ! $report['saved'] => 'A total does not match the old system — nothing was saved. ',
             default => '',
         }."Full report: storage/app/private/{$path}");
 

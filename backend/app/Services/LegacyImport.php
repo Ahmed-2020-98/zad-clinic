@@ -9,10 +9,10 @@ use App\Models\LedgerEntry;
 use App\Models\Patient;
 use App\Models\Procedure;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
@@ -29,6 +29,13 @@ use Throwable;
  *   appointments.csv  legacy_id, patient_legacy_id, doctor_legacy_id, branch_code, starts_at, minutes, status, notes
  *   charges.csv       legacy_id, patient_legacy_id, branch_code, amount, date, description
  *   payments.csv      legacy_id, patient_legacy_id, branch_code, amount, date, method, notes
+ *   balances.csv      patient_legacy_id, branch_code, amount, date
+ *
+ * balances.csv carries each patient's balance in the old system as one entry «رصيد سابق من Dentalore»
+ * (owed: a charge; credit, a negative amount: a payment), instead of the full history. It was
+ * neither earned nor collected here, so it stays out of revenue, collections and the cash box
+ * (LedgerEntry::scopeExceptCarriedBalances). Each file is a snapshot dated by its rows: importing a
+ * newer one (on cut-over day) voids the earlier snapshot's entries and adds the new balances.
  *
  * Amounts are in pounds as written in the old system ("1500" or "1500.50").
  */
@@ -70,8 +77,12 @@ class LegacyImport
             $this->has('appointments') && $this->appointments($doctors);
             $this->has('charges') && $this->ledger('charges', 'charge');
             $this->has('payments') && $this->ledger('payments', 'payment');
+            $this->has('balances') && $this->balances();
             $report = $this->report();
-            $report['saved'] = ! $this->dryRun && ($this->errors === [] || $this->skipInvalid);
+            // A total that does not match the old system means rows went missing: keep nothing,
+            // unless --skip-invalid says to keep the valid rows anyway (the report still shows the gap).
+            $report['matched'] = collect($report['reconciliation'])->every(fn ($r) => $r['match']);
+            $report['saved'] = ! $this->dryRun && (($this->errors === [] && $report['matched']) || $this->skipInvalid);
             $report['saved'] ? DB::commit() : DB::rollBack();
         } catch (Throwable $e) {
             DB::rollBack();
@@ -304,6 +315,80 @@ class LegacyImport
         }
     }
 
+    /** Each patient's carried balance; see the class comment. Amounts in pounds, negative = credit. */
+    private function balances(): void
+    {
+        $this->counts['balances'] = ['rows' => 0, 'created' => 0, 'existing' => 0, 'errors' => 0, 'amount' => 0, 'voided' => 0];
+        $patients = $this->patientIds + Patient::whereNotNull('legacy_id')->pluck('id', 'legacy_id')->all();
+        $snapshot = [];
+
+        foreach ($this->rows('balances') as $line => $r) {
+            $this->counts['balances']['rows']++;
+            $raw = trim($r['amount'] ?? '');
+            $credit = str_starts_with($raw, '-');
+            $amount = $this->piasters(ltrim($raw, '-'));
+            $patientLegacy = trim($r['patient_legacy_id'] ?? '');
+            $patientId = $patients[$patientLegacy] ?? null;
+            $branchId = $this->branches[strtoupper(trim($r['branch_code'] ?? ''))] ?? null;
+            $date = $this->date($r['date'] ?? null);
+
+            $problem = match (true) {
+                ! $patientId => 'unknown patient_legacy_id '.$patientLegacy,
+                ! $branchId => 'unknown branch_code '.($r['branch_code'] ?? ''),
+                ! $amount => 'amount must be a number other than zero',
+                ! $date => 'date is not a date',
+                isset($snapshot[$patientLegacy]) => 'patient listed twice',
+                default => null,
+            };
+            if ($problem) {
+                $this->fail('balances', $line, $problem);
+
+                continue;
+            }
+            $this->counts['balances']['amount'] += $credit ? -$amount : $amount;
+            $snapshot[$patientLegacy] = [
+                'legacy_id' => 'balances:'.$date->toDateString().':'.$patientLegacy,
+                'patient_id' => $patientId, 'branch_id' => $branchId, 'type' => $credit ? 'payment' : 'charge', 'amount' => $amount, 'date' => $date,
+            ];
+        }
+
+        $keep = array_column($snapshot, 'legacy_id');
+        $current = LedgerEntry::valid()->where('legacy_id', 'like', 'balances:%')->get();
+        foreach ($current as $entry) {
+            if (in_array($entry->legacy_id, $keep, true)) {
+                continue;
+            }
+            // An earlier snapshot: kept in the history, no longer counted.
+            $entry->update(['voided_at' => now(), 'voided_by' => $this->userId, 'void_reason' => 'تحديث رصيد Dentalore']);
+            $this->counts['balances']['voided']++;
+        }
+        $existing = $current->pluck('legacy_id')->flip();
+        foreach ($snapshot as $row) {
+            if (isset($existing[$row['legacy_id']])) {
+                $this->counts['balances']['existing']++;
+
+                continue;
+            }
+            $entry = LedgerEntry::create([
+                'patient_id' => $row['patient_id'],
+                'branch_id' => $row['branch_id'],
+                'type' => $row['type'],
+                'amount' => $row['amount'],
+                'notes' => 'رصيد سابق من Dentalore',
+                'created_by' => $this->userId,
+            ]);
+            $entry->forceFill(['legacy_id' => $row['legacy_id'], 'created_at' => $row['date'], 'updated_at' => $row['date']])->saveQuietly();
+            $this->counts['balances']['created']++;
+        }
+    }
+
+    /** Net of the carried balances in the system: what patients owe minus their credit, in piasters. */
+    private static function systemBalances(): int
+    {
+        return (int) LedgerEntry::valid()->where('legacy_id', 'like', 'balances:%')
+            ->selectRaw("SUM(CASE WHEN type = 'charge' THEN amount ELSE -amount END) as net")->value('net');
+    }
+
     /**
      * Acceptance (spec P8): the patient count and total payments must equal the old system's.
      * "source" is what the files hold; "system" is what the database holds for imported rows.
@@ -327,12 +412,21 @@ class LegacyImport
         if (isset($this->counts['charges'])) {
             $reconciliation['charges'] = ['source' => $sourceCharges, 'system' => $systemCharges, 'match' => $sourceCharges === $systemCharges];
         }
+        if (isset($this->counts['balances'])) {
+            $sourceBalances = $this->counts['balances']['amount'];
+            $systemBalances = self::systemBalances();
+            $reconciliation['balances'] = ['source' => $sourceBalances, 'system' => $systemBalances, 'match' => $sourceBalances === $systemBalances];
+        }
         // The acceptance check proper: Dentalore's own totals (read off its screens) against this system,
         // so rows lost while reshaping the export into CSV are caught too.
         if ($totals = $this->dentaloreTotals()) {
             $reconciliation['dentalore_patients'] = ['source' => $totals['patients'], 'system' => $systemPatients, 'match' => $totals['patients'] === $systemPatients];
             if ($totals['payments'] !== null) {
                 $reconciliation['dentalore_payments'] = ['source' => $totals['payments'], 'system' => $systemPayments, 'match' => $totals['payments'] === $systemPayments];
+            }
+            if ($totals['balances'] !== null) {
+                $systemBalances = self::systemBalances();
+                $reconciliation['dentalore_balances'] = ['source' => $totals['balances'], 'system' => $systemBalances, 'match' => $totals['balances'] === $systemBalances];
             }
         }
 
@@ -348,9 +442,10 @@ class LegacyImport
 
     /**
      * Optional dentalore-totals.json next to the CSVs: {"patients": 5120, "payments": "1,234,567.50"}.
-     * "payments" may be left out when no payment history is moved.
+     * "payments" may be left out when no payment history is moved. "balances" is the total of the
+     * Patients' Balance screen (owed minus credit) when balances.csv is moved.
      *
-     * @return array{patients: int, payments: ?int}|null
+     * @return array{patients: int, payments: ?int, balances: ?int}|null
      */
     private function dentaloreTotals(): ?array
     {
@@ -360,11 +455,12 @@ class LegacyImport
         }
         $data = json_decode((string) file_get_contents($file), true);
         $payments = isset($data['payments']) ? $this->piasters((string) $data['payments']) : null;
-        if (! is_array($data) || ! ctype_digit((string) ($data['patients'] ?? '')) || (isset($data['payments']) && $payments === null)) {
-            throw new RuntimeException("{$file} must look like {\"patients\": 5120, \"payments\": \"1234567.50\"}");
+        $balances = isset($data['balances']) ? $this->piasters((string) $data['balances']) : null;
+        if (! is_array($data) || ! ctype_digit((string) ($data['patients'] ?? '')) || (isset($data['payments']) && $payments === null) || (isset($data['balances']) && $balances === null)) {
+            throw new RuntimeException("{$file} must look like {\"patients\": 5120, \"payments\": \"1234567.50\", \"balances\": \"3423050.01\"}");
         }
 
-        return ['patients' => (int) $data['patients'], 'payments' => $payments];
+        return ['patients' => (int) $data['patients'], 'payments' => $payments, 'balances' => $balances];
     }
 
     public static function hasTotals(string $dir): bool

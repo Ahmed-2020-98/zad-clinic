@@ -94,7 +94,7 @@ class Reports
     private function summary(Collection $items, Collection $legacy): array
     {
         $legacyAmount = (int) $legacy->sum('amount');
-        $ledger = LedgerEntry::valid()->whereIn('branch_id', $this->branchIds)->whereBetween('created_at', [$this->from, $this->to])
+        $ledger = LedgerEntry::valid()->exceptCarriedBalances()->whereIn('branch_id', $this->branchIds)->whereBetween('created_at', [$this->from, $this->to])
             ->selectRaw('type, SUM(amount) as total')->groupBy('type')->pluck('total', 'type');
         $visits = Visit::whereIn('branch_id', $this->branchIds)->whereBetween('arrived_at', [$this->from, $this->to])->get(['id', 'arrived_at', 'started_at', 'patient_id']);
         $waits = $visits->filter(fn ($v) => $v->started_at)->map(fn ($v) => $v->arrived_at->diffInSeconds($v->started_at));
@@ -158,7 +158,7 @@ class Reports
 
     private function byBranch(Collection $items, Collection $legacy): Collection
     {
-        $collections = LedgerEntry::valid()->whereIn('branch_id', $this->branchIds)->whereBetween('created_at', [$this->from, $this->to])
+        $collections = LedgerEntry::valid()->exceptCarriedBalances()->whereIn('branch_id', $this->branchIds)->whereBetween('created_at', [$this->from, $this->to])
             ->whereIn('type', ['payment', 'refund'])
             ->selectRaw("branch_id, SUM(CASE WHEN type = 'payment' THEN amount ELSE -amount END) as total")->groupBy('branch_id')->pluck('total', 'branch_id');
 

@@ -31,6 +31,15 @@ class LedgerEntry extends Model
         return $query->whereNull('voided_at');
     }
 
+    /**
+     * Leaves out balances carried over from Dentalore («رصيد سابق»): they count in the patient's
+     * account, but were neither earned nor collected here, so not in collections or the cash box.
+     */
+    public function scopeExceptCarriedBalances(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q->whereNull('legacy_id')->orWhere('legacy_id', 'not like', 'balances:%'));
+    }
+
     /** Effect on what the patient owes. */
     public function signedAmount(): int
     {
