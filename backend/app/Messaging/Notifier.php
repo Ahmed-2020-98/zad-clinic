@@ -106,7 +106,8 @@ class Notifier
                 'provider_id' => $providerId, 'attempts' => $message->attempts + 1, 'error' => null,
             ]);
         } catch (RateLimited $e) {
-            // The provider's per-minute limit, not a failure: wait and try again without using an attempt.
+            // The provider's rate limit or the number's warm-up cap, not a failure: wait and try again
+            // without using an attempt. The reason stays on the Messages screen meanwhile.
             $message->update([
                 'status' => 'scheduled',
                 'send_at' => now()->addSeconds($e->retryAfter),

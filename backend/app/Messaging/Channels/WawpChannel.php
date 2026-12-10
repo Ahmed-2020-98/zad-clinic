@@ -32,13 +32,16 @@ class WawpChannel implements Channel
         ]);
 
         if ($response->status() === 429) {
-            throw new RateLimited(self::retryAfter($response), 'Wawp: rate_limit_exceeded');
+            throw new RateLimited(self::retryAfter($response), self::error($response));
         }
         if ($response->failed()) {
             throw new RuntimeException(self::error($response));
         }
 
-        return $response->json('id._serialized') ?? $response->json('id.id');
+        // The docs show an object ({id, _serialized}); the live API answers with the serialized string.
+        $id = $response->json('id');
+
+        return is_array($id) ? ($id['_serialized'] ?? $id['id'] ?? null) : (is_string($id) ? $id : null);
     }
 
     /**
@@ -75,6 +78,12 @@ class WawpChannel implements Channel
 
     private static function retryAfter(Response $response): int
     {
+        // The number's protection (the warm-up daily cap, or waiting for its first incoming chats)
+        // lasts hours, not seconds: check again every half hour instead of every minute.
+        if ($response->json('block_category') === 'number_warmup_limit' || $response->json('status') === 'daily_cap_reached') {
+            return 1800;
+        }
+
         $seconds = (int) ($response->json('retryAfter') ?? $response->json('details.retryAfter') ?? $response->header('Retry-After') ?: 60);
 
         return max(10, min($seconds, 3600));

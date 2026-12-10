@@ -256,8 +256,34 @@ it('waits when Wawp is rate limited without using an attempt', function () {
     bookAt('2026-11-12 10:00');
 
     $message = messagesOf('booking_confirmation')->sole();
-    expect($message)->status->toBe('scheduled')->attempts->toBe(0)
+    expect($message)->status->toBe('scheduled')->attempts->toBe(0)->error->toBe('Wawp: rate_limit_exceeded Too many')
         ->and($message->send_at->equalTo(now()->addSeconds(40)))->toBeTrue();
+});
+
+it('saves the message id when Wawp answers with it as a string', function () {
+    useWawp();
+    // The live API's shape (the docs show an object).
+    Http::fake(['api.wawp.net/*' => Http::response(['id' => 'true_201012345678@c.us_3EB0623DC56C', '_data' => ['Info' => ['IsFromMe' => true]]])]);
+
+    bookAt('2026-11-12 10:00');
+
+    expect(messagesOf('booking_confirmation')->sole())->status->toBe('sent')->provider_id->toBe('true_201012345678@c.us_3EB0623DC56C');
+});
+
+it('waits half an hour while the number is held by its warm-up cap, and says why', function () {
+    useWawp();
+    // Wawp's live answer when a new number has used up its daily allowance.
+    Http::fake(['api.wawp.net/*' => Http::response([
+        'status' => 'daily_cap_reached', 'code' => 'DAILY_PROTECTIVE_CAP_REACHED', 'block_category' => 'number_warmup_limit',
+        'message' => 'Daily protective cap reached (30/28 messages sent today). Automatically resets at midnight.',
+    ], 429)]);
+
+    bookAt('2026-11-12 10:00');
+
+    $message = messagesOf('booking_confirmation')->sole();
+    expect($message)->status->toBe('scheduled')->attempts->toBe(0)
+        ->error->toStartWith('Wawp: DAILY_PROTECTIVE_CAP_REACHED Daily protective cap reached')
+        ->and($message->send_at->equalTo(now()->addMinutes(30)))->toBeTrue();
 });
 
 it('sends only the per-minute allowance on each Wawp run', function () {
