@@ -40,6 +40,13 @@ export function SystemView() {
         <Check icon={<DatabaseBackup className="size-5" />} title={t("backup")} ok={c.backup.ok}>
           {c.backup.last ? t("backupLast", { when: when(c.backup.last.at), size: formatBytes(c.backup.last.size) }) : t("backupNone")}
           <div className="text-xs text-muted">{t("backupCount", { n: c.backup.count })}</div>
+          <div className="text-xs text-muted">
+            {!c.backup.offsite.configured
+              ? t("offsiteOff")
+              : c.backup.offsite.last_at
+                ? t("offsiteLast", { when: when(c.backup.offsite.last_at) })
+                : t("offsiteNone")}
+          </div>
         </Check>
         <Check icon={<Clock className="size-5" />} title={t("scheduler")} ok={c.scheduler.ok}>
           {c.scheduler.last ? t("schedulerLast", { when: when(c.scheduler.last) }) : t("schedulerNone")}

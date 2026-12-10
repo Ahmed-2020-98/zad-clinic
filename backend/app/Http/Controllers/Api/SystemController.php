@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Backups\GoogleDrive;
+use App\Console\Commands\BackupDatabase;
 use App\Http\Controllers\Controller;
 use App\Messaging\Channels\WawpChannel;
 use App\Models\ErrorReport;
@@ -29,12 +31,15 @@ class SystemController extends Controller
             ->sortByDesc('at')->values();
         $last = $backups->first();
         $beat = Cache::get(self::HEARTBEAT);
+        $offsite = Cache::get(BackupDatabase::OFFSITE);
         $oldestJob = Schema::hasTable('jobs') ? DB::table('jobs')->min('created_at') : null;
 
         $checks = [
             'backup' => [
                 'ok' => $last && $last['at']->gt(now()->subHours(26)),
                 'last' => $last, 'count' => $backups->count(),
+                // ADR 0010: the encrypted copy on Google Drive, once the center connects it.
+                'offsite' => ['configured' => GoogleDrive::configured(), 'last_at' => $offsite],
             ],
             'scheduler' => [
                 'ok' => $beat && Carbon::parse($beat)->gt(now()->subMinutes(5)),
@@ -53,6 +58,8 @@ class SystemController extends Controller
                 'session' => WawpChannel::cachedStatus(),
             ],
         ];
+        $checks['backup']['ok'] = $checks['backup']['ok']
+            && (! GoogleDrive::configured() || ($offsite && Carbon::parse($offsite)->gt(now()->subHours(26))));
         $checks['messages']['ok'] = $checks['messages']['ok'] && in_array($checks['messages']['session'], [null, 'WORKING'], true);
         $checks['queue']['ok'] = $checks['queue']['ok'] && $checks['queue']['failed'] === 0;
 

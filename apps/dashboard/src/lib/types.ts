@@ -560,7 +560,7 @@ export type ErrorReport = {
 };
 export type SystemHealth = {
   checks: {
-    backup: { ok: boolean; last: { name: string; at: string; size: number } | null; count: number };
+    backup: { ok: boolean; last: { name: string; at: string; size: number } | null; count: number; offsite: { configured: boolean; last_at: string | null } };
     scheduler: { ok: boolean; last: string | null };
     queue: { ok: boolean; pending: number; oldest: string | null; failed: number };
     messages: { ok: boolean; failed_7d: number; channel: string; session: string | null };

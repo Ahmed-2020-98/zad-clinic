@@ -9577,12 +9577,27 @@
                                                         "count": {
                                                             "type": "integer",
                                                             "minimum": 0
+                                                        },
+                                                        "offsite": {
+                                                            "type": "object",
+                                                            "description": "ADR 0010: the encrypted copy on Google Drive, once the center connects it.",
+                                                            "properties": {
+                                                                "configured": {
+                                                                    "type": "boolean"
+                                                                },
+                                                                "last_at": {}
+                                                            },
+                                                            "required": [
+                                                                "configured",
+                                                                "last_at"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
                                                         "ok",
                                                         "last",
-                                                        "count"
+                                                        "count",
+                                                        "offsite"
                                                     ]
                                                 },
                                                 "scheduler": {

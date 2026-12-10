@@ -7222,6 +7222,11 @@ export interface operations {
                                     size: number | Record<string, never>;
                                 } | null;
                                 count: number;
+                                /** @description ADR 0010: the encrypted copy on Google Drive, once the center connects it. */
+                                offsite: {
+                                    configured: boolean;
+                                    last_at: unknown;
+                                };
                             };
                             scheduler: {
                                 ok: boolean;

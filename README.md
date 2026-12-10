@@ -50,6 +50,8 @@ Live system (the center's own Hostinger account): site https://zaddentalcenter.c
 scripts/deploy-hostinger.sh all        # or: api | site | dashboard
 ```
 
+Or from GitHub, without this machine: Actions → **Deploy** → Run workflow → pick the target (`.github/workflows/deploy.yml`). It runs the backend tests, typecheck and lint first and ships only the committed code; nothing deploys on push. Its secrets live in the repo's `production` environment and are set once by `scripts/ci-secrets.sh` (a deploy-only SSH key, the host, the target file and the Hostinger token, taken from this machine's own setup); add the printed public key in hPanel → SSH Access.
+
 It needs ssh access to the hosting account (`ZAD_SSH_HOST`, an `~/.ssh/config` alias) and a Hostinger API token (`HOSTINGER_API_TOKEN` or `ZAD_TOKEN_FILE`). The Next apps are built locally as standalone output because Hostinger's build sandbox cannot run Turbopack's Tailwind step; the header of the script explains the details.
 
 The account and domains come from `ZAD_TARGET_FILE` if set, else `scripts/targets/prod.env` when that file exists on this machine (the center's account), else `scripts/targets/demo.env` (the retired trial, which now builds redirect-only apps). A new Hostinger account, once:
@@ -65,6 +67,7 @@ The account and domains come from `ZAD_TARGET_FILE` if set, else `scripts/target
 - Queue: `QUEUE_CONNECTION=database`, cron every minute: `php artisan schedule:run` and `php artisan queue:work --stop-when-empty` (ADR 0008).
   On Hostinger write each cron as `/opt/alt/php84/usr/bin/php /home/USER/domains/API_DOMAIN/laravel/artisan schedule:run` (full path to artisan). A command that starts with `cd … &&` is saved but never runs there. The System health screen shows whether the scheduler ran in the last 5 minutes.
 - Patient messages (P6): the scheduler sends due reminders every minute (`messages:send`). Production uses Wawp (ADR 0009): `MESSAGING_CHANNEL=wawp`, `WAWP_INSTANCE_ID`, `WAWP_ACCESS_TOKEN` and `WAWP_PER_MINUTE` (1 in the first week, then 3); the System health screen shows whether the number is linked. Local runs keep `MESSAGING_CHANNEL=log`. For the Cloud API set `MESSAGING_CHANNEL=whatsapp`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` and `MESSAGING_WHATSAPP_TEMPLATES` (see `config/messaging.php`).
+- Backups (P8): `backup:database` runs nightly at 03:00 and keeps 30 days on the server. Once the center's Google Drive is connected (`backup:drive-connect`, see `docs/backup-drive.md`), each dump is also encrypted with `BACKUP_PASSPHRASE` and uploaded there (ADR 0010); restore a Drive copy with `backup:decrypt`.
 - `APP_TIMEZONE=Africa/Cairo`: appointment times are clinic wall-clock times, and the dashboard shows them in Cairo time from any browser.
 - Dashboard and API must share a parent domain; the dashboard proxies `/api` and `/sanctum` to `API_URL`.
 - Medical file storage for production is still open (issue 09).

@@ -2,9 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Backups\BackupCrypto;
+use App\Backups\GoogleDrive;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
+use Throwable;
 
 /**
  * Daily database backup kept 30 days (spec). Writes a gzipped mysqldump to storage/app/backups.
@@ -14,7 +18,10 @@ use Symfony\Component\Process\Process;
  */
 class BackupDatabase extends Command
 {
-    protected $signature = 'backup:database {--keep=30 : days to keep}';
+    /** When the last encrypted copy reached Google Drive (the System screen warns when it is stale). */
+    public const OFFSITE = 'backup:offsite-last';
+
+    protected $signature = 'backup:database {--keep= : days to keep (default BACKUP_KEEP_DAYS, 30)}';
 
     protected $description = 'Dump the database to storage/app/backups and prune old dumps';
 
@@ -53,14 +60,50 @@ class BackupDatabase extends Command
             return self::FAILURE;
         }
 
-        $cutoff = now()->subDays((int) $this->option('keep'))->getTimestamp();
+        $cutoff = now()->subDays((int) ($this->option('keep') ?: config('backup.keep_days')))->getTimestamp();
         foreach (glob($dir.'/zad-*.sql.gz') as $old) {
             if (filemtime($old) < $cutoff) {
                 unlink($old);
             }
         }
         $this->info('Backup written: '.basename($file).' ('.round(filesize($file) / 1024).' KB)');
+        $this->offsite($file);
 
         return self::SUCCESS;
+    }
+
+    /**
+     * ADR 0010: an encrypted copy on the center's Google Drive, once it is connected. A failure here
+     * is reported (log, System screen) but does not fail the local backup, which is already safe.
+     */
+    private function offsite(string $file): void
+    {
+        if (! GoogleDrive::configured()) {
+            return;
+        }
+        try {
+            $pruned = self::copyOffsite($file);
+            $this->info('Encrypted copy uploaded to Google Drive'.($pruned ? " ({$pruned} old copies removed)" : '').'.');
+        } catch (Throwable $e) {
+            report($e);
+            $this->error('Off-server copy failed: '.$e->getMessage());
+        }
+    }
+
+    /** Encrypts the dump, uploads it, prunes Drive to the newest copies. Returns how many were pruned. */
+    public static function copyOffsite(string $file): int
+    {
+        $encrypted = $file.'.enc';
+        try {
+            BackupCrypto::encrypt($file, $encrypted, (string) config('backup.passphrase'));
+            $drive = GoogleDrive::fromConfig();
+            $drive->upload($encrypted);
+            $pruned = $drive->prune((int) config('backup.drive.keep'));
+            Cache::forever(self::OFFSITE, now()->toIso8601String());
+
+            return $pruned;
+        } finally {
+            @unlink($encrypted);
+        }
     }
 }
