@@ -34,6 +34,7 @@ export function SiteFooter() {
                 ["/#file", "ملفك الطبي"],
                 ["/#branches", "فروعنا"],
                 ["/#book", "احجز موعد"],
+                ["/privacy", "سياسة الخصوصية"],
               ].map(([href, label]) => (
                 <li key={href}>
                   <Link href={href} className="hover:text-gold">
