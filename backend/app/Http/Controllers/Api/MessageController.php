@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\DeliverMessage;
+use App\Messaging\Channels\WawpChannel;
 use App\Messaging\Templates;
 use App\Models\Message;
 use App\Models\MessageTemplate;
@@ -40,7 +41,14 @@ class MessageController extends Controller
 
         $counts = Message::where('branch_id', $branchId)->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
-        return ['data' => $page->items(), 'meta' => ['total' => $page->total(), 'last_page' => $page->lastPage()], 'counts' => $counts];
+        return [
+            'data' => $page->items(),
+            'meta' => ['total' => $page->total(), 'last_page' => $page->lastPage()],
+            'counts' => $counts,
+            // Whether messages really reach patients: "log" keeps them here only; with "wawp" the
+            // session says if the center's number is linked (WORKING).
+            'whatsapp' => ['channel' => (string) config('messaging.channel'), 'session' => WawpChannel::cachedStatus()],
+        ];
     }
 
     public function patient(Patient $patient)

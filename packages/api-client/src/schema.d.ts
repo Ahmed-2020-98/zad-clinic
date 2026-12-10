@@ -5364,6 +5364,14 @@ export interface operations {
                             last_page: number;
                         };
                         counts: unknown[];
+                        /**
+                         * @description Whether messages really reach patients: "log" keeps them here only; with "wawp" the
+                         *     session says if the center's number is linked (WORKING).
+                         */
+                        whatsapp: {
+                            channel: string;
+                            session: string | null;
+                        };
                     };
                 };
             };

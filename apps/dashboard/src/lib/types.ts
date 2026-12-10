@@ -354,7 +354,13 @@ export type PatientMessage = {
   patient: Pick<Patient, "id" | "file_number" | "full_name" | "phone">;
   creator: Person | null;
 };
-export type MessagePage = { data: PatientMessage[]; meta: { total: number; last_page: number }; counts: Partial<Record<MessageStatus, number>> };
+export type MessagePage = {
+  data: PatientMessage[];
+  meta: { total: number; last_page: number };
+  counts: Partial<Record<MessageStatus, number>>;
+  /** "log": messages stay here only. "wawp": session WORKING means they reach patients. */
+  whatsapp: { channel: string; session: string | null };
+};
 export type MessageTemplate = { key: string; body: string; is_active: boolean; default: string; customized: boolean; vars: string[] };
 
 export type FollowUpKind = "ortho" | "implant" | "installment";

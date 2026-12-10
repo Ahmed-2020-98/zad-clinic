@@ -4,6 +4,7 @@ namespace App\Messaging\Channels;
 
 use App\Models\Message;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
@@ -48,6 +49,19 @@ class WawpChannel implements Channel
      * The linked number's session status (WORKING, SCAN_QR_CODE, STOPPED, FAILED, BANNED…),
      * NOT_CONFIGURED without credentials, or null when Wawp can't be reached.
      */
+    /**
+     * Whether the center's number is still linked, for the screens: null when messages do not go
+     * through Wawp, else sessionStatus() (UNREACHABLE when Wawp did not answer), cached 5 minutes.
+     */
+    public static function cachedStatus(): ?string
+    {
+        if (config('messaging.channel') !== 'wawp') {
+            return null;
+        }
+
+        return Cache::remember('system:wawp-session', now()->addMinutes(5), fn () => self::sessionStatus() ?? 'UNREACHABLE');
+    }
+
     public static function sessionStatus(): ?string
     {
         if (! config('messaging.wawp.instance_id') || ! config('messaging.wawp.access_token')) {

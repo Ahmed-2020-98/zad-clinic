@@ -39,6 +39,15 @@ export function MessagesView() {
   });
   const counts = query.data?.counts ?? {};
   const total = Object.values(counts).reduce((a, b) => a + (b ?? 0), 0);
+  // Say so only while messages do not reach patients: sending is off, or the number is not linked.
+  const whatsapp = query.data?.whatsapp;
+  const notice = !whatsapp
+    ? null
+    : whatsapp.channel === "log"
+      ? t("messages.logNotice")
+      : whatsapp.channel === "wawp" && whatsapp.session !== "WORKING"
+        ? t("messages.notLinkedNotice", { status: whatsapp.session ?? "" })
+        : null;
   const tab = (id: Filter) => ({ id, label: `${id === "all" ? t("common.all") : t(`messages.statuses.${id}`)} (${id === "all" ? total : (counts[id] ?? 0)})` });
 
   return (
@@ -47,10 +56,12 @@ export function MessagesView() {
         <p className="text-sm text-muted">{t("messages.intro")}</p>
       </PageHeader>
 
-      <div className="mb-4 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2.5 text-sm text-warning" role="note">
-        <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-        {t("messages.logNotice")}
-      </div>
+      {notice && (
+        <div className="mb-4 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2.5 text-sm text-warning" role="note">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {notice}
+        </div>
+      )}
 
       <Tabs<Filter>
         tabs={[tab("all"), tab("scheduled"), tab("sent"), tab("failed"), tab("cancelled"), tab("skipped")]}

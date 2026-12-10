@@ -870,7 +870,8 @@
   "messages": {
     "title": "Messages",
     "intro": "Every message sent or waiting to be sent to the branch's patients.",
-    "logNotice": "No WhatsApp provider is chosen yet, so messages are only logged here and do not reach the patient.",
+    "logNotice": "Sending is off until the center's number is linked and switched on: messages are only logged here and do not reach the patient.",
+    "notLinkedNotice": "The WhatsApp number is not linked ({status}): messages are waiting. Link the number by QR in Wawp.",
     "statuses": {
       "scheduled": "Scheduled",
       "sending": "Sending",

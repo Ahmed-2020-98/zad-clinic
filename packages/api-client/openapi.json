@@ -5580,12 +5580,32 @@
                                         "counts": {
                                             "type": "array",
                                             "items": {}
+                                        },
+                                        "whatsapp": {
+                                            "type": "object",
+                                            "description": "Whether messages really reach patients: \"log\" keeps them here only; with \"wawp\" the\nsession says if the center's number is linked (WORKING).",
+                                            "properties": {
+                                                "channel": {
+                                                    "type": "string"
+                                                },
+                                                "session": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "channel",
+                                                "session"
+                                            ]
                                         }
                                     },
                                     "required": [
                                         "data",
                                         "meta",
-                                        "counts"
+                                        "counts",
+                                        "whatsapp"
                                     ]
                                 }
                             }

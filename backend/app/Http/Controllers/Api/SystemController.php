@@ -50,7 +50,7 @@ class SystemController extends Controller
                 'ok' => ! Message::where('status', 'failed')->where('updated_at', '>=', now()->subDay())->exists(),
                 'failed_7d' => Message::where('status', 'failed')->where('updated_at', '>=', now()->subDays(7))->count(),
                 'channel' => config('messaging.channel'),
-                'session' => $this->whatsappSession(),
+                'session' => WawpChannel::cachedStatus(),
             ],
         ];
         $checks['messages']['ok'] = $checks['messages']['ok'] && in_array($checks['messages']['session'], [null, 'WORKING'], true);
@@ -70,19 +70,6 @@ class SystemController extends Controller
                 'now' => now(),
             ],
         ];
-    }
-
-    /**
-     * Is the center's number still linked in Wawp? WORKING when it is; SCAN_QR_CODE, STOPPED,
-     * FAILED or BANNED when not; UNREACHABLE when Wawp did not answer. Null for other channels.
-     */
-    private function whatsappSession(): ?string
-    {
-        if (config('messaging.channel') !== 'wawp') {
-            return null;
-        }
-
-        return Cache::remember('system:wawp-session', now()->addMinutes(5), fn () => WawpChannel::sessionStatus() ?? 'UNREACHABLE');
     }
 
     public function resolveError(ErrorReport $error): ErrorReport

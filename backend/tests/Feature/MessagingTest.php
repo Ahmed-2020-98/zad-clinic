@@ -330,3 +330,14 @@ it('normalises Egyptian numbers and keeps the log to its branch', function () {
     actingInBranch(makeUser('assistant', ['MN']))->getJson('/api/messages')->assertForbidden();
     actingInBranch($this->reception)->getJson("/api/patients/{$this->patient->id}/messages")->assertJsonCount(3);
 });
+
+it('tells the Messages screen whether messages really reach patients', function () {
+    actingInBranch($this->reception)->getJson('/api/messages')->assertOk()
+        ->assertJsonPath('whatsapp', ['channel' => 'log', 'session' => null]);
+
+    useWawp();
+    Cache::forget('system:wawp-session');
+    Http::fake(['api.wawp.net/v2/session/info*' => Http::response(['status' => 'SCAN_QR_CODE'])]);
+    actingInBranch($this->reception)->getJson('/api/messages')->assertOk()
+        ->assertJsonPath('whatsapp', ['channel' => 'wawp', 'session' => 'SCAN_QR_CODE']);
+});
